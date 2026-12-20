@@ -1,6 +1,29 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { attackBonus } from "../src/pf2Data.js";
+import {
+  armorClass,
+  actionCost,
+  attackBonus,
+  attackDamage,
+  baseMaximumHP,
+  catalogDescription,
+  catalogDetailFields,
+  createDefaultPanels,
+  DATA_GROUPS,
+  defenseBonus,
+  getGroup,
+  linkedActionFeat,
+  maximumHP,
+  normalizeCharacter,
+  orderedCardEntries,
+  prepareActionFields,
+  prepareSkills,
+  readFieldValue,
+  reorderCards,
+  skillBonus,
+  weaponDamage,
+  withConditions,
+} from "../src/pf2Data.js";
 
 const character = {
   level: 1,
@@ -40,4 +63,304 @@ test("attack modifiers include weapon bonuses and signed other modifiers", () =>
   };
   const data = { ...character, equipment: [weapon] };
   assert.equal(attackBonus(data, { weaponId: weapon.id, otherBonus: -2 }), 3);
+});
+
+test("attacks inherit linked weapon damage without changing manual overrides", () => {
+  const data = {
+    ...character,
+    equipment: [
+      { id: "whip", category: "Weapon", equipped: true, importedFields: { Damage: "1d4 S" } },
+      { id: "axe", category: "Weapon", equipped: false, damage: "1d8 S" },
+    ],
+  };
+  assert.equal(attackDamage(data, { weaponId: "whip", damage: "" }), "1d4 S");
+  assert.equal(attackDamage(data, { weaponId: "axe", damage: "" }), "1d8 S");
+  assert.equal(attackDamage(data, { weaponId: "axe", damage: "2d6" }), "2d6");
+  assert.equal(attackDamage(data, { weaponId: "missing", damage: "" }), "");
+  const changed = { ...data, equipment: [{ ...data.equipment[0], damage: "2d4 S" }] };
+  assert.equal(attackDamage(changed, { weaponId: "whip", damage: "" }), "2d4 S");
+  assert.equal(weaponDamage(changed, { weaponId: "whip" }), "2d4 S");
+});
+
+test("linked feats supply action costs without overwriting custom values", () => {
+  const feat = { id: "feat-1", name: "Scuttle", importedFields: { "Action Cost": "Reaction", Trigger: "Ally moves" } };
+  const data = { ...character, feats: [feat] };
+  assert.equal(linkedActionFeat(data, { featId: "feat-1" }), feat);
+  assert.equal(actionCost(data, { featId: "feat-1", actionCost: "" }), "Reaction");
+  assert.equal(actionCost(data, { featId: "feat-1", actionCost: "1 action" }), "1 action");
+  assert.equal(actionCost(data, { featId: "missing", actionCost: "" }), "");
+  const group = getGroup("actions");
+  const options = group.fields.find((field) => field.id === "featId").options(data, { featId: "missing" });
+  assert.ok(options.some((option) => option.value === "missing" && option.label === "Linked feat unavailable"));
+});
+
+test("catalog details refresh only descriptions without modifying character copies", () => {
+  const feat = { catalogId: "feat", description: "Personal notes", importedFields: { Description: "Old text", "Action Cost": "1 action" } };
+  const entries = [{ id: "feat", fields: { Description: "New text", "Action Cost": "Reaction", New: "Ignored" } }];
+  assert.equal(catalogDescription(feat, entries), "New text");
+  assert.deepEqual(catalogDetailFields(feat, entries), { "Action Cost": "1 action", Description: "New text" });
+  assert.equal(feat.description, "Personal notes");
+  assert.deepEqual(feat.importedFields, { Description: "Old text", "Action Cost": "1 action" });
+  assert.deepEqual(catalogDetailFields(feat, []), feat.importedFields);
+  assert.equal(catalogDescription(feat, []), undefined);
+  assert.deepEqual(catalogDetailFields(feat, [{ id: "feat", fields: {} }]), { "Action Cost": "1 action" });
+  assert.deepEqual(catalogDetailFields({ catalogId: "feat", importedFields: { description: "Old" } },
+    [{ id: "feat", fields: { description: "Fresh" } }]), { description: "Fresh" });
+});
+
+test("existing action panels gain new fields once and legacy feats get stable identifiers", () => {
+  const data = {
+    feats: [{ name: "Legacy feat" }],
+    dashboardPanels: [{ id: "actions", widgets: [{ source: "actions", fields: ["name", "description"] }] }],
+  };
+  const prepared = prepareActionFields(data);
+  assert.ok(prepared.feats[0].id);
+  assert.deepEqual(prepared.dashboardPanels[0].widgets[0].fields, ["name", "description", "featId", "actionCost"]);
+  const customized = {
+    ...prepared,
+    dashboardPanels: [{ id: "actions", widgets: [{ source: "actions", fields: ["name"] }] }],
+  };
+  const reopened = prepareActionFields(customized);
+  assert.equal(reopened.feats[0].id, prepared.feats[0].id);
+  assert.deepEqual(reopened.dashboardPanels[0].widgets[0].fields, ["name"]);
+  assert.equal(data.feats[0].id, undefined);
+});
+
+test("card ordering is independent per widget and leaves collection order unchanged", () => {
+  const data = {
+    attacks: [{ id: "a", name: "First" }, { name: "Legacy" }, { id: "c", name: "Last" }],
+    dashboardPanels: [
+      { id: "one", widgets: [{ id: "w1", source: "attacks" }] },
+      { id: "two", widgets: [{ id: "w2", source: "attacks" }] },
+    ],
+  };
+  const result = reorderCards(data, "one", "w1", "legacy:1", "id:a");
+  assert.deepEqual(result.attacks.map((entry) => entry.name), ["First", "Legacy", "Last"]);
+  assert.ok(result.attacks[1].id);
+  assert.equal(result.dashboardPanels[1].widgets[0].cardOrder, undefined);
+  const order = result.dashboardPanels[0].widgets[0].cardOrder;
+  assert.deepEqual(orderedCardEntries(result.attacks, order).map(({ item }) => item.name), ["Legacy", "First", "Last"]);
+  const changed = [result.attacks[1], result.attacks[2], { id: "new", name: "New" }];
+  assert.deepEqual(orderedCardEntries(changed, order).map(({ item }) => item.name), ["Legacy", "Last", "New"]);
+  assert.equal(data.attacks[1].id, undefined);
+});
+
+test("reordering legacy condition cards preserves condition effects", () => {
+  const data = {
+    ...character,
+    conditions: ["Frightened 2", "Prone"],
+    dashboardPanels: [{ id: "p", widgets: [{ id: "w", source: "conditions" }] }],
+  };
+  const result = reorderCards(data, "p", "w", "legacy:1", "legacy:0");
+  assert.deepEqual(result.conditions.map((condition) => condition.name), data.conditions);
+  assert.equal(attackBonus(result, { type: "melee" }), attackBonus(data, { type: "melee" }));
+  assert.deepEqual(orderedCardEntries(result.conditions, result.dashboardPanels[0].widgets[0].cardOrder)
+    .map(({ item }) => item.name), ["Prone", "Frightened 2"]);
+});
+
+test("skills initialize once without replacing existing entries or custom panels", () => {
+  const existing = { id: "athletics", name: "Athletics", ability: "STR", proficiency: "master" };
+  const lore = { id: "lore", name: "Farming Lore", ability: "INT", proficiency: "trained" };
+  const panel = { id: "skills", title: "Custom", widgets: [] };
+  const data = { skills: [existing, lore], dashboardPanels: [panel] };
+  const prepared = prepareSkills(data);
+  assert.equal(prepared.skills.length, 17);
+  assert.deepEqual(prepared.skills.slice(0, 2), [existing, lore]);
+  assert.equal(prepared.skills.find((skill) => skill.name === "Medicine").ability, "WIS");
+  assert.equal(prepared.skills.find((skill) => skill.name === "Thievery").ability, "DEX");
+  assert.equal(prepared.dashboardPanels[0], panel);
+  assert.notEqual(prepared.dashboardPanels[1].id, panel.id);
+  assert.equal(prepared.dashboardPanels[1].widgets[0].source, "skills");
+  const edited = { ...prepared, skills: [lore], dashboardPanels: [panel] };
+  assert.equal(prepareSkills(edited), edited);
+  const withSkillsPanel = prepareSkills({ skills: [], dashboardPanels: [{ id: "custom", widgets: [{ source: "skills" }] }] });
+  assert.equal(withSkillsPanel.dashboardPanels.length, 1);
+});
+
+test("skill totals combine proficiency, conditions and equipped typed modifiers", () => {
+  const data = {
+    ...character,
+    level: 5,
+    abilities: { STR: 16, DEX: 14, WIS: 18, INT: 12 },
+    conditions: ["Frightened 2", "Enfeebled 1"],
+    equipment: [
+      { equipped: true, skillBonuses: [
+        { skill: "Athletics", value: 2, type: "item" },
+        { skill: "*", value: 1, type: "status" },
+      ] },
+      { equipped: true, skillBonuses: [
+        { skill: "athletics", value: 1, type: "item" },
+        { skill: "Athletics", value: -1, type: "item" },
+        { skill: "Athletics", value: 2, type: "circumstance" },
+      ] },
+      { equipped: false, skillBonuses: [{ skill: "Athletics", value: 9, type: "item" }] },
+    ],
+  };
+  assert.equal(skillBonus(data, { name: "Athletics", proficiency: "expert", otherBonus: 1 }), 15);
+  assert.equal(skillBonus(data, { name: "Medicine", proficiency: "untrained" }), 3);
+  assert.equal(skillBonus(data, { name: "Farming Lore", ability: "INT", proficiency: "trained" }), 7);
+  assert.equal(skillBonus({ ...data, conditions: ["Enfeebled 3"] }, { name: "Athletics", proficiency: "untrained" }), 4);
+});
+
+test("active effects apply typed modifiers to broad and individual targets", () => {
+  const attack = { id: "sword", type: "melee", otherBonus: 0, weaponId: "weapon" };
+  const skill = { id: "athletics", name: "Athletics", proficiency: "trained" };
+  const base = {
+    ...character,
+    conditions: ["Frightened 2", "Prone"],
+    equipment: [
+      { id: "weapon", category: "Weapon", equipped: true, attackBonus: 2, attackBonusType: "item" },
+      { category: "Other", equipped: true, acBonus: 1, acBonusType: "item",
+        skillBonuses: [{ skill: "Athletics", value: 2, type: "item" }] },
+    ],
+  };
+  const data = { ...base, effects: [
+    { active: true, modifiers: [
+      { target: "ac", value: 2, type: "item" },
+      { target: "ac", value: -1, type: "status" },
+      { target: "saves", value: 1, type: "status" },
+      { target: "save:Reflex", value: 2, type: "circumstance" },
+      { target: "perception", value: 3, type: "status" },
+      { target: "attacks", value: 1, type: "item" },
+      { target: "attack:sword", value: 3, type: "circumstance" },
+      { target: "skills", value: 1, type: "status" },
+      { target: "skill:athletics", value: 3, type: "item" },
+    ] },
+    { active: true, modifiers: [
+      { target: "ac", value: 1, type: "item" },
+      { target: "ac", value: -3, type: "status" },
+      { target: "attacks", value: -1, type: "circumstance" },
+    ] },
+    { active: false, modifiers: [{ target: "ac", value: 99, type: "status" }] },
+  ] };
+  assert.equal(armorClass(data), armorClass(base));
+  assert.equal(defenseBonus(data, "Reflex"), defenseBonus(base, "Reflex") + 3);
+  assert.equal(defenseBonus(data, "Will"), defenseBonus(base, "Will") + 1);
+  assert.equal(defenseBonus(data, "Perception"), defenseBonus(base, "Perception") + 3);
+  assert.equal(attackBonus(data, attack), attackBonus(base, attack) + 3);
+  assert.equal(attackBonus(data, { ...attack, id: "other" }), attackBonus(base, attack));
+  assert.equal(skillBonus(data, { ...skill, name: "Renamed" }), skillBonus(base, { ...skill, name: "Renamed" }) + 4);
+  assert.equal(skillBonus(data, skill), skillBonus(base, skill) + 2);
+  assert.equal(skillBonus(data, { ...skill, id: "other" }), skillBonus(base, skill) + 1);
+  assert.equal(armorClass({ ...data, effects: data.effects.map((effect) => ({ ...effect, active: false })) }), armorClass(base));
+});
+
+test("valued conditions affect only the appropriate checks and stack by penalty type", () => {
+  const data = {
+    ...character,
+    level: 3,
+    abilities: { STR: 14, DEX: 16, CON: 12, INT: 14, WIS: 12, CHA: 10 },
+    proficiency: { Weapon: "trained", AC: "trained", Reflex: "trained", Fortitude: "trained", Will: "trained", Perception: "trained" },
+    conditions: ["Clumsy 2", "Frightened 1", "Sickened 3", "Enfeebled 1", "Stupified 2"],
+  };
+  assert.equal(armorClass(data), 15);
+  assert.equal(defenseBonus(data, "Reflex"), 5);
+  assert.equal(defenseBonus(data, "Fortitude"), 3);
+  assert.equal(defenseBonus(data, "Perception"), 3);
+  assert.equal(skillBonus(data, { ability: "INT", proficiency: "trained" }), 4);
+  assert.equal(attackBonus(data, { type: "melee", otherBonus: 0 }), 4);
+  assert.equal(attackBonus(data, { type: "ranged", otherBonus: 0 }), 5);
+});
+
+test("off-guard and prone effects combine with status penalties and do not duplicate each other", () => {
+  const data = {
+    ...character,
+    proficiency: { Weapon: "trained", AC: "trained", Reflex: "trained", Perception: "trained" },
+    conditions: ["Flat-Footed", "Grabbed", "Prone", "Fatigued", "Frightened 2"],
+  };
+  assert.equal(armorClass(data), 10);
+  assert.equal(attackBonus(data, { type: "melee", otherBonus: 0 }), -1);
+  assert.equal(defenseBonus(data, "Reflex"), 2);
+});
+
+test("condition penalties stack with bonuses but not same-type equipment penalties", () => {
+  const data = {
+    ...character,
+    conditions: ["Frightened 2", "Prone"],
+    equipment: [
+      { id: "weapon", category: "Weapon", equipped: true, attackBonus: -3, attackBonusType: "circumstance" },
+      { category: "Armor", equipped: true, acBonus: 1, acBonusType: "status" },
+      { category: "Other", equipped: true, acBonus: -3, acBonusType: "circumstance" },
+    ],
+  };
+  assert.equal(attackBonus(data, { type: "melee", weaponId: "weapon", otherBonus: 0 }), -2);
+  assert.equal(armorClass(data), 10);
+});
+
+test("drained reduces maximum and current HP on increases, without restoring current HP on recovery", () => {
+  const data = { ...character, level: 3, health: { maximum: 30, current: 25 }, conditions: [] };
+  const drained1 = withConditions(data, ["Drained 1"]);
+  assert.equal(baseMaximumHP(drained1), 30);
+  assert.equal(maximumHP(drained1), 27);
+  assert.equal(drained1.health.current, 22);
+  const drained2 = withConditions(drained1, ["Drained 2", "drained 1"]);
+  assert.equal(maximumHP(drained2), 24);
+  assert.equal(drained2.health.current, 19);
+  const recovered = withConditions(drained2, []);
+  assert.equal(maximumHP(recovered), 30);
+  assert.equal(recovered.health.current, 19);
+  assert.equal(data.health.current, 25);
+});
+
+test("unconscious and petrified effects use spreadsheet rules and missing values do not guess a penalty", () => {
+  const data = { ...character, proficiency: { AC: "trained", Reflex: "trained", Perception: "trained" } };
+  assert.equal(armorClass({ ...data, conditions: ["Unconcious"] }), 8);
+  assert.equal(defenseBonus({ ...data, conditions: ["Unconcious"] }, "Reflex"), 0);
+  assert.equal(defenseBonus({ ...data, conditions: ["Blinded (vision only)"] }, "Perception"), -1);
+  assert.equal(defenseBonus({ ...data, conditions: ["Blinded"] }, "Perception"), 3);
+  assert.equal(armorClass({ ...data, conditions: ["Petrified", "Frightened 3"] }), 9);
+  assert.equal(armorClass({ ...data, conditions: ["Frightened"] }), armorClass(data));
+});
+
+test("catalog conditions calculate and display alongside existing text conditions", () => {
+  const data = {
+    ...character,
+    conditions: ["Frightened 1", { id: "condition-1", name: "Clumsy 2", importedFields: { Description: "Details" } }],
+  };
+  const group = getGroup("conditions");
+  assert.equal(armorClass(data), 12);
+  assert.equal(readFieldValue(group, group.fields[0], data, data.conditions[0]), "Frightened 1");
+  assert.equal(readFieldValue(group, group.fields[0], data, data.conditions[1]), "Clumsy 2");
+});
+
+test("catalog drained conditions update HP without losing attached details", () => {
+  const data = { ...character, level: 2, health: { maximum: 20, current: 18 }, conditions: [] };
+  const entry = { id: "condition-2", name: "Drained 1", catalogId: "drained", importedFields: { Description: "Details" } };
+  const affected = withConditions(data, [entry]);
+  assert.equal(maximumHP(affected), 18);
+  assert.equal(affected.health.current, 16);
+  assert.equal(affected.conditions[0].importedFields.Description, "Details");
+  const recovered = withConditions(affected, []);
+  assert.equal(maximumHP(recovered), 20);
+  assert.equal(recovered.health.current, 16);
+});
+
+test("default panels include a full-width notes panel at the bottom", () => {
+  const panels = createDefaultPanels();
+  const normalized = normalizeCharacter({
+    data: { dashboardPanels: panels },
+    layout: [],
+  });
+
+  assert.equal(panels.find((panel) => panel.id === "notes").widgets[0].source, "notes");
+  assert.deepEqual(
+    panels.find((panel) => panel.id === "attacks").widgets[0].collapsedFields,
+    ["name"],
+  );
+  assert.equal(
+    normalized.layout.find((item) => item.i === "notes").w,
+    12,
+  );
+  assert.equal(
+    normalized.layout.find((item) => item.i === "notes").h,
+    7,
+  );
+});
+
+test("tactics provide card-ready name, action cost, and description fields", () => {
+  const tactics = DATA_GROUPS.find((group) => group.id === "tactics");
+
+  assert.equal(tactics.collection, "tactics");
+  assert.equal(tactics.defaultStyle, "cards");
+  assert.deepEqual(tactics.defaultFields, ["name", "actionCost", "description"]);
 });

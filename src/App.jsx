@@ -1,21 +1,41 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { defaultSchema } from "hast-util-sanitize";
+import ReactMarkdown from "react-markdown";
+import rehypeRaw from "rehype-raw";
+import rehypeSanitize from "rehype-sanitize";
+import remarkGfm from "remark-gfm";
+import { closestCenter, DndContext, KeyboardSensor, PointerSensor, TouchSensor, pointerWithin, useSensor, useSensors } from "@dnd-kit/core";
+import { SortableContext, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import GridLayout from "react-grid-layout";
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
 import {
   DATA_GROUPS,
   DISPLAY_STYLES,
+  BONUS_TYPES,
   EQUIPMENT_CATEGORIES,
   FEAT_CATEGORIES,
   PROFICIENCY_RANKS,
+  baseMaximumHP,
+  catalogDescription,
+  catalogDetailFields,
   createId,
   createDefaultPanels,
   defaultWidget,
   getGroup,
+  linkedActionFeat,
+  linkedFeatActionCost,
   maximumHP,
   normalizeCharacter,
+  orderedCardEntries,
+  prepareActionFields,
+  prepareSkills,
   readFieldValue,
+  reorderCards,
   signed,
+  weaponDamage,
+  withConditions,
 } from "./pf2Data";
 
 function Field({ label, children }) {
@@ -50,6 +70,271 @@ function CommaListInput({ label, value, placeholder, onCommit }) {
   );
 }
 
+function MarkdownNotes({ label, value, onChange }) {
+  const [mode, setMode] = useState("split");
+  const editorRef = useRef(null);
+  const previewSchema = {
+    ...defaultSchema,
+    tagNames: [...(defaultSchema.tagNames || []), "details", "summary"],
+    attributes: {
+      ...defaultSchema.attributes,
+      details: ["open"],
+      summary: [],
+    },
+  };
+
+  function insertMarkdown(snippet, selectionStartOffset = 0, selectionEndOffset = selectionStartOffset) {
+    const editor = editorRef.current;
+    const currentValue = value || "";
+    const start = editor?.selectionStart ?? currentValue.length;
+    const end = editor?.selectionEnd ?? currentValue.length;
+    const nextValue = `${currentValue.slice(0, start)}${snippet}${currentValue.slice(end)}`;
+    onChange(nextValue);
+    setMode((current) => current === "preview" ? "split" : current);
+    window.requestAnimationFrame(() => {
+      editorRef.current?.focus();
+      editorRef.current?.setSelectionRange(
+        start + selectionStartOffset,
+        start + selectionEndOffset,
+      );
+    });
+  }
+
+  function addCollapsibleSection() {
+    const selected = editorRef.current?.value.slice(
+      editorRef.current.selectionStart,
+      editorRef.current.selectionEnd,
+    ) || "Section content";
+    const snippet = `<details>\n<summary>Section title</summary>\n\n${selected}\n\n</details>\n`;
+    const titleStart = snippet.indexOf("Section title");
+    insertMarkdown(snippet, titleStart, titleStart + "Section title".length);
+  }
+
+  return (
+    <div className={`markdown-notes markdown-notes-${mode}`}>
+      <div className="markdown-toolbar">
+        <div className="markdown-view-modes" aria-label="Notes view">
+          {[
+            ["edit", "Write"],
+            ["split", "Split"],
+            ["preview", "Preview"],
+          ].map(([nextMode, text]) => (
+            <button
+              type="button"
+              className={mode === nextMode ? "active" : ""}
+              aria-pressed={mode === nextMode}
+              onClick={() => setMode(nextMode)}
+              onMouseDown={(event) => event.stopPropagation()}
+              key={nextMode}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+        <div className="markdown-insert-tools" aria-label="Insert Markdown">
+          <button
+            type="button"
+            title="Insert table"
+            onClick={() => insertMarkdown(
+              "\n| Column 1 | Column 2 |\n| --- | --- |\n| Value | Value |\n",
+              3,
+              11,
+            )}
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            Table
+          </button>
+          <button
+            type="button"
+            title="Insert collapsible section"
+            onClick={addCollapsibleSection}
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            Collapse
+          </button>
+          <button
+            type="button"
+            title="Insert hard line break"
+            onClick={() => insertMarkdown("  \n", 3)}
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            Line break
+          </button>
+          <button
+            type="button"
+            title="Insert horizontal divider"
+            onClick={() => insertMarkdown("\n\n---\n\n", 5)}
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            Divider
+          </button>
+        </div>
+      </div>
+      <div className="markdown-content">
+        {mode !== "preview" && (
+          <textarea
+            aria-label={label}
+            className="markdown-editor"
+            ref={editorRef}
+            value={value || ""}
+            placeholder="Write notes with Markdown…"
+            onChange={(event) => onChange(event.target.value)}
+          />
+        )}
+        {mode !== "edit" && (
+          <div className="markdown-preview">
+            {value
+              ? (
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  rehypePlugins={[rehypeRaw, [rehypeSanitize, previewSchema]]}
+                >
+                  {value}
+                </ReactMarkdown>
+              )
+              : <p className="markdown-placeholder">Your Markdown preview will appear here.</p>}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ConditionInput({ value, onCommit }) {
+  const [draft, setDraft] = useState(value || "");
+  useEffect(() => setDraft(value || ""), [value]);
+
+  return (
+    <div>
+      <input
+        aria-label="Condition"
+        placeholder="e.g. Frightened 2"
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={() => {
+          const condition = draft.trim();
+          if (condition !== value) onCommit(condition);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.currentTarget.blur();
+          }
+        }}
+      />
+      {/^(clumsy|drained|enfeebled|frightened|sickened|stupefied|stupified)$/i.test(draft.trim()) && (
+        <p className="error">Add a condition value to apply its penalty.</p>
+      )}
+    </div>
+  );
+}
+
+function InheritedTextInput({ label, value, inheritedValue, source, onChange }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+
+  return (
+    <div>
+      <input
+        aria-label={label}
+        value={editing ? draft : value || inheritedValue}
+        onFocus={() => {
+          setDraft(value || inheritedValue);
+          setEditing(true);
+        }}
+        onChange={(event) => {
+          setDraft(event.target.value);
+          onChange(event.target.value);
+        }}
+        onBlur={() => setEditing(false)}
+      />
+      {inheritedValue && <small className="damage-source">{value ? `Custom value; clear to use ${source}` : `From linked ${source}`}</small>}
+    </div>
+  );
+}
+
+function SkillBonusEditor({ value, skills, onChange }) {
+  const bonuses = value || [];
+  const names = [...new Set(skills.map((skill) => skill.name?.trim()).filter(Boolean))];
+  const update = (index, patch) => onChange(bonuses.map((bonus, i) => i === index ? { ...bonus, ...patch } : bonus));
+  return (
+    <details className="skill-bonuses">
+      <summary>Skill modifiers ({bonuses.length})</summary>
+      {bonuses.map((bonus, index) => (
+        <div className="skill-bonus-row" key={bonus.id}>
+          <select aria-label={`Skill modifier ${index + 1} target`} value={bonus.skill || ""}
+            onChange={(event) => update(index, { skill: event.target.value })}>
+            <option value="">Choose skill</option>
+            <option value="*">All skills</option>
+            {bonus.skill && bonus.skill !== "*" && !names.includes(bonus.skill)
+              && <option value={bonus.skill}>{bonus.skill} (unavailable)</option>}
+            {names.map((name) => <option key={name} value={name}>{name}</option>)}
+          </select>
+          <input type="number" aria-label={`Skill modifier ${index + 1} value`} value={bonus.value ?? ""}
+            onChange={(event) => update(index, { value: event.target.value === "" ? "" : Number(event.target.value) })} />
+          <select aria-label={`Skill modifier ${index + 1} type`} value={bonus.type || "item"}
+            onChange={(event) => update(index, { type: event.target.value })}>
+            {BONUS_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+          </select>
+          <button type="button" className="remove-entry" aria-label={`Remove skill modifier ${index + 1}`}
+            onClick={() => onChange(bonuses.filter((_, i) => i !== index))}>×</button>
+        </div>
+      ))}
+      <button type="button" className="text-button"
+        onClick={() => onChange([...bonuses, { id: createId("skill-bonus"), skill: "", value: 0, type: "item" }])}>
+        + Add skill modifier
+      </button>
+    </details>
+  );
+}
+
+function EffectModifierEditor({ value, data, onChange }) {
+  const modifiers = value || [];
+  const options = [
+    { value: "", label: "Choose target" },
+    { value: "ac", label: "Armor Class" },
+    { value: "saves", label: "All saves" },
+    ...["Fortitude", "Reflex", "Will"].map((name) => ({ value: `save:${name}`, label: `${name} save` })),
+    { value: "perception", label: "Perception" },
+    { value: "attacks", label: "All attacks" },
+    ...(data.attacks || []).filter((attack) => attack.id).map((attack) => ({
+      value: `attack:${attack.id}`, label: `Attack: ${attack.name || "Unnamed attack"}`,
+    })),
+    { value: "skills", label: "All skills" },
+    ...(data.skills || []).filter((skill) => skill.id).map((skill) => ({
+      value: `skill:${skill.id}`, label: `Skill: ${skill.name || "Unnamed skill"}`,
+    })),
+  ];
+  const update = (index, patch) => onChange(modifiers.map((modifier, i) => i === index ? { ...modifier, ...patch } : modifier));
+  return (
+    <details className="skill-bonuses">
+      <summary>Effect modifiers ({modifiers.length})</summary>
+      {modifiers.map((modifier, index) => (
+        <div className="skill-bonus-row" key={modifier.id}>
+          <select aria-label={`Effect modifier ${index + 1} target`} value={modifier.target || ""}
+            onChange={(event) => update(index, { target: event.target.value })}>
+            {modifier.target && !options.some((option) => option.value === modifier.target)
+              && <option value={modifier.target}>Target unavailable</option>}
+            {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+          <input type="number" aria-label={`Effect modifier ${index + 1} value`} value={modifier.value ?? ""}
+            onChange={(event) => update(index, { value: event.target.value === "" ? "" : Number(event.target.value) })} />
+          <select aria-label={`Effect modifier ${index + 1} type`} value={modifier.type || "status"}
+            onChange={(event) => update(index, { type: event.target.value })}>
+            {BONUS_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+          </select>
+          <button type="button" className="remove-entry" aria-label={`Remove effect modifier ${index + 1}`}
+            onClick={() => onChange(modifiers.filter((_, i) => i !== index))}>×</button>
+        </div>
+      ))}
+      <button type="button" className="text-button"
+        onClick={() => onChange([...modifiers, { id: createId("effect-modifier"), target: "", value: 0, type: "status" }])}>
+        + Add effect modifier
+      </button>
+    </details>
+  );
+}
+
 function Panel({ panel, onEdit, children }) {
   return (
     <section className="panel">
@@ -67,6 +352,69 @@ function Panel({ panel, onEdit, children }) {
       </header>
       <div className="panel-body" onMouseDown={(event) => event.stopPropagation()}>{children}</div>
     </section>
+  );
+}
+
+function CollapsibleCard({ className = "", collapsedFields, expandedFields, expandedContent, actions, label }) {
+  const [collapsed, setCollapsed] = useState(false);
+
+  return (
+    <div className={`${className}${collapsed ? " collapsed-card" : ""}`}>
+      <div className="collapsible-card-fields">
+        {collapsedFields}
+        {!collapsed && expandedFields}
+      </div>
+      {!collapsed && expandedContent}
+      <div className="collapsible-card-actions">
+        <button
+          type="button"
+          className="card-collapse"
+          aria-expanded={!collapsed}
+          aria-label={`${collapsed ? "Expand" : "Collapse"} ${label}`}
+          title={`${collapsed ? "Expand" : "Collapse"} card`}
+          onMouseDown={(event) => event.stopPropagation()}
+          onClick={() => setCollapsed((current) => !current)}
+        >
+          {collapsed ? "▸" : "▾"}
+        </button>
+        {actions}
+      </div>
+    </div>
+  );
+}
+
+function SortableCard({ itemKey, label, children }) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: itemKey });
+  return (
+    <div ref={setNodeRef} className={isDragging ? "sortable-card dragging-card" : "sortable-card"}
+      style={{ transform: CSS.Transform.toString(transform), transition }}>
+      {children(
+        <button type="button" className="card-drag-handle" ref={setActivatorNodeRef}
+          aria-label={`Reorder ${label}`} title="Drag to reorder; or use Space and arrow keys"
+          {...attributes} {...listeners}>⋮⋮</button>
+      )}
+    </div>
+  );
+}
+
+function SortableCardList({ entries, onReorder, children }) {
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+  return (
+    <DndContext sensors={sensors} collisionDetection={(args) => {
+      const pointed = pointerWithin(args);
+      return pointed.length ? pointed : closestCenter(args);
+    }}
+      onDragEnd={({ active, over }) => {
+        if (over && active.id !== over.id) onReorder(active.id, over.id);
+      }}>
+      <SortableContext items={entries.map((entry) => entry.key)} strategy={rectSortingStrategy}>
+        {children}
+      </SortableContext>
+    </DndContext>
   );
 }
 
@@ -97,12 +445,14 @@ function initialCharacterData() {
     conditions: [],
     attacks: [],
     actions: [],
+    tactics: [],
     feats: [],
     spells: [],
     items: [],
     equipment: [],
     skills: [],
     classResources: [],
+    effects: [],
     notes: "",
   };
 }
@@ -118,11 +468,20 @@ function hydrateCharacter(character) {
     health: { ...defaults.health, ...rawData.health },
   };
   data.name = data.name || character.name || "Unknown";
-  for (const key of ["conditions", "attacks", "actions", "feats", "spells", "items", "equipment", "skills", "classResources"]) {
+  for (const key of ["conditions", "attacks", "actions", "tactics", "feats", "spells", "items", "equipment", "skills", "classResources", "effects"]) {
     if (!Array.isArray(data[key])) data[key] = [];
   }
+  for (const key of ["attacks", "skills"]) {
+    data[key] = data[key].map((item) => item.id ? item : { ...item, id: createId(key === "attacks" ? "attack" : "skill") });
+  }
   data.dashboardPanels = data.dashboardPanels || createDefaultPanels(data.panelConfig);
-  return normalizeCharacter({ ...character, name: data.name, data });
+  if (!data.notesPanelAdded && !data.dashboardPanels.some((panel) =>
+    panel.widgets?.some((widget) => widget.source === "notes"))) {
+    const notesPanel = createDefaultPanels().find((panel) => panel.id === "notes");
+    if (notesPanel) data.dashboardPanels = [...data.dashboardPanels, notesPanel];
+  }
+  data.notesPanelAdded = true;
+  return normalizeCharacter({ ...character, name: data.name, data: prepareSkills(prepareActionFields(data)) });
 }
 
 function displayValue(descriptor, value) {
@@ -133,13 +492,16 @@ function displayValue(descriptor, value) {
   return `${value}${descriptor.suffix || ""}`;
 }
 
-function catalogDetails(item) {
-  if (!item.importedFields || Object.keys(item.importedFields).length === 0) return null;
+function catalogDetails(item, entries, catalogReady) {
+  const fields = catalogDetailFields(item, entries);
+  const unavailable = catalogReady && item.catalogId && !entries.some((entry) => entry.id === item.catalogId);
+  if (Object.keys(fields).length === 0 && !unavailable) return null;
   return (
     <details className="catalog-entry-details">
       <summary>Imported catalog details</summary>
+      {unavailable && <p>Catalog entry unavailable; showing saved character details.</p>}
       <dl>
-        {Object.entries(item.importedFields).map(([label, value]) => (
+        {Object.entries(fields).map(([label, value]) => (
           <div key={label}>
             <dt>{label}</dt>
             <dd>{value || "—"}</dd>
@@ -150,9 +512,222 @@ function catalogDetails(item) {
   );
 }
 
+function actionFeatDetails(data, action, entries, catalogReady) {
+  if (!action?.featId) return null;
+  const feat = linkedActionFeat(data, action);
+  if (!feat) return <p className="helper catalog-entry-details">Linked feat is unavailable. Choose another feat or clear the link.</p>;
+  const description = catalogDescription(feat, entries);
+  const originalDescription = Object.entries(feat.importedFields || {})
+    .find(([label]) => label.trim().toLowerCase() === "description")?.[1];
+  const shownDescription = description === undefined ? feat.description : description;
+  const characterNotes = description !== undefined && feat.description && feat.description !== originalDescription
+    ? feat.description : "";
+  const fields = Object.entries(feat.importedFields || {})
+    .filter(([label, value]) => label.trim().toLowerCase() !== "description" || (description === undefined && value !== feat.description));
+  const unavailable = catalogReady && feat.catalogId && description === undefined;
+  return (
+    <details className="catalog-entry-details">
+      <summary>Feat details: {feat.name || "Unnamed feat"}</summary>
+      {unavailable && <p>Catalog entry unavailable; showing saved character details.</p>}
+      {shownDescription && <p>{shownDescription}</p>}
+      {characterNotes && <p><strong>Character notes:</strong> {characterNotes}</p>}
+      {fields.length > 0 ? (
+        <dl>{fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || "—"}</dd></div>)}</dl>
+      ) : !shownDescription && !characterNotes && <p>No feat details recorded.</p>}
+    </details>
+  );
+}
+
+function CatalogManager({ entries, onEntriesChange, onLoadError }) {
+  const [draft, setDraft] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
+  const [error, setError] = useState("");
+  const [editError, setEditError] = useState("");
+  const [saveMessage, setSaveMessage] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const editorNameRef = useRef(null);
+
+  useEffect(() => {
+    if (draft?.id) editorNameRef.current?.focus();
+  }, [draft?.id]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadCatalog() {
+      try {
+        const response = await fetch("/api/catalog");
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Could not load the catalog.");
+        if (active) {
+          onEntriesChange(result);
+          onLoadError("");
+        }
+      } catch (loadError) {
+        if (active) setError(loadError.message);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    loadCatalog();
+    return () => { active = false; };
+  }, [onEntriesChange, onLoadError]);
+
+  function editEntry(entry) {
+    setError("");
+    setEditError("");
+    setSaveMessage("");
+    setDeletingId(null);
+    setDraft({
+      ...entry,
+      fields: Object.entries(entry.fields || {}).map(([label, value]) => ({ label, value })),
+    });
+  }
+
+  function updateField(index, key, value) {
+    setDraft((current) => ({
+      ...current,
+      fields: current.fields.map((field, fieldIndex) => fieldIndex === index ? { ...field, [key]: value } : field),
+    }));
+  }
+
+  async function catalogResponseError(response, action) {
+    if (response.status === 405) {
+      return "The running server does not support catalog changes. Restart the local app and try again.";
+    }
+    if (response.headers.get("content-type")?.includes("application/json")) {
+      const result = await response.json();
+      if (result.error) return result.error;
+    }
+    return `Could not ${action} the catalog entry (HTTP ${response.status}).`;
+  }
+
+  async function saveEntry(event) {
+    event.preventDefault();
+    const labels = draft.fields.map((field) => field.label.trim());
+    if (labels.some((label) => !label) || new Set(labels).size !== labels.length) {
+      setEditError("Each field needs a unique, non-empty label.");
+      return;
+    }
+    setBusy(true);
+    setEditError("");
+    try {
+      const response = await fetch(`/api/catalog/${encodeURIComponent(draft.id)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: draft.name,
+          category: draft.category,
+          sourceUrl: draft.sourceUrl || null,
+          fields: Object.fromEntries(draft.fields.map((field, index) => [labels[index], field.value])),
+        }),
+      });
+      if (!response.ok) throw new Error(await catalogResponseError(response, "update"));
+      const result = await response.json();
+      onEntriesChange((current) => current.map((entry) => entry.id === result.id ? result : entry));
+      setDraft(null);
+      setSaveMessage(`Saved "${result.name}" to the catalog. Linked descriptions update; other character fields stay unchanged.`);
+    } catch (saveError) {
+      setEditError(saveError.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteEntry(id) {
+    setBusy(true);
+    setError("");
+    setSaveMessage("");
+    try {
+      const response = await fetch(`/api/catalog/${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (!response.ok) {
+        throw new Error(await catalogResponseError(response, "delete"));
+      }
+      onEntriesChange((current) => current.filter((entry) => entry.id !== id));
+      setDeletingId(null);
+      if (draft?.id === id) setDraft(null);
+    } catch (deleteError) {
+      setError(deleteError.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="catalog-manager" aria-labelledby="catalog-heading">
+      <h2 id="catalog-heading">Content catalog</h2>
+      <p className="helper">Linked descriptions update automatically. Other character fields stay unchanged.</p>
+      {error && <p className="error" role="alert">{error}</p>}
+      {loading ? <p>Loading catalog…</p> : entries.length === 0 && !error ? <p>No saved entries yet.</p> : null}
+      {!loading && (
+        <div className="catalog-list">
+          {entries.map((entry) => (
+            <article className="catalog-list-item" key={entry.id}>
+              <div>
+                <strong>{entry.name}</strong>
+                <span>{entry.category} · {entry.id}</span>
+                {entry.sourceUrl && <span>{entry.sourceUrl}</span>}
+              </div>
+              {deletingId === entry.id ? (
+                <div className="catalog-actions">
+                  <span>Delete this entry?</span>
+                  <button type="button" className="secondary" disabled={busy} onClick={() => setDeletingId(null)}>Cancel</button>
+                  <button type="button" className="danger-button" disabled={busy} onClick={() => deleteEntry(entry.id)}>Confirm delete</button>
+                </div>
+              ) : (
+                <div className="catalog-actions">
+                  <button type="button" className="secondary" disabled={busy} aria-label={`Edit ${entry.name} (${entry.id})`} onClick={() => editEntry(entry)}>Edit</button>
+                  <button type="button" className="danger-button" disabled={busy} aria-label={`Delete ${entry.name} (${entry.id})`} onClick={() => { setError(""); setDeletingId(entry.id); }}>Delete</button>
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
+      {draft && (
+        <form className="catalog-editor" onSubmit={saveEntry}>
+          <h3>Edit catalog entry</h3>
+          <div className="form-grid">
+            <Field label="Name">
+              <input ref={editorNameRef} required value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
+            </Field>
+            <Field label="Category">
+              <select value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })}>
+                {["item", "spell", "feat", "action", "tactic", "condition"].map((category) => <option key={category} value={category}>{category}</option>)}
+              </select>
+            </Field>
+          </div>
+          <Field label="Source URL">
+            <input value={draft.sourceUrl || ""} onChange={(event) => setDraft({ ...draft, sourceUrl: event.target.value })} />
+          </Field>
+          <div className="field-editor">
+            {draft.fields.map((field, index) => (
+              <div className="field-editor-row" key={index}>
+                <input aria-label={`Field ${index + 1} label`} value={field.label} onChange={(event) => updateField(index, "label", event.target.value)} placeholder="Label" />
+                <textarea aria-label={`Field ${index + 1} value`} value={field.value} onChange={(event) => updateField(index, "value", event.target.value)} />
+                <button className="icon-button" type="button" aria-label={`Remove field ${index + 1}`} onClick={() => setDraft({ ...draft, fields: draft.fields.filter((_, fieldIndex) => fieldIndex !== index) })}>×</button>
+              </div>
+            ))}
+          </div>
+          {editError && <p className="error" role="alert">{editError}</p>}
+          <div className="catalog-actions">
+            <button type="button" className="secondary" onClick={() => setDraft({ ...draft, fields: [...draft.fields, { label: "", value: "" }] })}>+ Add field</button>
+            <button type="button" className="secondary" disabled={busy} onClick={() => setDraft(null)}>Cancel</button>
+            <button type="submit" className="primary" disabled={busy}>{busy ? "Saving…" : "Save changes"}</button>
+          </div>
+        </form>
+      )}
+      {saveMessage && <p className="catalog-save-message" role="status">{saveMessage}</p>}
+    </section>
+  );
+}
+
 export default function App() {
   const [characters, setCharacters] = useState([]);
   const [catalogEntries, setCatalogEntries] = useState([]);
+  const [catalogReady, setCatalogReady] = useState(false);
+  const [catalogOpen, setCatalogOpen] = useState(false);
+  const [catalogLoadError, setCatalogLoadError] = useState("");
   const [character, setCharacter] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
@@ -164,6 +739,24 @@ export default function App() {
   const [importUrl, setImportUrl] = useState("");
   const [importCategory, setImportCategory] = useState("item");
   const [importError, setImportError] = useState("");
+  const catalogRequest = useRef(0);
+
+  const refreshCatalog = useCallback(async () => {
+    const request = ++catalogRequest.current;
+    try {
+      const response = await fetch("/api/catalog");
+      if (!response.ok) throw new Error("Could not load the content catalog.");
+      const entries = await response.json();
+      if (request === catalogRequest.current) {
+        setCatalogEntries(entries);
+        setCatalogLoadError("");
+      }
+    } catch (error) {
+      if (request === catalogRequest.current) setCatalogLoadError(error.message);
+    } finally {
+      if (request === catalogRequest.current) setCatalogReady(true);
+    }
+  }, []);
 
   useEffect(() => {
     fetch("/api/characters")
@@ -173,14 +766,10 @@ export default function App() {
       })
       .then(setCharacters)
       .catch(() => setCharacters([]));
-    fetch("/api/catalog")
-      .then((response) => {
-        if (!response.ok) throw new Error("Could not load the content catalog.");
-        return response.json();
-      })
-      .then(setCatalogEntries)
-      .catch(() => setCatalogEntries([]));
-  }, []);
+    refreshCatalog();
+    window.addEventListener("focus", refreshCatalog);
+    return () => window.removeEventListener("focus", refreshCatalog);
+  }, [refreshCatalog]);
 
   useEffect(() => {
     if (!character) return undefined;
@@ -228,6 +817,7 @@ export default function App() {
   }
 
   async function openCharacter(id) {
+    refreshCatalog();
     const response = await fetch(`/api/characters/${id}`);
     if (!response.ok) throw new Error("Could not load this character.");
     setCharacter(hydrateCharacter(await response.json()));
@@ -245,7 +835,7 @@ export default function App() {
       }
       target[parts.at(-1)] = value;
       if (path === "level" || path === "abilities.CON" || path === "health.ancestryHp" || path === "health.classHpPerLevel") {
-        next.data.health.maximum = maximumHP(next.data);
+        next.data.health.maximum = baseMaximumHP(next.data);
       }
       if (path === "name") next.name = value || "Unknown";
       return next;
@@ -274,8 +864,13 @@ export default function App() {
 
   function addCatalogEntry(entryId, collection) {
     const entry = catalogEntries.find((item) => item.id === entryId);
-    const expectedCategory = collection === "feats" ? "feat" : "item";
-    if (!entry || entry.category !== expectedCategory) return;
+    const expectedCategory = {
+      feats: "feat",
+      equipment: "item",
+      conditions: "condition",
+      tactics: "tactic",
+    }[collection];
+    if (!expectedCategory || !entry || entry.category !== expectedCategory) return;
 
     const importedFields = entry.fields || {};
     const getField = (...labels) => {
@@ -286,7 +881,16 @@ export default function App() {
     const getNumber = (...labels) => getField(...labels).match(/-?\d+(?:\.\d+)?/)?.[0];
     let characterEntry;
 
-    if (collection === "feats") {
+    if (collection === "conditions") {
+      characterEntry = { id: createId("condition"), name: entry.name };
+    } else if (collection === "tactics") {
+      characterEntry = {
+        id: createId("tactic"),
+        name: entry.name,
+        actionCost: getField("Action Cost", "Actions", "Action"),
+        description: getField("Description"),
+      };
+    } else if (collection === "feats") {
       const categoryCandidates = [
         getField("Category", "Feat Category", "Feat Type", "Type"),
         getField("Traits"),
@@ -310,6 +914,7 @@ export default function App() {
         name: entry.name,
         category,
         equipped: true,
+        damage: getField("Damage"),
         attackBonus: Number(getNumber("Attack Bonus")) || 0,
         attackBonusType: "item",
         acBonus: Number(getNumber("AC Bonus", "Armor Class Bonus")) || 0,
@@ -325,7 +930,9 @@ export default function App() {
     setCharacter((current) => {
       if (!current) return current;
       const next = structuredClone(current);
-      next.data[collection] = [...(next.data[collection] || []), characterEntry];
+      const entries = [...(next.data[collection] || []), characterEntry];
+      if (collection === "conditions") next.data = withConditions(next.data, entries);
+      else next.data[collection] = entries;
       return next;
     });
   }
@@ -335,7 +942,9 @@ export default function App() {
       if (!current) return current;
       const next = structuredClone(current);
       const entries = [...(next.data[source] || [])];
-      if (source === "conditions") entries[index] = value;
+      if (source === "conditions") {
+        entries[index] = typeof entries[index] === "string" ? value : { ...entries[index], name: value };
+      }
       else if (source === "spells" && fieldId === "description" && entries[index].importedFields?.Description !== undefined) {
         entries[index] = {
           ...entries[index],
@@ -348,7 +957,8 @@ export default function App() {
           entries[index].ability = "";
         }
       }
-      next.data[source] = entries;
+      if (source === "conditions") next.data = withConditions(next.data, entries);
+      else next.data[source] = entries;
       return next;
     });
   }
@@ -370,13 +980,15 @@ export default function App() {
     const item = {
       conditions: "",
       attacks: { id: createId("attack"), name: "", type: "", weaponId: "", ability: "", finesse: "", proficiency: "", damage: "", otherBonus: 0 },
-      actions: { id: createId("action"), name: "", description: "" },
+      actions: { id: createId("action"), name: "", featId: "", actionCost: "", description: "" },
+      tactics: { id: createId("tactic"), name: "", actionCost: "", description: "" },
       feats: { id: createId("feat"), name: "", category: "Class", level, description: "" },
-      equipment: { id: createId("equipment"), name: "", category: "Other", equipped: true, attackBonus: 0, attackBonusType: "item", acBonus: 0, acBonusType: "item", dexCap: "", notes: "" },
+      equipment: { id: createId("equipment"), name: "", category: "Other", equipped: true, damage: "", attackBonus: 0, attackBonusType: "item", acBonus: 0, acBonusType: "item", dexCap: "", notes: "" },
       spells: { id: createId("spell"), name: "", description: "" },
       items: { id: createId("item"), name: "", description: "" },
       skills: { id: createId("skill"), name: "", ability: "INT", proficiency: "untrained" },
       classResources: { id: createId("resource"), name: "", current: 0, maximum: 0, notes: "" },
+      effects: { id: createId("effect"), name: "", active: false, catalogId: "", description: "", duration: "", modifiers: [] },
     }[source];
     setCharacter((current) => {
       if (!current) return current;
@@ -390,7 +1002,9 @@ export default function App() {
     setCharacter((current) => {
       if (!current) return current;
       const next = structuredClone(current);
-      next.data[source] = (next.data[source] || []).filter((_, itemIndex) => itemIndex !== index);
+      const entries = (next.data[source] || []).filter((_, itemIndex) => itemIndex !== index);
+      if (source === "conditions") next.data = withConditions(next.data, entries);
+      else next.data[source] = entries;
       return next;
     });
   }
@@ -413,9 +1027,26 @@ export default function App() {
     }));
   }
 
+  function updateDraftWidgetFields(index, fields) {
+    setPanelDraft((current) => ({
+      ...current,
+      widgets: current.widgets.map((widget, widgetIndex) => {
+        if (widgetIndex !== index) return widget;
+        const selectedCollapsedFields = widget.collapsedFields?.filter((fieldId) => fields.includes(fieldId));
+        return {
+          ...widget,
+          fields,
+          ...(widget.collapsedFields
+            ? { collapsedFields: selectedCollapsedFields?.length ? selectedCollapsedFields : fields.slice(0, 1) }
+            : {}),
+        };
+      }),
+    }));
+  }
+
   function changeDraftWidgetSource(index, source) {
     const nextWidget = defaultWidget(source);
-    updateDraftWidget(index, { ...nextWidget, id: panelDraft.widgets[index].id });
+    updateDraftWidget(index, { ...nextWidget, id: panelDraft.widgets[index].id, cardOrder: undefined });
   }
 
   function addWidgetToDraft() {
@@ -487,6 +1118,64 @@ export default function App() {
 
   function renderFieldEditor(group, descriptor, item, index) {
     const value = readFieldValue(group, descriptor, data, item);
+    if (descriptor.editor === "effect-catalog") {
+      const entries = catalogEntries.filter((entry) => ["feat", "item", "spell"].includes(entry.category));
+      return (
+        <select aria-label={descriptor.label} value={value || ""}
+          onChange={(event) => {
+            const catalogId = event.target.value;
+            const entry = entries.find((candidate) => candidate.id === catalogId);
+            setCharacter((current) => {
+              if (!current) return current;
+              const next = structuredClone(current);
+              next.data.effects[index] = {
+                ...next.data.effects[index],
+                catalogId,
+                importedFields: entry ? { ...entry.fields } : {},
+              };
+              return next;
+            });
+          }}>
+          <option value="">No catalog source</option>
+          {value && !entries.some((entry) => entry.id === value)
+            && <option value={value}>Linked catalog entry unavailable</option>}
+          {entries.map((entry) => <option key={entry.id} value={entry.id}>{entry.name} ({entry.category})</option>)}
+        </select>
+      );
+    }
+    if (descriptor.editor === "effect-modifiers") {
+      return <EffectModifierEditor value={value} data={data}
+        onChange={(nextValue) => updateField(group, descriptor, item, index, nextValue)} />;
+    }
+    if (group.collection === "attacks" && descriptor.id === "damage") {
+      return (
+        <InheritedTextInput
+          label="Damage"
+          value={item.damage || ""}
+          inheritedValue={weaponDamage(data, item)}
+          source="weapon"
+          onChange={(nextValue) => updateField(group, descriptor, item, index, nextValue)}
+        />
+      );
+    }
+    if (group.collection === "actions" && descriptor.id === "actionCost") {
+      return (
+        <InheritedTextInput
+          label="Action cost"
+          value={item.actionCost || ""}
+          inheritedValue={linkedFeatActionCost(data, item)}
+          source="feat"
+          onChange={(nextValue) => updateField(group, descriptor, item, index, nextValue)}
+        />
+      );
+    }
+    if (group.collection === "conditions" && descriptor.id === "name") {
+      return <ConditionInput value={value} onCommit={(nextValue) => updateField(group, descriptor, item, index, nextValue)} />;
+    }
+    if (descriptor.editor === "skill-bonuses") {
+      return <SkillBonusEditor value={value} skills={data.skills}
+        onChange={(nextValue) => updateField(group, descriptor, item, index, nextValue)} />;
+    }
     if (descriptor.editor === "text-list") {
       return (
         <CommaListInput
@@ -518,6 +1207,15 @@ export default function App() {
     if (descriptor.editor === "checkbox") {
       return <input aria-label={descriptor.label} type="checkbox" checked={Boolean(value)} onChange={onChange} />;
     }
+    if (descriptor.editor === "markdown") {
+      return (
+        <MarkdownNotes
+          label={descriptor.label}
+          value={value}
+          onChange={(nextValue) => updateField(group, descriptor, item, index, nextValue)}
+        />
+      );
+    }
     if (descriptor.editor === "textarea") {
       return <textarea aria-label={descriptor.label} value={value || ""} onChange={onChange} />;
     }
@@ -540,15 +1238,26 @@ export default function App() {
     );
   }
 
-  function renderWidget(widget) {
+  function renderWidget(widget, panelId) {
     const group = getGroup(widget.source);
     const selectedFields = group.fields.filter((descriptor) => widget.fields.includes(descriptor.id));
+    const isMarkdownWidget = selectedFields.some((descriptor) => descriptor.editor === "markdown");
+    const configuredCollapsedFields = widget.collapsedFields?.filter((fieldId) =>
+      selectedFields.some((descriptor) => descriptor.id === fieldId));
+    const collapsedFieldIds = configuredCollapsedFields?.length
+      ? configuredCollapsedFields
+      : selectedFields.slice(0, 1).map((descriptor) => descriptor.id);
     if (group.kind === "collection") {
       const entries = data[group.collection] || [];
+      const cardEntries = widget.display === "cards" ? orderedCardEntries(entries, widget.cardOrder) : [];
       const isTable = widget.display === "table";
+      const listEntries = widget.display === "cards" ? cardEntries : entries.map((item, index) => ({ item, index, key: item?.id || `${group.collection}-${index}` }));
       return (
         <section className={`data-widget collection-widget display-${widget.display}`} key={widget.id}>
           {entries.length === 0 && <p className="empty">No {group.label.toLowerCase()} yet</p>}
+          {group.collection === "conditions" && (
+            <p className="helper">Enter a condition and value, e.g. Frightened 2 or Drained 1. Press Enter or leave the field to apply.</p>
+          )}
           {isTable ? (
             <div className="widget-table-scroll">
               <table className="widget-table">
@@ -564,9 +1273,14 @@ export default function App() {
                         ))}
                         <td><button className="remove-entry" aria-label={`Remove ${group.label} entry`} onClick={() => removeCollectionItem(group.collection, index)}>×</button></td>
                       </tr>
-                      {item.importedFields && (
+                      {(item?.importedFields || item?.catalogId) && (
                         <tr className="catalog-entry-details-row">
-                          <td colSpan={selectedFields.length + 1}>{catalogDetails(item)}</td>
+                          <td colSpan={selectedFields.length + 1}>{catalogDetails(item, catalogEntries, catalogReady)}</td>
+                        </tr>
+                      )}
+                      {group.collection === "actions" && widget.fields.includes("featId") && item.featId && (
+                        <tr className="catalog-entry-details-row">
+                          <td colSpan={selectedFields.length + 1}>{actionFeatDetails(data, item, catalogEntries, catalogReady)}</td>
                         </tr>
                       )}
                     </React.Fragment>
@@ -575,36 +1289,94 @@ export default function App() {
               </table>
             </div>
           ) : (
+            <SortableCardList entries={cardEntries} onReorder={(activeKey, targetKey) => {
+              setCharacter((current) => current && ({
+                ...current,
+                data: reorderCards(current.data, panelId, widget.id, activeKey, targetKey),
+              }));
+            }}>
             <div className={`collection-list list-${widget.display}`}>
-              {entries.map((item, index) => (
-                <article className="collection-item" key={item?.id || `${group.collection}-${index}`}>
-                  <div className={`widget-fields display-${widget.display}`}>
-                    {selectedFields.map((descriptor) => renderWidgetField(group, descriptor, item, index, widget.display))}
-                  </div>
-                  {group.collection === "spells" && item.importedFields && (
-                    <div className="imported-spell-fields">
-                      {Object.entries(item.importedFields)
-                        .filter(([label]) => label.toLowerCase() !== "description")
-                        .map(([label, value]) => (
-                          <label className="imported-spell-field" key={label}>
-                            <span>{label}</span>
-                            <textarea
-                              aria-label={`Imported ${label}`}
-                              value={value ?? ""}
-                              onChange={(event) => updateImportedSpellField(index, label, event.target.value)}
-                              placeholder={label.toLowerCase().includes("damage")
-                                ? "e.g. 4d6 fire; heightened +1: +1d6"
-                                : ""}
-                            />
-                          </label>
-                        ))}
-                    </div>
-                  )}
-                  {["feats", "equipment"].includes(group.collection) && catalogDetails(item)}
-                  <button className="remove-entry" aria-label={`Remove ${group.label} entry`} onClick={() => removeCollectionItem(group.collection, index)}>×</button>
-                </article>
-              ))}
+              {listEntries.map(({ item, index, key }) => {
+                const fields = selectedFields.map((descriptor) =>
+                  renderWidgetField(group, descriptor, item, index, widget.display));
+                const collapsedFields = selectedFields
+                  .filter((descriptor) => collapsedFieldIds.includes(descriptor.id))
+                  .map((descriptor) => fields[selectedFields.indexOf(descriptor)]);
+                const expandedFields = selectedFields
+                  .filter((descriptor) => !collapsedFieldIds.includes(descriptor.id))
+                  .map((descriptor) => fields[selectedFields.indexOf(descriptor)]);
+                const className = `collection-item${(group.collection === "conditions" && item?.importedFields)
+                  || (group.collection === "actions" && widget.fields.includes("featId") && item?.featId)
+                  ? " catalog-condition" : ""}`;
+                const expandedContent = (
+                  <>
+                    {group.collection === "spells" && item.importedFields && (
+                      <div className="imported-spell-fields">
+                        {Object.entries(item.importedFields)
+                          .filter(([label]) => label.toLowerCase() !== "description")
+                          .map(([label, value]) => (
+                            <label className="imported-spell-field" key={label}>
+                              <span>{label}</span>
+                              <textarea
+                                aria-label={`Imported ${label}`}
+                                value={value ?? ""}
+                                onChange={(event) => updateImportedSpellField(index, label, event.target.value)}
+                                placeholder={label.toLowerCase().includes("damage")
+                                  ? "e.g. 4d6 fire; heightened +1: +1d6"
+                                  : ""}
+                              />
+                            </label>
+                          ))}
+                      </div>
+                    )}
+                    {group.collection === "spells" && item.catalogId && catalogDetails({
+                      ...item,
+                      importedFields: Object.fromEntries(Object.entries(item.importedFields || {})
+                        .filter(([label]) => label.trim().toLowerCase() === "description")),
+                    }, catalogEntries, catalogReady)}
+                    {["conditions", "feats", "equipment", "items", "actions", "tactics", "effects"].includes(group.collection)
+                      && catalogDetails(item, catalogEntries, catalogReady)}
+                    {group.collection === "actions" && widget.fields.includes("featId")
+                      && actionFeatDetails(data, item, catalogEntries, catalogReady)}
+                  </>
+                );
+                const removeButton = (
+                  <button
+                    className="remove-entry"
+                    aria-label={`Remove ${group.label} entry`}
+                    onClick={() => removeCollectionItem(group.collection, index)}
+                  >
+                    ×
+                  </button>
+                );
+
+                if (widget.display === "cards") {
+                  return (
+                    <SortableCard itemKey={key} label={`${(typeof item === "string" ? item : item?.name) || group.label} card`} key={key}>
+                      {(handle) => (
+                        <CollapsibleCard
+                          className={className}
+                          collapsedFields={<div className={`widget-fields display-${widget.display}`}>{collapsedFields}</div>}
+                          expandedFields={<div className={`widget-fields display-${widget.display}`}>{expandedFields}</div>}
+                          expandedContent={expandedContent}
+                          actions={<>{handle}{removeButton}</>}
+                          label={`${group.label} entry ${index + 1}`}
+                        />
+                      )}
+                    </SortableCard>
+                  );
+                }
+
+                return (
+                  <article className={className} key={key}>
+                    <div className={`widget-fields display-${widget.display}`}>{fields}</div>
+                    {expandedContent}
+                    {removeButton}
+                  </article>
+                );
+              })}
             </div>
+            </SortableCardList>
           )}
           {group.collection === "spells" && catalogEntries.some((entry) => entry.category === "spell") && (
             <label className="catalog-picker">
@@ -620,6 +1392,28 @@ export default function App() {
                 <option value="">Choose from catalog…</option>
                 {catalogEntries
                   .filter((entry) => entry.category === "spell")
+                  .map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+              </select>
+            </label>
+          )}
+          {group.collection === "conditions" && (
+            <label className="catalog-picker">
+              <span>Add saved condition</span>
+              <select
+                aria-label="Add saved condition"
+                defaultValue=""
+                disabled={!catalogEntries.some((entry) => entry.category === "condition")}
+                onChange={(event) => {
+                  if (event.target.value) addCatalogEntry(event.target.value, "conditions");
+                  event.target.value = "";
+                }}
+              >
+                <option value="">
+                  {catalogEntries.some((entry) => entry.category === "condition")
+                    ? "Choose from catalog…" : "Import a condition to the catalog first"}
+                </option>
+                {catalogEntries
+                  .filter((entry) => entry.category === "condition")
                   .map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
               </select>
             </label>
@@ -660,6 +1454,28 @@ export default function App() {
               </select>
             </label>
           )}
+          {group.collection === "tactics" && (
+            <label className="catalog-picker">
+              <span>Add saved tactic</span>
+              <select
+                aria-label="Add saved tactic"
+                defaultValue=""
+                disabled={!catalogEntries.some((entry) => entry.category === "tactic")}
+                onChange={(event) => {
+                  if (event.target.value) addCatalogEntry(event.target.value, "tactics");
+                  event.target.value = "";
+                }}
+              >
+                <option value="">
+                  {catalogEntries.some((entry) => entry.category === "tactic")
+                    ? "Choose from catalog…" : "Import a tactic to the catalog first"}
+                </option>
+                {catalogEntries
+                  .filter((entry) => entry.category === "tactic")
+                  .map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+              </select>
+            </label>
+          )}
           <button className="text-button" onMouseDown={(event) => event.stopPropagation()} onClick={() => addCollectionItem(group.collection)}>
             + Add {{ classResources: "resource", equipment: "equipment", conditions: "condition" }[group.collection] || group.label.slice(0, -1) || "entry"}
           </button>
@@ -668,10 +1484,32 @@ export default function App() {
     }
 
     return (
-      <section className={`data-widget scalar-widget display-${widget.display}`} key={widget.id}>
-        <div className={`widget-fields display-${widget.display}`}>
-          {selectedFields.map((descriptor) => renderWidgetField(group, descriptor, undefined, undefined, widget.display))}
-        </div>
+      <section className={`data-widget scalar-widget display-${widget.display}${isMarkdownWidget ? " markdown-widget" : ""}`} key={widget.id}>
+        {widget.display === "cards" && selectedFields.length > 0
+          ? (
+            <CollapsibleCard
+              className="scalar-card"
+              collapsedFields={(
+                <div className={`widget-fields display-${widget.display}`}>
+                  {selectedFields
+                    .filter((descriptor) => collapsedFieldIds.includes(descriptor.id))
+                    .map((descriptor) => renderWidgetField(group, descriptor, undefined, undefined, widget.display))}
+                </div>
+              )}
+              expandedFields={(
+                <div className={`widget-fields display-${widget.display}`}>
+                  {selectedFields
+                    .filter((descriptor) => !collapsedFieldIds.includes(descriptor.id))
+                    .map((descriptor) => renderWidgetField(group, descriptor, undefined, undefined, widget.display))}
+                </div>
+              )}
+              label={group.label}
+            />
+          ) : (
+            <div className={`widget-fields display-${widget.display}`}>
+              {selectedFields.map((descriptor) => renderWidgetField(group, descriptor, undefined, undefined, widget.display))}
+            </div>
+          )}
         {selectedFields.length === 0 && <p className="empty">Choose fields in the panel editor.</p>}
       </section>
     );
@@ -683,7 +1521,7 @@ export default function App() {
         <Panel panel={panel} onEdit={() => openPanelEditor(panel)}>
           {panel.widgets.length === 0
             ? <p className="empty">Edit this panel to add data groups.</p>
-            : panel.widgets.map((widget) => renderWidget(widget))}
+            : panel.widgets.map((widget) => renderWidget(widget, panel.id))}
         </Panel>
       </div>
     );
@@ -721,20 +1559,96 @@ export default function App() {
     importResult.fields.forEach((field, index) => {
       fields[field.label?.trim() || `field-${index + 1}`] = field.value;
     });
-    const response = await fetch("/api/catalog", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: importResult.title || "Imported entry",
-        category: importResult.category,
-        fields,
-        sourceUrl: importResult.sourceUrl,
-      }),
-    });
-    if (!response.ok) throw new Error("Could not save the imported entry.");
-    const savedEntry = await response.json();
-    setCatalogEntries((current) => [savedEntry, ...current]);
-    setImportOpen(false);
+    setImportError("");
+    try {
+      const response = await fetch("/api/catalog", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: importResult.title || "Imported entry",
+          category: importResult.category,
+          fields,
+          sourceUrl: importResult.sourceUrl,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Could not save the imported entry.");
+      setCatalogEntries((current) => [result, ...current]);
+      setImportOpen(false);
+    } catch (error) {
+      setImportError(error.message);
+    }
+  }
+
+  function renderImportDialog() {
+    if (!importOpen) return null;
+    return (
+      <div className="modal-backdrop" role="presentation" onMouseDown={(event) => {
+        if (event.target === event.currentTarget) setImportOpen(false);
+      }}>
+        <section className="modal" role="dialog" aria-modal="true" aria-labelledby="import-title">
+          <header className="modal-header">
+            <div>
+              <span className="eyebrow">Content catalog</span>
+              <h2 id="import-title">Import from URL</h2>
+            </div>
+            <button className="icon-button" onClick={() => setImportOpen(false)}>×</button>
+          </header>
+          <form onSubmit={runImport}>
+            <div className="import-controls">
+              <Field label="Category">
+                <select value={importCategory} onChange={(event) => setImportCategory(event.target.value)}>
+                  <option value="item">Item</option>
+                  <option value="spell">Spell</option>
+                  <option value="feat">Feat</option>
+                  <option value="action">Action</option>
+                  <option value="tactic">Tactic</option>
+                  <option value="condition">Condition</option>
+                </select>
+              </Field>
+              <Field label="Webpage URL">
+                <input type="url" required value={importUrl} onChange={(event) => setImportUrl(event.target.value)} placeholder="https://2e.aonprd.com/..." />
+              </Field>
+              <button className="primary" type="submit">Fetch</button>
+            </div>
+          </form>
+          {importError && <p className="error">{importError}</p>}
+          {importResult && (
+            <div className="import-result">
+              <h3>{importResult.title || "Imported page"}</h3>
+              <p className="helper">{importResult.sourceUrl}</p>
+              <div className="field-editor">
+                {importResult.fields.map((field, index) => (
+                  <div className="field-editor-row" key={index}>
+                    <input aria-label="Field label" value={field.label} onChange={(event) => updateImportedField(index, "label", event.target.value)} placeholder="Label" />
+                    <textarea
+                      aria-label="Field value"
+                      value={field.value}
+                      onChange={(event) => updateImportedField(index, "value", event.target.value)}
+                      placeholder={field.label.trim().toLowerCase().includes("damage")
+                        ? "e.g. 4d6 fire; heightened +1: +1d6"
+                        : ""}
+                    />
+                    <button className="icon-button" type="button" onClick={() => setImportResult((current) => ({ ...current, fields: current.fields.filter((_, fieldIndex) => fieldIndex !== index) }))}>×</button>
+                  </div>
+                ))}
+              </div>
+              <button
+                className="secondary add-import-field"
+                type="button"
+                onClick={() => setImportResult((current) => ({
+                  ...current,
+                  fields: [...current.fields, { label: "Damage", value: "" }],
+                }))}
+              >
+                + Add field
+              </button>
+              <button className="primary" onClick={saveImportedEntry}>Save to catalog</button>
+            </div>
+          )}
+        </section>
+      </div>
+    );
   }
 
   if (!character || !data) {
@@ -758,6 +1672,15 @@ export default function App() {
             <button className="empty-card" onClick={createCharacter}>Create your first character</button>
           )}
         </section>
+        <div className="catalog-home">
+          <button className="secondary" aria-expanded={catalogOpen} onClick={() => setCatalogOpen(!catalogOpen)}>
+            {catalogOpen ? "Close catalog" : "Manage catalog"}
+          </button>
+          <button className="secondary" onClick={() => setImportOpen(true)}>Import entry</button>
+          {catalogLoadError && <p className="error" role="alert">{catalogLoadError}</p>}
+          {catalogOpen && <CatalogManager entries={catalogEntries} onEntriesChange={setCatalogEntries} onLoadError={setCatalogLoadError} />}
+        </div>
+        {renderImportDialog()}
       </main>
     );
   }
@@ -777,6 +1700,7 @@ export default function App() {
         <button className="secondary" onClick={() => setImportOpen(true)}>Import entry</button>
       </header>
 
+      {catalogLoadError && <p className="error" role="alert">{catalogLoadError}</p>}
       <GridLayout
         className="character-layout"
         layout={layout}
@@ -919,6 +1843,10 @@ export default function App() {
               <div className="widget-config-list">
                 {panelDraft.widgets.map((widget, index) => {
                   const group = getGroup(widget.source);
+                  const collapsedFields = widget.collapsedFields?.filter((fieldId) => widget.fields.includes(fieldId));
+                  const effectiveCollapsedFields = collapsedFields?.length
+                    ? collapsedFields
+                    : widget.fields.slice(0, 1);
                   return (
                     <section className="widget-config" key={widget.id}>
                       <header>
@@ -941,7 +1869,7 @@ export default function App() {
                                 const fields = event.target.checked
                                   ? [...widget.fields, descriptor.id]
                                   : widget.fields.filter((fieldId) => fieldId !== descriptor.id);
-                                updateDraftWidget(index, { fields });
+                                updateDraftWidgetFields(index, fields);
                               }}
                             />
                             {descriptor.label}
@@ -953,6 +1881,28 @@ export default function App() {
                           {DISPLAY_STYLES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                         </select>
                       </Field>
+                      {widget.display === "cards" && (
+                        <fieldset className="field-picker collapsed-field-picker">
+                          <legend>Fields shown when collapsed</legend>
+                          {group.fields.filter((descriptor) => widget.fields.includes(descriptor.id)).map((descriptor) => (
+                            <label key={descriptor.id}>
+                              <input
+                                type="checkbox"
+                                checked={effectiveCollapsedFields.includes(descriptor.id)}
+                                disabled={effectiveCollapsedFields.length === 1
+                                  && effectiveCollapsedFields.includes(descriptor.id)}
+                                onChange={(event) => {
+                                  const nextCollapsedFields = event.target.checked
+                                    ? [...effectiveCollapsedFields, descriptor.id]
+                                    : effectiveCollapsedFields.filter((fieldId) => fieldId !== descriptor.id);
+                                  updateDraftWidget(index, { collapsedFields: nextCollapsedFields });
+                                }}
+                              />
+                              {descriptor.label}
+                            </label>
+                          ))}
+                        </fieldset>
+                      )}
                     </section>
                   );
                 })}
@@ -969,72 +1919,7 @@ export default function App() {
         </div>
       )}
 
-      {importOpen && (
-        <div className="modal-backdrop" role="presentation" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setImportOpen(false);
-        }}>
-          <section className="modal" role="dialog" aria-modal="true" aria-labelledby="import-title">
-            <header className="modal-header">
-              <div>
-                <span className="eyebrow">Content catalog</span>
-                <h2 id="import-title">Import from URL</h2>
-              </div>
-              <button className="icon-button" onClick={() => setImportOpen(false)}>×</button>
-            </header>
-            <form onSubmit={runImport}>
-              <div className="import-controls">
-                <Field label="Category">
-                  <select value={importCategory} onChange={(event) => setImportCategory(event.target.value)}>
-                    <option value="item">Item</option>
-                    <option value="spell">Spell</option>
-                    <option value="feat">Feat</option>
-                    <option value="action">Action</option>
-                    <option value="condition">Condition</option>
-                  </select>
-                </Field>
-                <Field label="Webpage URL">
-                  <input type="url" required value={importUrl} onChange={(event) => setImportUrl(event.target.value)} placeholder="https://2e.aonprd.com/..." />
-                </Field>
-                <button className="primary" type="submit">Fetch</button>
-              </div>
-            </form>
-            {importError && <p className="error">{importError}</p>}
-            {importResult && (
-              <div className="import-result">
-                <h3>{importResult.title || "Imported page"}</h3>
-                <p className="helper">{importResult.sourceUrl}</p>
-                <div className="field-editor">
-                  {importResult.fields.map((field, index) => (
-                    <div className="field-editor-row" key={index}>
-                      <input aria-label="Field label" value={field.label} onChange={(event) => updateImportedField(index, "label", event.target.value)} placeholder="Label" />
-                      <textarea
-                        aria-label="Field value"
-                        value={field.value}
-                        onChange={(event) => updateImportedField(index, "value", event.target.value)}
-                        placeholder={field.label.trim().toLowerCase().includes("damage")
-                          ? "e.g. 4d6 fire; heightened +1: +1d6"
-                          : ""}
-                      />
-                      <button className="icon-button" type="button" onClick={() => setImportResult((current) => ({ ...current, fields: current.fields.filter((_, fieldIndex) => fieldIndex !== index) }))}>×</button>
-                    </div>
-                  ))}
-                </div>
-                <button
-                  className="secondary add-import-field"
-                  type="button"
-                  onClick={() => setImportResult((current) => ({
-                    ...current,
-                    fields: [...current.fields, { label: "Damage", value: "" }],
-                  }))}
-                >
-                  + Add field
-                </button>
-                <button className="primary" onClick={saveImportedEntry}>Save to catalog</button>
-              </div>
-            )}
-          </section>
-        </div>
-      )}
+      {renderImportDialog()}
     </main>
   );
 }

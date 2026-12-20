@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 from datetime import datetime, timezone
 from urllib.parse import urlparse
+from uuid import uuid4
 
 import requests
 from bs4 import BeautifulSoup
@@ -65,12 +66,14 @@ def default_character_data():
         "conditions": [],
         "attacks": [],
         "actions": [],
+        "tactics": [],
         "feats": [],
         "spells": [],
         "items": [],
         "equipment": [],
         "skills": [],
         "classResources": [],
+        "effects": [],
         "notes": "",
     }
 
@@ -93,6 +96,8 @@ def default_layout():
         {"i": "actions", "x": 6, "y": 5, "w": 6, "h": 5},
         {"i": "feats", "x": 0, "y": 10, "w": 6, "h": 4},
         {"i": "equipment", "x": 6, "y": 10, "w": 6, "h": 4},
+        {"i": "skills", "x": 0, "y": 14, "w": 12, "h": 8},
+        {"i": "notes", "x": 0, "y": 22, "w": 12, "h": 7},
     ]
 
 
@@ -275,17 +280,22 @@ def import_url():
 @app.post("/api/catalog")
 def create_catalog_entry():
     payload = request.get_json(silent=True) or {}
-    name = (payload.get("name") or "").strip()
-    if not name:
-        return jsonify({"error": "A name is required."}), 400
-    entries = []
-    if CATALOG_FILE.exists():
-        try:
-            entries = json.loads(CATALOG_FILE.read_text())
-        except json.JSONDecodeError:
-            entries = []
+    error = validate_catalog_payload(payload)
+    if error:
+        return jsonify({"error": error}), 400
+    try:
+        entries = read_catalog()
+    except (OSError, ValueError):
+        app.logger.exception("Could not read the catalog")
+        return jsonify({"error": "Could not read the catalog; no changes were saved."}), 500
+    name = payload["name"].strip()
+    base_id = slugify(name)
+    existing_ids = {entry.get("id") for entry in entries}
+    entry_id = f"{base_id}-{uuid4().hex}"
+    while entry_id in existing_ids:
+        entry_id = f"{base_id}-{uuid4().hex}"
     entry = {
-        "id": slugify(name) + "-" + str(len(entries) + 1),
+        "id": entry_id,
         "category": payload.get("category", "item"),
         "name": name,
         "fields": payload.get("fields", {}),
@@ -299,12 +309,72 @@ def create_catalog_entry():
 
 @app.get("/api/catalog")
 def list_catalog():
-    if not CATALOG_FILE.exists():
-        return jsonify([])
     try:
-        return jsonify(json.loads(CATALOG_FILE.read_text()))
-    except json.JSONDecodeError:
-        return jsonify([])
+        return jsonify(read_catalog())
+    except (OSError, ValueError):
+        app.logger.exception("Could not read the catalog")
+        return jsonify({"error": "Could not read the content catalog."}), 500
+
+
+def read_catalog():
+    if not CATALOG_FILE.exists():
+        return []
+    entries = json.loads(CATALOG_FILE.read_text())
+    if not isinstance(entries, list) or not all(isinstance(entry, dict) for entry in entries):
+        raise ValueError("Catalog must be a list of entries")
+    return entries
+
+
+def validate_catalog_payload(payload):
+    if not isinstance(payload, dict) or not isinstance(payload.get("name"), str) or not payload["name"].strip():
+        return "A name is required."
+    if not isinstance(payload.get("category", "item"), str) or payload.get("category", "item") not in {"item", "spell", "feat", "action", "tactic", "condition"}:
+        return "Choose a valid category."
+    fields = payload.get("fields", {})
+    if not isinstance(fields, dict) or any(
+        not isinstance(label, str) or not label.strip() or not isinstance(value, str)
+        for label, value in fields.items()
+    ):
+        return "Each field must have a label and a text value."
+    source_url = payload.get("sourceUrl")
+    if source_url is not None and not isinstance(source_url, str):
+        return "The source URL must be text."
+    return None
+
+
+@app.route("/api/catalog/<entry_id>", methods=["PUT", "DELETE"])
+def manage_catalog_entry(entry_id):
+    try:
+        entries = read_catalog()
+    except (OSError, ValueError):
+        app.logger.exception("Could not read the catalog")
+        return jsonify({"error": "Could not read the catalog; no changes were saved."}), 500
+
+    matches = [index for index, entry in enumerate(entries) if entry.get("id") == entry_id]
+    if not matches:
+        return jsonify({"error": "Catalog entry not found."}), 404
+    if len(matches) != 1:
+        return jsonify({"error": "Catalog entry ID is duplicated; no changes were saved."}), 409
+    index = matches[0]
+    if request.method == "DELETE":
+        entries.pop(index)
+        atomic_json_write(CATALOG_FILE, entries)
+        return "", 204
+
+    payload = request.get_json(silent=True) or {}
+    error = validate_catalog_payload(payload)
+    if error:
+        return jsonify({"error": error}), 400
+    updated = {
+        **entries[index],
+        "name": payload["name"].strip(),
+        "category": payload.get("category", "item"),
+        "fields": payload.get("fields", {}),
+        "sourceUrl": payload.get("sourceUrl"),
+    }
+    entries[index] = updated
+    atomic_json_write(CATALOG_FILE, entries)
+    return jsonify(updated)
 
 
 @app.route("/", defaults={"path": ""})

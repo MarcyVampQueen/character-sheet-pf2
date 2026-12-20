@@ -13,7 +13,7 @@ export const DISPLAY_STYLES = [
 
 const rankBonus = { untrained: 0, trained: 2, expert: 4, master: 6, legendary: 8 };
 const abilityForDefense = { Fortitude: "CON", Reflex: "DEX", Will: "WIS", Perception: "WIS" };
-const skillAbility = {
+export const SKILL_ABILITIES = {
   Acrobatics: "DEX", Arcana: "INT", Athletics: "STR", Crafting: "INT", Deception: "CHA",
   Diplomacy: "CHA", Intimidation: "CHA", Medicine: "WIS", Nature: "WIS", Occultism: "INT",
   Performance: "CHA", Religion: "WIS", Society: "INT", Stealth: "DEX", Survival: "WIS",
@@ -38,7 +38,7 @@ export function signed(value) {
   return number >= 0 ? `+${number}` : `${number}`;
 }
 
-export function maximumHP(data) {
+export function baseMaximumHP(data) {
   const health = data.health || {};
   const hasAncestryHP = health.ancestryHp !== null && health.ancestryHp !== undefined && health.ancestryHp !== "";
   const hasClassHP = health.classHpPerLevel !== null && health.classHpPerLevel !== undefined && health.classHpPerLevel !== "";
@@ -50,29 +50,115 @@ export function maximumHP(data) {
   return ancestryHP + (classHPPerLevel + constitutionModifier) * (Number(data.level) || 1);
 }
 
+function conditionValues(data) {
+  const conditions = {};
+  for (const entry of data.conditions || []) {
+    const condition = typeof entry === "string" ? entry : entry?.name;
+    if (typeof condition !== "string") continue;
+    const text = condition.trim().toLowerCase().replace(/^blinded\s*\(vision only\)$/, "blinded-vision-only");
+    const match = text.match(/^([a-z]+(?:[- ][a-z]+)*?)(?:\s+(\d+))?$/);
+    if (!match) continue;
+    const name = {
+      "flat-footed": "off-guard",
+      "flat footed": "off-guard",
+      "off guard": "off-guard",
+      stupified: "stupefied",
+      unconcious: "unconscious",
+    }[match[1]] || match[1];
+    const value = match[2] === undefined ? 0 : Number(match[2]);
+    conditions[name] = Math.max(conditions[name] ?? 0, value);
+  }
+  return conditions;
+}
+
+function conditionPenalties(data, target, ability) {
+  const conditions = conditionValues(data);
+  const has = (name) => Object.hasOwn(conditions, name);
+  const penalties = [conditions.frightened || 0, conditions.sickened || 0];
+  if (ability === "DEX" || target === "ac") penalties.push(conditions.clumsy || 0);
+  if (ability === "STR") penalties.push(conditions.enfeebled || 0);
+  if (ability === "CON") penalties.push(conditions.drained || 0);
+  if (["INT", "WIS", "CHA"].includes(ability)) penalties.push(conditions.stupefied || 0);
+  if ((target === "ac" || target === "save") && has("fatigued")) penalties.push(1);
+  if ((target === "perception" || target === "skill") && has("fascinated")) penalties.push(2);
+  if (target === "perception" && has("blinded-vision-only")) penalties.push(4);
+  if (["ac", "perception"].includes(target) || (target === "save" && ability === "DEX")) {
+    if (has("unconscious") || has("dying")) penalties.push(4);
+  }
+  const offGuard = ["off-guard", "confused", "grabbed", "paralyzed", "prone", "restrained", "unconscious", "dying"]
+    .some(has);
+  return {
+    status: -Math.max(...penalties),
+    circumstance: (target === "ac" && offGuard) || (target === "attack" && has("prone")) ? -2 : 0,
+  };
+}
+
+function drainedReduction(data) {
+  return (conditionValues(data).drained || 0) * Math.max(1, Number(data.level) || 1);
+}
+
+export function maximumHP(data) {
+  return Math.max(0, baseMaximumHP(data) - drainedReduction(data));
+}
+
+export function withConditions(data, conditions) {
+  const previousReduction = drainedReduction(data);
+  const next = { ...data, conditions };
+  const additionalLoss = Math.max(0, drainedReduction(next) - previousReduction);
+  if (!additionalLoss) return next;
+  return {
+    ...next,
+    health: { ...data.health, current: Math.max(0, (Number(data.health?.current) || 0) - additionalLoss) },
+  };
+}
+
 export function stackingBonus(entries, valueKey, typeKey) {
-  const highestByType = {};
+  const byType = {};
   entries.forEach((entry) => {
     const type = entry[typeKey] || "item";
-    highestByType[type] = Math.max(highestByType[type] || 0, Number(entry[valueKey]) || 0);
+    const value = Number(entry[valueKey]) || 0;
+    const current = byType[type] || { bonus: 0, penalty: 0 };
+    current.bonus = Math.max(current.bonus, value);
+    current.penalty = Math.min(current.penalty, value);
+    byType[type] = current;
   });
-  return Object.values(highestByType).reduce((total, bonus) => total + bonus, 0);
+  return Object.values(byType).reduce((total, { bonus, penalty }) => total + bonus + penalty, 0);
+}
+
+function effectModifiers(data, targets) {
+  return (data.effects || [])
+    .filter((effect) => effect.active)
+    .flatMap((effect) => (effect.modifiers || []).filter((modifier) => targets.includes(modifier.target)));
 }
 
 export function armorClass(data) {
+  if (Object.hasOwn(conditionValues(data), "petrified")) return 9;
   const equipped = (data.equipment || []).filter((entry) => entry.equipped);
   const armor = equipped.find((entry) => entry.category === "Armor");
   const dexterity = abilityModifier(data.abilities?.DEX);
   const dexterityWithCap = armor && armor.dexCap !== "" && armor.dexCap != null
     ? Math.min(dexterity, Number(armor.dexCap))
     : dexterity;
-  const acBonus = stackingBonus(equipped, "acBonus", "acBonusType");
-  return 10 + dexterityWithCap + proficiencyBonus(data.level, data.proficiency?.AC || "trained") + acBonus;
+  const penalties = conditionPenalties(data, "ac", "DEX");
+  const modifiers = [
+    ...equipped,
+    { acBonus: penalties.status, acBonusType: "status" },
+    { acBonus: penalties.circumstance, acBonusType: "circumstance" },
+    ...effectModifiers(data, ["ac"]).map(({ value, type }) => ({ acBonus: value, acBonusType: type })),
+  ];
+  return 10 + dexterityWithCap + proficiencyBonus(data.level, data.proficiency?.AC || "trained")
+    + stackingBonus(modifiers, "acBonus", "acBonusType");
 }
 
 export function defenseBonus(data, defense) {
   const ability = abilityForDefense[defense];
-  return abilityModifier(data.abilities?.[ability]) + proficiencyBonus(data.level, data.proficiency?.[defense] || "untrained");
+  const target = defense === "Perception" ? "perception" : "save";
+  const targets = defense === "Perception" ? ["perception"] : ["saves", `save:${defense}`];
+  return abilityModifier(data.abilities?.[ability]) + proficiencyBonus(data.level, data.proficiency?.[defense] || "untrained")
+    + stackingBonus([
+      { value: conditionPenalties(data, target, ability).status, type: "status" },
+      ...effectModifiers(data, targets),
+    ], "value", "type");
 }
 
 function equippedWeapon(data, attack) {
@@ -80,6 +166,16 @@ function equippedWeapon(data, attack) {
     .map((item, index) => ({ item, id: item.id || `equipment-${index}` }))
     .filter(({ item }) => item.equipped && item.category === "Weapon");
   return weapons.find(({ id }) => id === attack.weaponId)?.item;
+}
+
+export function weaponDamage(data, attack) {
+  const weapon = (data.equipment || []).find((item, index) =>
+    (item.id || `equipment-${index}`) === attack.weaponId && item.category === "Weapon");
+  return weapon?.damage ?? weapon?.importedFields?.Damage ?? "";
+}
+
+export function attackDamage(data, attack) {
+  return attack.damage || weaponDamage(data, attack);
 }
 
 function attackType(attack, weapon) {
@@ -102,19 +198,77 @@ function isFinesseAttack(attack, weapon) {
 
 export function attackBonus(data, attack) {
   const weapon = equippedWeapon(data, attack);
-  const itemBonus = weapon ? stackingBonus([weapon], "attackBonus", "attackBonusType") : 0;
+  const totalModifiers = (penalties) => stackingBonus([
+    ...(weapon ? [weapon] : []),
+    { attackBonus: penalties.status, attackBonusType: "status" },
+    { attackBonus: penalties.circumstance, attackBonusType: "circumstance" },
+    ...effectModifiers(data, ["attacks", ...(attack.id ? [`attack:${attack.id}`] : [])])
+      .map(({ value, type }) => ({ attackBonus: value, attackBonusType: type })),
+  ], "attackBonus", "attackBonusType");
   if (!attack.ability && !attack.proficiency && attack.otherBonus === undefined && !attack.type && !attack.finesse) {
-    return Number(attack.attackBonus) + itemBonus;
+    const penalties = conditionPenalties(data, "attack");
+    return Number(attack.attackBonus) + totalModifiers(penalties);
   }
   const type = attackType(attack, weapon);
   const finesse = isFinesseAttack(attack, weapon);
   const ability = type === "ranged"
     ? "DEX"
     : attack.ability === "DEX" && finesse ? "DEX" : "STR";
+  const penalties = conditionPenalties(data, "attack", ability);
   return abilityModifier(data.abilities?.[ability])
     + proficiencyBonus(data.level, attack.proficiency || data.proficiency?.Weapon || data.proficiency?.Attack || "trained")
-    + itemBonus
+    + totalModifiers(penalties)
     + Number(attack.otherBonus || 0);
+}
+
+export function skillBonus(data, item) {
+  const ability = item.ability || SKILL_ABILITIES[item.name] || "INT";
+  const name = (item.name || "").trim().toLowerCase();
+  const modifiers = (data.equipment || [])
+    .filter((entry) => entry.equipped)
+    .flatMap((entry) => (entry.skillBonuses || [])
+      .filter((bonus) => bonus.skill === "*" || (name && bonus.skill?.trim().toLowerCase() === name)));
+  const penalties = conditionPenalties(data, "skill", ability);
+  return abilityModifier(data.abilities?.[ability])
+    + proficiencyBonus(data.level, item.proficiency || "untrained")
+    + stackingBonus([
+      ...modifiers,
+      { value: penalties.status, type: "status" },
+      ...effectModifiers(data, ["skills", ...(item.id ? [`skill:${item.id}`] : [])]),
+    ], "value", "type")
+    + Number(item.otherBonus || 0);
+}
+
+export function linkedActionFeat(data, action) {
+  if (!action?.featId) return undefined;
+  return (data.feats || []).find((feat) => feat?.id === action.featId);
+}
+
+export function catalogDescription(item, entries) {
+  if (!item?.catalogId) return undefined;
+  const entry = entries.find((candidate) => candidate.id === item.catalogId);
+  if (!entry) return undefined;
+  const description = Object.entries(entry.fields || {})
+    .find(([label]) => label.trim().toLowerCase() === "description");
+  return description ? description[1] : "";
+}
+
+export function catalogDetailFields(item, entries) {
+  const fields = { ...(item?.importedFields || {}) };
+  const description = catalogDescription(item, entries);
+  if (description === undefined) return fields;
+  const descriptionKeys = Object.keys(fields).filter((label) => label.trim().toLowerCase() === "description");
+  descriptionKeys.forEach((label) => delete fields[label]);
+  if (description !== "") fields[descriptionKeys[0] || "Description"] = description;
+  return fields;
+}
+
+export function linkedFeatActionCost(data, action) {
+  return linkedActionFeat(data, action)?.importedFields?.["Action Cost"] || "";
+}
+
+export function actionCost(data, action) {
+  return action?.actionCost || linkedFeatActionCost(data, action);
 }
 
 function field(id, label, options = {}) {
@@ -150,6 +304,19 @@ const attackAbilityOptions = (data, attack) => {
   return options;
 };
 const abilityOptions = ABILITIES.map((ability) => ({ value: ability, label: ability }));
+const featOptions = (data, action) => {
+  const options = [
+    { value: "", label: "No linked feat" },
+    ...(data.feats || []).filter((feat) => feat?.id).map((feat) => ({
+      value: feat.id,
+      label: `${feat.name || "Unnamed feat"}${feat.category ? ` (${feat.category})` : ""}`,
+    })),
+  ];
+  if (action?.featId && !options.some((option) => option.value === action.featId)) {
+    options.push({ value: action.featId, label: "Linked feat unavailable" });
+  }
+  return options;
+};
 const equipmentOptions = (data) => (data.equipment || [])
   .map((item, index) => ({ item, id: item.id || `equipment-${index}` }))
   .filter(({ item }) => item.equipped && item.category === "Weapon")
@@ -243,7 +410,7 @@ export const DATA_GROUPS = [
     collection: "conditions",
     defaultStyle: "compact",
     defaultFields: ["name"],
-    fields: [field("name", "Condition", { read: (_data, item) => item, editor: "text" })],
+    fields: [field("name", "Condition", { read: (_data, item) => typeof item === "string" ? item : item?.name, editor: "text" })],
   },
   {
     id: "attacks",
@@ -261,7 +428,7 @@ export const DATA_GROUPS = [
       field("proficiency", "Proficiency override", { editor: "select", options: attackProficiencyOptions }),
       field("bonus", "Attack modifier (before d20)", { read: (data, item) => attackBonus(data, item), format: signed }),
       field("otherBonus", "Other bonuses / penalties", { editor: "number" }),
-      field("damage", "Damage", { editor: "text" }),
+      field("damage", "Damage", { editor: "text", read: attackDamage }),
     ],
   },
   {
@@ -270,8 +437,42 @@ export const DATA_GROUPS = [
     kind: "collection",
     collection: "actions",
     defaultStyle: "rows",
-    defaultFields: ["name", "description"],
-    fields: [field("name", "Action", { editor: "text" }), field("description", "Details", { editor: "text" })],
+    defaultFields: ["name", "featId", "actionCost", "description"],
+    fields: [
+      field("name", "Action", { editor: "text" }),
+      field("featId", "Linked feat", { editor: "select", options: featOptions }),
+      field("actionCost", "Action cost", { editor: "text", read: actionCost }),
+      field("description", "Details", { editor: "text" }),
+    ],
+  },
+  {
+    id: "tactics",
+    label: "Tactics",
+    kind: "collection",
+    collection: "tactics",
+    defaultStyle: "cards",
+    defaultFields: ["name", "actionCost", "description"],
+    fields: [
+      field("name", "Tactic", { editor: "text" }),
+      field("actionCost", "Action cost", { editor: "text" }),
+      field("description", "Description", { editor: "textarea" }),
+    ],
+  },
+  {
+    id: "effects",
+    label: "Effects",
+    kind: "collection",
+    collection: "effects",
+    defaultStyle: "rows",
+    defaultFields: ["name", "active", "catalogId", "description", "duration", "modifiers"],
+    fields: [
+      field("name", "Effect", { editor: "text" }),
+      field("active", "Active", { editor: "checkbox" }),
+      field("catalogId", "Catalog source", { editor: "effect-catalog" }),
+      field("description", "Description", { editor: "textarea" }),
+      field("duration", "Duration", { editor: "text" }),
+      field("modifiers", "Modifiers", { editor: "effect-modifiers" }),
+    ],
   },
   {
     id: "feats",
@@ -293,16 +494,21 @@ export const DATA_GROUPS = [
     kind: "collection",
     collection: "equipment",
     defaultStyle: "table",
-    defaultFields: ["name", "category", "equipped", "attackBonus", "acBonus"],
+    defaultFields: ["name", "category", "equipped", "damage", "attackBonus", "acBonus", "skillBonuses"],
     fields: [
       field("name", "Equipment", { editor: "text" }),
       field("category", "Category", { editor: "select", options: EQUIPMENT_CATEGORIES.map((value) => ({ value, label: value })) }),
       field("equipped", "Equipped", { editor: "checkbox" }),
+      field("damage", "Weapon damage", {
+        editor: "text",
+        read: (_data, item) => item?.damage ?? item?.importedFields?.Damage ?? "",
+      }),
       field("attackBonus", "Attack bonus", { editor: "number" }),
       field("attackBonusType", "Attack bonus type", { editor: "select", options: BONUS_TYPES.map((value) => ({ value, label: value })) }),
       field("acBonus", "AC bonus", { editor: "number" }),
       field("acBonusType", "AC bonus type", { editor: "select", options: BONUS_TYPES.map((value) => ({ value, label: value })) }),
       field("dexCap", "Armor DEX cap", { editor: "number" }),
+      field("skillBonuses", "Skill modifiers", { editor: "skill-bonuses" }),
       field("notes", "Notes", { editor: "text" }),
     ],
   },
@@ -330,14 +536,14 @@ export const DATA_GROUPS = [
     kind: "collection",
     collection: "skills",
     defaultStyle: "table",
-    defaultFields: ["name", "ability", "proficiency", "bonus"],
+    defaultFields: ["name", "ability", "proficiency", "otherBonus", "bonus"],
     fields: [
       field("name", "Skill", { editor: "text" }),
       field("ability", "Ability", { editor: "select", options: abilityOptions }),
       field("proficiency", "Proficiency", { editor: "select", options: proficiencyOptions }),
+      field("otherBonus", "Other modifier", { editor: "number" }),
       field("bonus", "Total", {
-        read: (data, item) => abilityModifier(data.abilities?.[item.ability || "INT"])
-          + proficiencyBonus(data.level, item.proficiency || "untrained"),
+        read: skillBonus,
         format: signed,
       }),
     ],
@@ -362,7 +568,7 @@ export const DATA_GROUPS = [
     kind: "scalar",
     defaultStyle: "rows",
     defaultFields: ["notes"],
-    fields: [field("notes", "Notes", { path: "notes", editor: "textarea" })],
+    fields: [field("notes", "Notes", { path: "notes", editor: "markdown" })],
   },
 ];
 
@@ -375,10 +581,18 @@ export const DEFAULT_LAYOUT = [
   { i: "actions", x: 6, y: 5, w: 6, h: 5 },
   { i: "feats", x: 0, y: 10, w: 6, h: 4 },
   { i: "equipment", x: 6, y: 10, w: 6, h: 4 },
+  { i: "skills", x: 0, y: 14, w: 12, h: 8 },
+  { i: "notes", x: 0, y: 22, w: 12, h: 7 },
 ];
 
 function widget(source, display, fields) {
-  return { id: createId("widget"), source, display, fields };
+  return {
+    id: createId("widget"),
+    source,
+    display,
+    fields,
+    ...(display === "cards" && fields.length > 0 ? { collapsedFields: [fields[0]] } : {}),
+  };
 }
 
 export function defaultWidget(source) {
@@ -396,6 +610,8 @@ export function createDefaultPanels(legacyConfig = {}) {
     { id: "actions", title: "Actions", widgets: [defaultWidget("actions")] },
     { id: "feats", title: "Feats", widgets: [defaultWidget("feats")] },
     { id: "equipment", title: "Equipment", widgets: [defaultWidget("equipment")] },
+    { id: "skills", title: "Skills", widgets: [defaultWidget("skills")] },
+    { id: "notes", title: "Notes", widgets: [defaultWidget("notes")] },
   ];
 
   return defaults.map((panel) => {
@@ -425,6 +641,75 @@ export function readFieldValue(group, descriptor, data, item) {
   return descriptor.path.split(".").reduce((value, part) => value?.[part], data);
 }
 
+export function orderedCardEntries(entries, cardOrder = []) {
+  const positions = new Map(cardOrder.map((id, index) => [id, index]));
+  return entries.map((item, index) => ({
+    item,
+    index,
+    key: item?.id ? `id:${item.id}` : `legacy:${index}`,
+  })).sort((a, b) => (positions.get(a.item?.id) ?? Infinity) - (positions.get(b.item?.id) ?? Infinity)
+    || a.index - b.index);
+}
+
+export function reorderCards(data, panelId, widgetId, activeKey, targetKey) {
+  const panel = data.dashboardPanels.find((entry) => entry.id === panelId);
+  const widget = panel?.widgets.find((entry) => entry.id === widgetId);
+  const group = DATA_GROUPS.find((entry) => entry.id === widget?.source && entry.kind === "collection");
+  if (!group || activeKey === targetKey) return data;
+  const entries = data[group.collection] || [];
+  const ordered = orderedCardEntries(entries, widget.cardOrder);
+  const from = ordered.findIndex((entry) => entry.key === activeKey);
+  const to = ordered.findIndex((entry) => entry.key === targetKey);
+  if (from < 0 || to < 0) return data;
+  const identified = entries.map((entry) => {
+    if (entry?.id) return entry;
+    if (group.collection === "conditions" && typeof entry === "string") {
+      return { id: createId("condition"), name: entry };
+    }
+    return { ...entry, id: createId(group.collection) };
+  });
+  const [moved] = ordered.splice(from, 1);
+  ordered.splice(to, 0, moved);
+  const cardOrder = ordered.map(({ index }) => identified[index].id);
+  return {
+    ...data,
+    [group.collection]: identified,
+    dashboardPanels: data.dashboardPanels.map((entry) => entry.id === panelId
+      ? { ...entry, widgets: entry.widgets.map((item) => item.id === widgetId ? { ...item, cardOrder } : item) }
+      : entry),
+  };
+}
+
+export function prepareActionFields(data) {
+  const feats = (data.feats || []).map((feat) =>
+    feat && typeof feat === "object" && !feat.id ? { ...feat, id: createId("feat") } : feat);
+  if (data.actionFieldsAdded) return { ...data, feats };
+  const dashboardPanels = (data.dashboardPanels || []).map((panel) => ({
+    ...panel,
+    widgets: (panel.widgets || []).map((widget) => widget.source === "actions"
+      ? { ...widget, fields: [...new Set([...(widget.fields || []), "featId", "actionCost"])] }
+      : widget),
+  }));
+  return { ...data, feats, dashboardPanels, actionFieldsAdded: true };
+}
+
+export function prepareSkills(data) {
+  if (data.skillsInitialized) return data;
+  const skills = [...(data.skills || [])];
+  const names = new Set(skills.map((skill) => skill.name?.trim().toLowerCase()));
+  for (const [name, ability] of Object.entries(SKILL_ABILITIES)) {
+    if (!names.has(name.toLowerCase())) {
+      skills.push({ id: createId("skill"), name, ability, proficiency: "untrained" });
+    }
+  }
+  let dashboardPanels = data.dashboardPanels || [];
+  if (!dashboardPanels.some((panel) => panel.widgets?.some((widget) => widget.source === "skills"))) {
+    const id = dashboardPanels.some((panel) => panel.id === "skills") ? createId("panel") : "skills";
+    dashboardPanels = [...dashboardPanels, { id, title: "Skills", widgets: [defaultWidget("skills")] }];
+  }
+  return { ...data, skills, dashboardPanels, skillsInitialized: true };
+}
+
 export function normalizeCharacter(character) {
   const data = character.data || {};
   const layout = character.layout || [];
@@ -435,8 +720,10 @@ export function normalizeCharacter(character) {
 
   panels.forEach((panel, index) => {
     if (nextLayout.some((item) => item.i === panel.id)) return;
-    nextLayout.push({ i: panel.id, x: (index % 2) * 6, y: nextY, w: 6, h: 4 });
-    if (index % 2 === 1) nextY += 4;
+    const isNotes = panel.widgets?.some((widget) => widget.source === "notes");
+    const height = isNotes ? 7 : 4;
+    nextLayout.push({ i: panel.id, x: isNotes ? 0 : (index % 2) * 6, y: nextY, w: isNotes ? 12 : 6, h: height });
+    if (isNotes || index % 2 === 1) nextY += height;
   });
 
   return {

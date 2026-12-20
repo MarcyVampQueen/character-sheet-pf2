@@ -5,29 +5,29 @@
     "name": "Unknown",
     "level": 1,
     "ancestry": "Goblin",
-    "heritage": "",
-    "background": "",
+    "heritage": "Razortooth",
+    "background": "Warrior",
     "archetype": "",
     "class": "Commander",
     "speed": 25,
     "languages": [
       "Common",
       "Goblin",
-      "+1"
+      "+3"
     ],
     "abilities": {
-      "STR": 10,
+      "STR": 16,
       "DEX": 12,
-      "CON": 10,
-      "INT": 12,
+      "CON": 12,
+      "INT": 18,
       "WIS": 8,
-      "CHA": 12
+      "CHA": 14
     },
     "proficiency": {
-      "Fortitude": "expert",
-      "Reflex": "trained",
-      "Will": "trained",
-      "Perception": "trained",
+      "Fortitude": "trained",
+      "Reflex": "expert",
+      "Will": "expert",
+      "Perception": "expert",
       "AC": "trained",
       "Attack": "trained",
       "ClassDC": "trained",
@@ -37,30 +37,52 @@
     "health": {
       "current": 10,
       "temporary": 0,
-      "maximum": 14,
+      "maximum": 15,
       "ancestryHp": 6,
       "classHpPerLevel": 8
     },
-    "conditions": [],
+    "conditions": [
+      ""
+    ],
     "attacks": [
       {
         "ability": "DEX",
         "damage": "",
-        "finesse": "",
-        "id": "attack-8b911cb5-82e5-4ae4-aa77-a5f33795a7eb",
-        "name": "Cane",
+        "finesse": "yes",
+        "id": "attack-1797803154844-216iuvh4t55",
+        "name": "Whip 'Em",
         "otherBonus": 0,
         "proficiency": "",
         "type": "melee",
-        "weaponId": "equipment-c94bf695-2849-476b-95fb-c77b2fabb875"
+        "weaponId": "equipment-1797803153010-6mluvll8rnq"
+      },
+      {
+        "ability": "DEX",
+        "damage": "",
+        "finesse": "yes",
+        "id": "attack-1797803440826-4qkkyxfyq3g",
+        "name": "Bite",
+        "otherBonus": 0,
+        "proficiency": "",
+        "type": "",
+        "weaponId": "equipment-1797803428562-hecihuiq3xw"
       }
     ],
     "actions": [
       {
-        "description": "",
-        "name": "New action"
+        "description": "Step if ally ends a move action adjacent to you",
+        "featId": "feat-1797803891607-41jmdoi6d8b",
+        "name": "Scuttle"
+      },
+      {
+        "actionCost": "1 Action",
+        "description": "Intimidation check against that target's Will DC",
+        "featId": "feat-1797805424706-8ieo5w0zv1",
+        "id": "action-1797805405265-36309rokj2a",
+        "name": "Warrior's Glare"
       }
     ],
+    "tactics": [],
     "feats": [
       {
         "catalogId": "darkvision-and-greater-darkvision-5",
@@ -73,6 +95,56 @@
         "level": 0,
         "name": "Darkvision",
         "sourceUrl": "https://2e.aonprd.com/Rules.aspx?ID=2410&Redirected=1"
+      },
+      {
+        "catalogId": "goblin-scuttle-9",
+        "category": "Ancestry",
+        "description": "You take advantage of your ally's movement to adjust your position. You Step.",
+        "id": "feat-1797803891607-41jmdoi6d8b",
+        "importedFields": {
+          "Action Cost": "Reaction",
+          "Description": "You take advantage of your ally's movement to adjust your position. You Step.",
+          "Goblin": "A creature with this trait is a small, frantic goblinoid. Goblins tend to have darkvision. An ability with this trait can be used or chosen only by goblins. A weapon with this trait is created and used by goblins.",
+          "Source": "Player Core pg. 56",
+          "Traits": "Goblin",
+          "Trigger": "An ally ends a move action adjacent to you"
+        },
+        "level": 1,
+        "name": "Goblin Scuttle",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4441"
+      },
+      {
+        "catalogId": "warrior-10",
+        "category": "Background",
+        "description": "In your younger days, you waded into battle as a mercenary, a warrior defending a nomadic people, or a member of a militia or army. You might have wanted to break out from the regimented structure of these forces, or you could have always been as independent a warrior as you are now.",
+        "id": "feat-1797805193125-up7qei20x0s",
+        "importedFields": {
+          "Boosts": "Strength or Constitution and one free",
+          "Description": "In your younger days, you waded into battle as a mercenary, a warrior defending a nomadic people, or a member of a militia or army. You might have wanted to break out from the regimented structure of these forces, or you could have always been as independent a warrior as you are now.",
+          "Feat": "You gain the Intimidating Glare skill feat.",
+          "Source": "Player Core pg. 88",
+          "Training": "You're trained in the Intimidation skill, and the Warfare Lore skill. "
+        },
+        "level": 1,
+        "name": "Warrior",
+        "sourceUrl": "https://2e.aonprd.com/Backgrounds.aspx?ID=445"
+      },
+      {
+        "catalogId": "intimidating-glare-11",
+        "category": "Background",
+        "description": "You can Demoralize with a mere glare. When you do, Demoralize loses the auditory trait and gains the visual trait, and you don’t take a penalty if the creature doesn’t understand your language.",
+        "id": "feat-1797805424706-8ieo5w0zv1",
+        "importedFields": {
+          "Description": "You can Demoralize with a mere glare. When you do, Demoralize loses the auditory trait and gains the visual trait, and you don’t take a penalty if the creature doesn’t understand your language.",
+          "General": "A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat.",
+          "Prerequisites": "trained in Intimidation",
+          "Skill": "A general feat with the skill trait improves your skills and their actions or gives you new actions for a skill. A feat with this trait can be selected when a class grants a skill feat or general feat. Archetype feats with the skill trait can be selected in place of a skill feat if you have that archetype’s dedication feat.",
+          "Source": "Player Core pg. 257",
+          "Traits": "General, Skill"
+        },
+        "level": 1,
+        "name": "Intimidating Glare",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5162&Redirected=1"
       }
     ],
     "spells": [],
@@ -83,34 +155,204 @@
         "acBonusType": "item",
         "attackBonus": 0,
         "attackBonusType": "item",
-        "catalogId": "probing-cane-6",
+        "catalogId": "whip-7",
         "category": "Weapon",
         "dexCap": "",
         "equipped": true,
-        "id": "equipment-c94bf695-2849-476b-95fb-c77b2fabb875",
+        "id": "equipment-1797803153010-6mluvll8rnq",
         "importedFields": {
-          "Bulk": "L",
-          "Category": "Martial;",
-          "Club": ": You knock the target away from you up to 10 feet (you choose the distance). This is forced movement . Specific Magic Weapons Batsbreath Cane",
-          "Damage": "1d6 B;",
-          "Description": "Your cane indicates that you have low vision or are blind. By holding this cane in front of you, you indicate to those around that you're partially sighted, which is particularly useful in urban or busy places to let others know to give you enough space. The cane is typically several feet long, generally reaching the user's chin, but can be lengthened or shortened as needed. Probing canes are made from reinforced wood with the same strengthening process and treatment as a longbow, creating a cane that is both high quality and durable enough for an adventuring owner to use as a weapon. A probing cane deals 1d6 bludgeoning damage, has the finesse and sweep traits, and is a martial melee weapon in the club weapon group.",
+          "Bulk": "1",
+          "Category": "Martial",
+          "Damage": "1d4 S",
+          "Description": "This long strand of thick leather, often braided, delivers a painful but nonlethal slash at a distance, usually accompanied by a distinctive cracking sound.",
+          "Disarm": "You can use this weapon to Disarm with the Athletics skill even if you don’t have a free hand. This uses the weapon’s reach (if different from your own) and adds the weapon’s item bonus to attack rolls (if any) as an item bonus to the Athletics check. If you critically fail a check to Disarm using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure. On a critical success, you still need a free hand if you want to take the item.",
+          "Favored Weapon": "Aakriti, Abraxas, Ahriman, Calistria, Dahak, Gendowyn, Gogunta, Lissala, Lissala, Matravash, Moloch, Ozranvial, Ragadahn, Ragadahn, Ranginori, Selket",
           "Finesse": "You can use your Dexterity modifier instead of your Strength modifier on attack rolls using this melee weapon. You still calculate damage using Strength.",
-          "Group": "Club",
+          "Flail": "The target is knocked prone unless they succeed at a Reflex save against your class DC. Specific Magic Weapons Alghollthu Whip, Branch of the Great Sugi, Giant Squid Lash, Lady's Spiral, Serpent's Lash, Slime Whip, Twisting Whip, Vine Whip, Whip of Compliance",
+          "Group": "Flail",
           "Hands": "1",
-          "Price": "5 sp;",
-          "Source": "Grand Bazaar pg. 67",
-          "Sweep": "This weapon makes wide swinging attacks. When you attack with this weapon, you gain a +1 circumstance bonus to your attack roll if you already attempted to attack a different target this turn using this weapon.",
-          "Traits": "Finesse, Sweep",
-          "Type": "Melee;"
+          "Nonlethal": "Attacks with this weapon are nonlethal, and are used to knock creatures unconscious instead of kill them. You can use a nonlethal weapon to make a lethal attack with a –2 circumstance penalty.",
+          "Price": "1 sp;",
+          "Reach": "This weapon can be used to attack enemies up to 10 feet away instead of only adjacent enemies. For creatures with reach, the weapon increases their reach by 5 feet.",
+          "Source": "Player Core pg. 278",
+          "Traits": "Disarm, Finesse, Nonlethal, Reach, Trip",
+          "Trip": "You can use this weapon to Trip with the Athletics skill even if you don't have a free hand. This uses the weapon's reach (if different from your own) and adds the weapon's item bonus to attack rolls as an item bonus to the Athletics check. If you critically fail a check to Trip using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure.",
+          "Type": "Melee"
         },
-        "name": "Probing Cane",
-        "notes": "Your cane indicates that you have low vision or are blind. By holding this cane in front of you, you indicate to those around that you're partially sighted, which is particularly useful in urban or busy places to let others know to give you enough space. The cane is typically several feet long, generally reaching the user's chin, but can be lengthened or shortened as needed. Probing canes are made from reinforced wood with the same strengthening process and treatment as a longbow, creating a cane that is both high quality and durable enough for an adventuring owner to use as a weapon. A probing cane deals 1d6 bludgeoning damage, has the finesse and sweep traits, and is a martial melee weapon in the club weapon group.",
-        "sourceUrl": "https://2e.aonprd.com/Weapons.aspx?ID=229"
+        "name": "Whip",
+        "notes": "This long strand of thick leather, often braided, delivers a painful but nonlethal slash at a distance, usually accompanied by a distinctive cracking sound.",
+        "sourceUrl": "https://2e.aonprd.com/Weapons.aspx?ID=404"
+      },
+      {
+        "acBonus": 0,
+        "acBonusType": "item",
+        "attackBonus": 0,
+        "attackBonusType": "item",
+        "catalogId": "razortooth-goblin-8",
+        "category": "Weapon",
+        "dexCap": "",
+        "equipped": true,
+        "id": "equipment-1797803428562-hecihuiq3xw",
+        "importedFields": {
+          "Brawling": "The target must succeed at a Fortitude save against your class DC or be slowed 1 until the end of your next turn.",
+          "Damage": "1d6 p",
+          "Description": "Your family's teeth are formidable weapons. You gain a jaws unarmed attack that deals 1d6 piercing damage. Your jaws are in the brawling group and have the finesse and unarmed traits.",
+          "Finesse": "You can use your Dexterity modifier instead of your Strength modifier on attack rolls using this melee weapon. You still calculate damage using Strength.",
+          "Group": "Brawling",
+          "Source": "Player Core pg. 55",
+          "Traits": "Finesse, Unarmed"
+        },
+        "name": "Teeth",
+        "notes": "Your family's teeth are formidable weapons. You gain a jaws unarmed attack that deals 1d6 piercing damage. Your jaws are in the brawling group and have the finesse and unarmed traits.",
+        "sourceUrl": "https://2e.aonprd.com/Heritages.aspx?ID=252"
+      },
+      {
+        "acBonus": 0,
+        "acBonusType": "item",
+        "attackBonus": 0,
+        "attackBonusType": "item",
+        "catalogId": "commander-a815c8b62930407a921975ac7115a574",
+        "category": "Other",
+        "damage": "",
+        "dexCap": "",
+        "equipped": true,
+        "id": "equipment-1797807679243-0lms5grk31t",
+        "importedFields": {
+          "Description": "A commander needs a battle standard to help guide their allies on the field. You start play with a custom banner that you can use to signal allies when using tactics (see below) or to deploy specific abilities. Your banner can be affixed to a weapon or shield you are wielding, attached to a simple pole or handle and held in one hand, or worn affixed to a pole alongside your backpack. Your banner might be a literal flag or pennant, a decorated fan, a personalized totem, or some other highly visible item of negligible or light Bulk. Your banner requires customization and influences your allies’ morale, so you can have only one banner at a time designated as your commander’s banner; designating a new banner or standard as your commander’s banner takes 1 minute.\n\nAs long as your banner is visible and in your possession, it provides an aura that gives you and all allies in a 30-foot emanation a +1 status bonus to Will saves and DCs against fear effects. You can pause or resume this effect as part of any action you would typically use to stow or retrieve your banner. If your banner is destroyed or stolen, allies currently benefiting from its bonuses become frightened 1. This effect has the aura, emotion, mental, and visual traits.\n\nSome abilities allow you to place your banner in a specialized manner, such as the Commander’s Companion and Plant Banner feats. As long as you have placed your banner in this way, any banner abilities originate from your banner’s space instead of your own, and you gain the same basic benefits as when it is in your possession. An unattended banner has the base Hardness and Hit Points of a standard item of its type (usually cloth, thin leather, or thin wood; the rules for materials appears here) or the Hardness and Hit Points of the object it is affixed to, whichever is greater."
+        },
+        "name": "Banner",
+        "notes": "A commander needs a battle standard to help guide their allies on the field. You start play with a custom banner that you can use to signal allies when using tactics (see below) or to deploy specific abilities. Your banner can be affixed to a weapon or shield you are wielding, attached to a simple pole or handle and held in one hand, or worn affixed to a pole alongside your backpack. Your banner might be a literal flag or pennant, a decorated fan, a personalized totem, or some other highly visible item of negligible or light Bulk. Your banner requires customization and influences your allies’ morale, so you can have only one banner at a time designated as your commander’s banner; designating a new banner or standard as your commander’s banner takes 1 minute.\n\nAs long as your banner is visible and in your possession, it provides an aura that gives you and all allies in a 30-foot emanation a +1 status bonus to Will saves and DCs against fear effects. You can pause or resume this effect as part of any action you would typically use to stow or retrieve your banner. If your banner is destroyed or stolen, allies currently benefiting from its bonuses become frightened 1. This effect has the aura, emotion, mental, and visual traits.\n\nSome abilities allow you to place your banner in a specialized manner, such as the Commander’s Companion and Plant Banner feats. As long as you have placed your banner in this way, any banner abilities originate from your banner’s space instead of your own, and you gain the same basic benefits as when it is in your possession. An unattended banner has the base Hardness and Hit Points of a standard item of its type (usually cloth, thin leather, or thin wood; the rules for materials appears here) or the Hardness and Hit Points of the object it is affixed to, whichever is greater.",
+        "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=66"
       }
     ],
-    "skills": [],
+    "skills": [
+      {
+        "ability": "DEX",
+        "id": "skill-1797805919089-nv8pc7w3xj9",
+        "name": "Acrobatics",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "INT",
+        "id": "skill-1797805919089-mxpr5oaewco",
+        "name": "Arcana",
+        "proficiency": "trained"
+      },
+      {
+        "ability": "STR",
+        "id": "skill-1797805919089-nrz1wdwb108",
+        "name": "Athletics",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "INT",
+        "id": "skill-1797805919089-tz1exlrb3c",
+        "name": "Crafting",
+        "proficiency": "trained"
+      },
+      {
+        "ability": "CHA",
+        "id": "skill-1797805919089-o3rktfcy3go",
+        "name": "Deception",
+        "proficiency": "trained"
+      },
+      {
+        "ability": "CHA",
+        "id": "skill-1797805919089-ye7y64kz1tc",
+        "name": "Diplomacy",
+        "proficiency": "trained"
+      },
+      {
+        "ability": "CHA",
+        "id": "skill-1797805919089-f51he2mwvx",
+        "name": "Intimidation",
+        "proficiency": "trained"
+      },
+      {
+        "ability": "WIS",
+        "id": "skill-1797805919089-j9r97h4vaw",
+        "name": "Medicine",
+        "proficiency": "trained"
+      },
+      {
+        "ability": "WIS",
+        "id": "skill-1797805919089-rdtsu6iyysm",
+        "name": "Nature",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "INT",
+        "id": "skill-1797805919089-lk20lg0a3uc",
+        "name": "Occultism",
+        "proficiency": "trained"
+      },
+      {
+        "ability": "CHA",
+        "id": "skill-1797805919089-xt70mj5ncj",
+        "name": "Performance",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "WIS",
+        "id": "skill-1797805919089-etonl5yg51s",
+        "name": "Religion",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "INT",
+        "id": "skill-1797805919089-kx44rjjusl",
+        "name": "Society",
+        "proficiency": "trained"
+      },
+      {
+        "ability": "DEX",
+        "id": "skill-1797805919089-lgvdgw9p4j",
+        "name": "Stealth",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "WIS",
+        "id": "skill-1797805919089-rf9ux6bbse",
+        "name": "Survival",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "DEX",
+        "id": "skill-1797805919089-yfry3wdcvoc",
+        "name": "Thievery",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "INT",
+        "id": "skill-1797805984335-3qjprsbqzvr",
+        "name": "Warfare Lore",
+        "proficiency": "trained"
+      }
+    ],
     "classResources": [],
-    "notes": "",
+    "effects": [
+      {
+        "active": false,
+        "catalogId": "commander-a815c8b62930407a921975ac7115a574",
+        "description": "As long as your banner is visible and in your possession, it provides an aura that gives you and all allies in a 30-foot emanation a +1 status bonus to Will saves and DCs against fear effects. You can pause or resume this effect as part of any action you would typically use to stow or retrieve your banner. If your banner is destroyed or stolen, allies currently benefiting from its bonuses become frightened 1. This effect has the aura, emotion, mental, and visual traits.",
+        "duration": "",
+        "id": "effect-1797808439497-h6fuauun72",
+        "importedFields": {
+          "Description": "A commander needs a battle standard to help guide their allies on the field. You start play with a custom banner that you can use to signal allies when using tactics (see below) or to deploy specific abilities. Your banner can be affixed to a weapon or shield you are wielding, attached to a simple pole or handle and held in one hand, or worn affixed to a pole alongside your backpack. Your banner might be a literal flag or pennant, a decorated fan, a personalized totem, or some other highly visible item of negligible or light Bulk. Your banner requires customization and influences your allies’ morale, so you can have only one banner at a time designated as your commander’s banner; designating a new banner or standard as your commander’s banner takes 1 minute.\n\nAs long as your banner is visible and in your possession, it provides an aura that gives you and all allies in a 30-foot emanation a +1 status bonus to Will saves and DCs against fear effects. You can pause or resume this effect as part of any action you would typically use to stow or retrieve your banner. If your banner is destroyed or stolen, allies currently benefiting from its bonuses become frightened 1. This effect has the aura, emotion, mental, and visual traits.\n\nSome abilities allow you to place your banner in a specialized manner, such as the Commander’s Companion and Plant Banner feats. As long as you have placed your banner in this way, any banner abilities originate from your banner’s space instead of your own, and you gain the same basic benefits as when it is in your possession. An unattended banner has the base Hardness and Hit Points of a standard item of its type (usually cloth, thin leather, or thin wood; the rules for materials appears here) or the Hardness and Hit Points of the object it is affixed to, whichever is greater."
+        },
+        "modifiers": [
+          {
+            "id": "effect-modifier-1797808483643-p5cj09u3gok",
+            "target": "save:Will",
+            "type": "status",
+            "value": 1
+          }
+        ],
+        "name": "Banner"
+      }
+    ],
+    "notes": "## Character Description\nA very old grumpy goblin who likes to boss his team around, literally cracking the whip at every opportunity he gets. Somehow he manages to be the face of the group.\nInvest in Intelligence, Charisma, & Dexterity\n\n",
+    "actionFieldsAdded": true,
     "dashboardPanels": [
       {
         "id": "basic",
@@ -172,10 +414,9 @@
         "title": "Defenses",
         "widgets": [
           {
-            "display": "rows",
+            "display": "grid",
             "fields": [
               "AC",
-              "AC-proficiency",
               "Fortitude",
               "Reflex",
               "Will",
@@ -205,6 +446,11 @@
         "title": "Attacks",
         "widgets": [
           {
+            "collapsedFields": [
+              "name",
+              "bonus",
+              "damage"
+            ],
             "display": "cards",
             "fields": [
               "name",
@@ -227,10 +473,16 @@
         "title": "Actions",
         "widgets": [
           {
-            "display": "rows",
+            "collapsedFields": [
+              "name",
+              "actionCost"
+            ],
+            "display": "cards",
             "fields": [
               "name",
-              "description"
+              "description",
+              "featId",
+              "actionCost"
             ],
             "id": "widget-4bee47e0-0b6b-4c32-863e-6c9947a32aa2",
             "source": "actions"
@@ -270,9 +522,66 @@
             "source": "equipment"
           }
         ]
+      },
+      {
+        "id": "notes",
+        "title": "Notes",
+        "widgets": [
+          {
+            "display": "rows",
+            "fields": [
+              "notes"
+            ],
+            "id": "widget-7a933217-a8c4-4882-b43b-80488bc66f43",
+            "source": "notes"
+          }
+        ]
+      },
+      {
+        "id": "skills",
+        "title": "Skills",
+        "widgets": [
+          {
+            "display": "table",
+            "fields": [
+              "name",
+              "ability",
+              "proficiency",
+              "otherBonus",
+              "bonus"
+            ],
+            "id": "widget-1797805919089-3tkcfobg0fa",
+            "source": "skills"
+          }
+        ]
+      },
+      {
+        "id": "panel-1797808414195-llsazk8vvza",
+        "title": "Effects",
+        "widgets": [
+          {
+            "collapsedFields": [
+              "name",
+              "active"
+            ],
+            "display": "cards",
+            "fields": [
+              "name",
+              "active",
+              "catalogId",
+              "description",
+              "duration",
+              "modifiers"
+            ],
+            "id": "widget-1797808418820-09do6u2eqtnu",
+            "source": "effects"
+          }
+        ]
       }
     ],
     "id": "",
+    "notesPanelAdded": true,
+    "skillsInitialized": true,
     "themeColor": "#015626"
   },
   "layout": [
@@ -280,60 +589,60 @@
       "i": "basic",
       "x": 0,
       "y": 0,
-      "w": 4,
-      "h": 5,
+      "w": 3,
+      "h": 4,
       "moved": false,
       "static": false
     },
     {
       "i": "health",
-      "x": 4,
+      "x": 3,
       "y": 0,
-      "w": 8,
+      "w": 4,
       "h": 1,
       "moved": false,
       "static": false
     },
     {
       "i": "defenses",
-      "x": 8,
-      "y": 1,
-      "w": 4,
-      "h": 3,
+      "x": 7,
+      "y": 0,
+      "w": 5,
+      "h": 1,
       "moved": false,
       "static": false
     },
     {
       "i": "conditions",
-      "x": 8,
+      "x": 0,
       "y": 4,
-      "w": 4,
+      "w": 3,
       "h": 2,
       "moved": false,
       "static": false
     },
     {
       "i": "attacks",
-      "x": 0,
-      "y": 6,
-      "w": 6,
+      "x": 7,
+      "y": 1,
+      "w": 5,
       "h": 5,
       "moved": false,
       "static": false
     },
     {
       "i": "actions",
-      "x": 4,
+      "x": 3,
       "y": 1,
-      "w": 4,
+      "w": 3,
       "h": 5,
       "moved": false,
       "static": false
     },
     {
       "i": "feats",
-      "x": 0,
-      "y": 11,
+      "x": 6,
+      "y": 6,
       "w": 6,
       "h": 4,
       "moved": false,
@@ -342,7 +651,34 @@
     {
       "i": "equipment",
       "x": 6,
+      "y": 10,
+      "w": 6,
+      "h": 4,
+      "moved": false,
+      "static": false
+    },
+    {
+      "i": "notes",
+      "x": 0,
+      "y": 15,
+      "w": 12,
+      "h": 7,
+      "moved": false,
+      "static": false
+    },
+    {
+      "i": "skills",
+      "x": 0,
       "y": 6,
+      "w": 6,
+      "h": 5,
+      "moved": false,
+      "static": false
+    },
+    {
+      "i": "panel-1797808414195-llsazk8vvza",
+      "x": 0,
+      "y": 11,
       "w": 6,
       "h": 4,
       "moved": false,
@@ -350,5 +686,5 @@
     }
   ],
   "createdAt": "2026-12-08T02:51:21.945458+00:00",
-  "updatedAt": "2026-12-16T04:07:57.271949+00:00"
+  "updatedAt": "2026-12-20T23:17:14.728545+00:00"
 }

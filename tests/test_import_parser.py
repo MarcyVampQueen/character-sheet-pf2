@@ -51,6 +51,34 @@ class AonImportParserTests(unittest.TestCase):
                 "https://2e.aonprd.com/Spells.aspx",
             )
 
+    def test_extracts_tactic_action_cost_and_description(self):
+        html = """
+        <html>
+          <head>
+            <title>Defensive Retreat - Tactics - Archives of Nethys</title>
+            <meta name="description" content="You call for a careful retreat." />
+          </head>
+          <body>
+            <div id="main">
+              <span>
+                <h1 class="title">
+                  Defensive Retreat
+                  <span class="action" title="Two Actions">[two-actions]</span>
+                </h1>
+                <p>Additional tactic text.</p>
+              </span>
+            </div>
+          </body>
+        </html>
+        """
+
+        result = parse_aon_entry(html, "tactic", "https://2e.aonprd.com/Tactics.aspx?ID=1")
+
+        self.assertEqual(result["title"], "Defensive Retreat")
+        self.assertEqual(result["category"], "tactic")
+        self.assertIn({"label": "Action Cost", "value": "Two Actions"}, result["fields"])
+        self.assertIn({"label": "Description", "value": "You call for a careful retreat."}, result["fields"])
+
 
 if __name__ == "__main__":
     unittest.main()

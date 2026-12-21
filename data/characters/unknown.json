@@ -1,8 +1,8 @@
 {
   "id": "unknown",
-  "name": "Unknown",
+  "name": "-- Whiteshanks",
   "data": {
-    "name": "Unknown",
+    "name": "-- Whiteshanks",
     "level": 1,
     "ancestry": "Goblin",
     "heritage": "Razortooth",
@@ -12,7 +12,7 @@
     "speed": 25,
     "languages": [
       "Common",
-      "Goblin",
+      "Ysoki",
       "+3"
     ],
     "abilities": {
@@ -41,48 +41,144 @@
       "ancestryHp": 6,
       "classHpPerLevel": 8
     },
-    "conditions": [
-      ""
-    ],
+    "conditions": [],
     "attacks": [
       {
-        "ability": "DEX",
+        "ability": "",
+        "agile": "",
         "damage": "",
-        "finesse": "yes",
-        "id": "attack-1797803154844-216iuvh4t55",
-        "name": "Whip 'Em",
-        "otherBonus": 0,
-        "proficiency": "",
-        "type": "melee",
-        "weaponId": "equipment-1797803153010-6mluvll8rnq"
-      },
-      {
-        "ability": "DEX",
-        "damage": "",
-        "finesse": "yes",
-        "id": "attack-1797803440826-4qkkyxfyq3g",
-        "name": "Bite",
+        "finesse": "no",
+        "id": "attack-1797830376515-j9oo9q6isnr",
+        "name": "Teeth",
         "otherBonus": 0,
         "proficiency": "",
         "type": "",
-        "weaponId": "equipment-1797803428562-hecihuiq3xw"
+        "weaponId": "equipment-1797830365140-byl615s94e"
       }
     ],
     "actions": [
-      {
-        "description": "Step if ally ends a move action adjacent to you",
-        "featId": "feat-1797803891607-41jmdoi6d8b",
-        "name": "Scuttle"
-      },
       {
         "actionCost": "1 Action",
         "description": "Intimidation check against that target's Will DC",
         "featId": "feat-1797805424706-8ieo5w0zv1",
         "id": "action-1797805405265-36309rokj2a",
         "name": "Warrior's Glare"
+      },
+      {
+        "actionCost": "Free",
+        "description": "Once per round when you use a tactic, you can grant one ally of your choice benefiting from that tactic an extra reaction. This reaction has to be used for that tactic and is lost if not used.",
+        "featId": "feat-1797831158335-g1vcpdr8d09",
+        "id": "action-1797831191616-02dv6emlk812",
+        "name": "Drilled Reaction"
+      },
+      {
+        "actionCost": "",
+        "description": "Hardness: X",
+        "featId": "feat-1797831311866-polmhi71f9",
+        "id": "action-1797831301475-cvwdn01w6wl",
+        "name": "Shield Block"
+      },
+      {
+        "actionCost": "",
+        "description": "",
+        "featId": "feat-1797831629151-iarvsxiwpyr",
+        "id": "action-1797831618483-pbkgief3ht",
+        "name": "Battle Medicine"
+      },
+      {
+        "actionCost": "",
+        "description": "On initiative, recall knowledge",
+        "featId": "feat-1797833422350-l66d3lafosq",
+        "id": "action-1797833426789-0qdeapdqhhdi",
+        "name": "Initial Assessment"
+      },
+      {
+        "actionCost": "",
+        "description": "",
+        "featId": "feat-1797833781787-j2175cvtii",
+        "id": "action-1797833792186-1606x7jdqac",
+        "name": "Fuck you!"
+      },
+      {
+        "id": "action-1797834313085-sgyvfnh6y6",
+        "name": "Scoot!",
+        "featId": "feat-1797834307295-qgzrfpu0pfd",
+        "actionCost": "",
+        "description": "Step if ally ends adjacent."
       }
     ],
-    "tactics": [],
+    "tactics": [
+      {
+        "actionCost": "1 Action",
+        "catalogId": "protective-screen-a843f612670042afa267237d4e773c0f",
+        "description": "You’ve trained your allies in a technique designed to protect war mages. Signal one squadmate; as a reaction, that squadmate Strides directly toward any other squadmate who is within the aura of your banner. If the first squadmate ends their movement adjacent to another squadmate, the second squadmate does not trigger reactions when casting spells or making ranged attacks until the end of their next turn or until they are no longer adjacent to the first squadmate, whichever comes first. If the first squadmate ends their movement adjacent to more than one other squadmate, the first squadmate must choose which of the adjacent squadmates gains this benefit.",
+        "id": "tactic-1797832566638-ew73swt7jbc",
+        "importedFields": {
+          "Action Cost": "1 Action",
+          "Description": "You’ve trained your allies in a technique designed to protect war mages. Signal one squadmate; as a reaction, that squadmate Strides directly toward any other squadmate who is within the aura of your banner. If the first squadmate ends their movement adjacent to another squadmate, the second squadmate does not trigger reactions when casting spells or making ranged attacks until the end of their next turn or until they are no longer adjacent to the first squadmate, whichever comes first. If the first squadmate ends their movement adjacent to more than one other squadmate, the first squadmate must choose which of the adjacent squadmates gains this benefit.",
+          "Traits": "Brandish, Commander, Tactic"
+        },
+        "name": "Protective Screen",
+        "selectedToday": false,
+        "sourceUrl": "https://2e.aonprd.com/Tactics.aspx?ID=6"
+      },
+      {
+        "actionCost": "1 Action",
+        "catalogId": "pincer-attack-52ab068111c246b4ba0f04729bdf349b",
+        "description": "You call for an aggressive formation designed for exploiting enemies’ vulnerabilities. Signal all squadmates; each can Step as a reaction. If any of your allies ends this movement adjacent to an opponent, that opponent is off-guard to melee attacks from you and all other squadmates who responded to Pincer Attack until the start of your next turn.",
+        "id": "tactic-1797833027848-phgqj0ww2k",
+        "importedFields": {
+          "Action Cost": "1 Action",
+          "Description": "You call for an aggressive formation designed for exploiting enemies’ vulnerabilities. Signal all squadmates; each can Step as a reaction. If any of your allies ends this movement adjacent to an opponent, that opponent is off-guard to melee attacks from you and all other squadmates who responded to Pincer Attack until the start of your next turn.",
+          "Traits": "Commander, Tactic"
+        },
+        "name": "Pincer Attack",
+        "selectedToday": false,
+        "sourceUrl": "https://2e.aonprd.com/Tactics.aspx?ID=10"
+      },
+      {
+        "actionCost": "1 Action",
+        "catalogId": "coordinating-maneuvers-8732de8946aa4e5caa978dffe3d00c14",
+        "description": "Your team works to slip enemies into a disadvantageous position. Signal one squadmate within the aura of your banner; that squadmate can immediately Step as a free action. If they end this movement next to an opponent, they can attempt to Reposition that target as a reaction.",
+        "id": "tactic-1797833034098-mhhb4g1cg88",
+        "importedFields": {
+          "Action Cost": "1 Action",
+          "Description": "Your team works to slip enemies into a disadvantageous position. Signal one squadmate within the aura of your banner; that squadmate can immediately Step as a free action. If they end this movement next to an opponent, they can attempt to Reposition that target as a reaction.",
+          "Traits": "Brandish, Commander, Tactic"
+        },
+        "name": "Coordinating Maneuvers",
+        "selectedToday": false,
+        "sourceUrl": "https://2e.aonprd.com/Tactics.aspx?ID=7"
+      },
+      {
+        "actionCost": "2 Actions",
+        "catalogId": "double-team-d4a6d5b65b934e83b8bbb85f9fb80e49",
+        "description": "Your team works together to set an enemy up for a vicious attack. Signal one squadmate who has an opponent within their reach. That ally can Shove or Reposition an opponent as a free action. If their maneuver is successful and the target ends their movement adjacent to a different squadmate, the second squadmate can attempt a melee Strike against that target as a reaction.",
+        "id": "tactic-1797833042875-6qvhv8q0lwl",
+        "importedFields": {
+          "Action Cost": "2 Actions",
+          "Description": "Your team works together to set an enemy up for a vicious attack. Signal one squadmate who has an opponent within their reach. That ally can Shove or Reposition an opponent as a free action. If their maneuver is successful and the target ends their movement adjacent to a different squadmate, the second squadmate can attempt a melee Strike against that target as a reaction.",
+          "Traits": "Commander, Tactic"
+        },
+        "name": "Double Team",
+        "selectedToday": false,
+        "sourceUrl": "https://2e.aonprd.com/Tactics.aspx?ID=8"
+      },
+      {
+        "actionCost": "2 Actions",
+        "catalogId": "strike-hard-6a3903f4d8b746b4bb7c64e527c3fd29",
+        "description": "You command an ally to attack. Signal a squadmate within the aura of your commander’s banner. That ally immediately attempts a Strike as a reaction.",
+        "id": "tactic-1797833142294-0xaava0q3k5b",
+        "importedFields": {
+          "Action Cost": "2 Actions",
+          "Description": "You command an ally to attack. Signal a squadmate within the aura of your commander’s banner. That ally immediately attempts a Strike as a reaction.",
+          "Traits": "Brandish, Commander, Tactic"
+        },
+        "name": "Strike Hard!",
+        "selectedToday": false,
+        "sourceUrl": "https://2e.aonprd.com/Tactics.aspx?ID=13"
+      }
+    ],
     "feats": [
       {
         "catalogId": "darkvision-and-greater-darkvision-5",
@@ -95,23 +191,6 @@
         "level": 0,
         "name": "Darkvision",
         "sourceUrl": "https://2e.aonprd.com/Rules.aspx?ID=2410&Redirected=1"
-      },
-      {
-        "catalogId": "goblin-scuttle-9",
-        "category": "Ancestry",
-        "description": "You take advantage of your ally's movement to adjust your position. You Step.",
-        "id": "feat-1797803891607-41jmdoi6d8b",
-        "importedFields": {
-          "Action Cost": "Reaction",
-          "Description": "You take advantage of your ally's movement to adjust your position. You Step.",
-          "Goblin": "A creature with this trait is a small, frantic goblinoid. Goblins tend to have darkvision. An ability with this trait can be used or chosen only by goblins. A weapon with this trait is created and used by goblins.",
-          "Source": "Player Core pg. 56",
-          "Traits": "Goblin",
-          "Trigger": "An ally ends a move action adjacent to you"
-        },
-        "level": 1,
-        "name": "Goblin Scuttle",
-        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4441"
       },
       {
         "catalogId": "warrior-10",
@@ -145,6 +224,124 @@
         "level": 1,
         "name": "Intimidating Glare",
         "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5162&Redirected=1"
+      },
+      {
+        "catalogId": "razortooth-goblin-4604c679d6f44a15a7b90aee017c3073",
+        "category": "Ancestry",
+        "description": "Your family's teeth are formidable weapons. You gain a jaws unarmed attack that deals 1d6 piercing damage. Your jaws are in the brawling group and have the finesse and unarmed traits.",
+        "id": "feat-1797830212612-jioroqlky9c",
+        "importedFields": {
+          "Description": "Your family's teeth are formidable weapons. You gain a jaws unarmed attack that deals 1d6 piercing damage. Your jaws are in the brawling group and have the finesse and unarmed traits.",
+          "Source": "Player Core pg. 55"
+        },
+        "level": 1,
+        "name": "Razortooth Goblin",
+        "sourceUrl": "https://2e.aonprd.com/Heritages.aspx?ID=252"
+      },
+      {
+        "catalogId": "commander-ab039c2a83b3492c873c13dab2ca698f",
+        "category": "Class",
+        "description": "",
+        "id": "feat-1797831158335-g1vcpdr8d09",
+        "importedFields": {
+          "Drilled Reaction": "Your time spent training your allies allows them to respond quickly and instinctively to your commands. Once per round when you use a tactic, you can grant one ally of your choice benefiting from that tactic an extra reaction. This reaction has to be used for that tactic and is lost if not used.",
+          "Tactics": "You begin play with a folio containing five tactics from the list. \nEach day prepare three tactics from your folio and instruct a total number of allies equal to 2 + your Intelligence modifier. These allies are your squadmates. A squadmate always has the option not to respond to your tactical signal if they do not wish to. You count as one of your squadmates for the purposes of participating in or benefiting from a tactic (though you do not count against your own maximum number of squadmates). The tactics trait is explained in more detail in the key terms sidebar on this page.\n\nYou can change which tactics you have prepared from those in your folio by spending 10 minutes to drill, replacing all previously prepared tactics and squadmates. This does not prevent your allies from performing their own activities during this time frame. Some tactics have a limited usage, such as the Valkyrie’s Charge tactic, which can be used once per day. These tactics can never exceed their indicated use limit even if you replace them with a different tactic and then prepare them again later that same day, but you can replace a tactic whose limited use has been expended with another tactic you know any time you are able to change your prepared tactics."
+        },
+        "level": 1,
+        "name": "Commander",
+        "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=66"
+      },
+      {
+        "catalogId": "shield-block-78f0708d5990416c87fde58a95c1189e",
+        "category": "General",
+        "description": "You snap your shield in place to ward off a blow. Your shield prevents you from taking an amount of damage up to the shield’s Hardness. You and the shield each take any remaining damage, possibly breaking or destroying the shield.",
+        "id": "feat-1797831311866-polmhi71f9",
+        "importedFields": {
+          "Action Cost": "Reaction",
+          "Description": "You snap your shield in place to ward off a blow. Your shield prevents you from taking an amount of damage up to the shield’s Hardness. You and the shield each take any remaining damage, possibly breaking or destroying the shield.",
+          "Traits": "General",
+          "Trigger": "While you have your shield raised, you would take physical damage (bludgeoning, piercing, or slashing) from an attack."
+        },
+        "level": 1,
+        "name": "Shield Block",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5212"
+      },
+      {
+        "catalogId": "officer-s-medical-training-e31e184bdedb4384b142b0466c0f60e2",
+        "category": "Class",
+        "description": "You received formal training in battlefield triage and wound treatment. You are trained in Medicine and can use your Intelligence modifier in place of your Wisdom modifier for Medicine checks. If you are already trained in Medicine, you instead become trained in another skill of your choosing. You gain the Battle Medicine feat.",
+        "id": "feat-1797831626891-g1jvath5q3u",
+        "importedFields": {
+          "Description": "You received formal training in battlefield triage and wound treatment. You are trained in Medicine and can use your Intelligence modifier in place of your Wisdom modifier for Medicine checks. If you are already trained in Medicine, you instead become trained in another skill of your choosing. You gain the Battle Medicine feat.",
+          "Traits": "Commander"
+        },
+        "level": 1,
+        "name": "Officer's Medical Training",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7795"
+      },
+      {
+        "catalogId": "battle-medicine-d619bd0b0b75423cbd22712b95f99e88",
+        "category": "General",
+        "description": "You can patch up wounds, even in combat. Attempt a Medicine check with the same DC as for Treat Wounds and restore the corresponding amount of HP; this doesn't remove the wounded condition. As with Treat Wounds, you can attempt checks against higher DCs if you have the minimum proficiency rank. The target is then immune to your Battle Medicine for 1 day. This does not make them immune to, or otherwise count as, Treat Wounds.",
+        "id": "feat-1797831629151-iarvsxiwpyr",
+        "importedFields": {
+          "Action Cost": "1 Action",
+          "Description": "You can patch up wounds, even in combat. Attempt a Medicine check with the same DC as for Treat Wounds and restore the corresponding amount of HP; this doesn't remove the wounded condition. As with Treat Wounds, you can attempt checks against higher DCs if you have the minimum proficiency rank. The target is then immune to your Battle Medicine for 1 day. This does not make them immune to, or otherwise count as, Treat Wounds.",
+          "General": "A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat.",
+          "Skill": "A general feat with the skill trait improves your skills and their actions or gives you new actions for a skill. A feat with this trait can be selected when a class grants a skill feat or general feat. Archetype feats with the skill trait can be selected in place of a skill feat if you have that archetype’s dedication feat.",
+          "Traits": "General, Healing, Manipulate, Skill"
+        },
+        "level": 1,
+        "name": "Battle Medicine",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5125"
+      },
+      {
+        "catalogId": "rapid-assessment-efe467ee3c6e4c098ecc9f116a2a6323",
+        "category": "Class",
+        "description": "You quickly evaluate your enemies. Attempt a check to Recall Knowledge against one creature you are observing.",
+        "id": "feat-1797833422350-l66d3lafosq",
+        "importedFields": {
+          "Action Cost": "Free",
+          "Description": "You quickly evaluate your enemies. Attempt a check to Recall Knowledge against one creature you are observing.",
+          "Traits": "Commander",
+          "Trigger": "You roll initiative."
+        },
+        "level": 2,
+        "name": "Rapid Assessment",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7800"
+      },
+      {
+        "catalogId": "bon-mot-305bb13eadc14727bf4b260cc7b1321d",
+        "category": "General",
+        "description": "You launch an insightful quip at a foe, distracting them. Choose a foe within 30 feet and roll a Diplomacy check against the target's Will DC.",
+        "id": "feat-1797833781787-j2175cvtii",
+        "importedFields": {
+          "Action Cost": "1 Action",
+          "Critical Failure": "Your quip is atrocious. You take the same penalty an enemy would take had you succeeded. This ends after 1 minute or if you issue another Bon Mot and succeed. Traits Auditory: Auditory actions and effects rely on sound. An action with the auditory trait can be successfully performed only if the creature using the action can speak or otherwise produce the required sounds. A spell or effect with the auditory trait has its effect only if the target can hear it. This applies only to sound-based parts of the effect, as determined by the GM. This is different from a sonic effect, which still affects targets who can’t hear it (such as deaf targets) as long as the effect itself makes sound. Concentrate: An action with this trait requires a degree of mental concentration and discipline. Emotion: This effect alters a creature’s emotions. Effects with this trait always have the mental trait as well. Creatures with special training or that have mechanical or artificial intelligence are immune to emotion effects. General: A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat. Linguistic: An effect with this trait depends on language comprehension. A linguistic effect that targets a creature works only if the target understands the language you are using. Mental: A mental effect can alter the target’s mind. It has no effect on an object or a mindless creature. Skill: A general feat with the skill trait improves your skills and their actions or gives you new actions for a skill. A feat with this trait can be selected when a class grants a skill feat or general feat. Archetype feats with the skill trait can be selected in place of a skill feat if you have that archetype’s dedication feat.",
+          "Critical Success": "The target is distracted and takes a –3 status penalty to Perception and Will saves for 1 minute. The target can end the effect early with a retort to your Bon Mot. This can either be a single action that has the concentrate trait or an appropriate skill action to frame their retort. The GM determines which skill actions qualify, though they must take at least 1 action. Typically, the retort needs to use a linguistic Charisma-based skill action.",
+          "Description": "You launch an insightful quip at a foe, distracting them. Choose a foe within 30 feet and roll a Diplomacy check against the target's Will DC.",
+          "Prerequisites": "trained in Diplomacy",
+          "Success": "As critical success, but the penalty is –2.",
+          "Traits": "Auditory, Concentrate, Emotion, General, Linguistic, Mental, Skill"
+        },
+        "level": 2,
+        "name": "Bon Mot",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6466"
+      },
+      {
+        "id": "feat-1797834307295-qgzrfpu0pfd",
+        "name": "Goblin Scuttle",
+        "category": "Class",
+        "level": 1,
+        "description": "You take advantage of your ally's movement to adjust your position. You Step.",
+        "catalogId": "goblin-scuttle-52e2e15e1edf48a280cdd43a15b37662",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4441",
+        "importedFields": {
+          "Action Cost": "Reaction",
+          "Description": "You take advantage of your ally's movement to adjust your position. You Step.",
+          "Traits": "Goblin",
+          "Trigger": "An ally ends a move action adjacent to you"
+        }
       }
     ],
     "spells": [],
@@ -155,11 +352,30 @@
         "acBonusType": "item",
         "attackBonus": 0,
         "attackBonusType": "item",
-        "catalogId": "whip-7",
-        "category": "Weapon",
+        "catalogId": "commander-a815c8b62930407a921975ac7115a574",
+        "category": "Other",
+        "damage": "",
         "dexCap": "",
         "equipped": true,
-        "id": "equipment-1797803153010-6mluvll8rnq",
+        "id": "equipment-1797807679243-0lms5grk31t",
+        "importedFields": {
+          "Description": "A commander needs a battle standard to help guide their allies on the field. You start play with a custom banner that you can use to signal allies when using tactics (see below) or to deploy specific abilities. Your banner can be affixed to a weapon or shield you are wielding, attached to a simple pole or handle and held in one hand, or worn affixed to a pole alongside your backpack. Your banner might be a literal flag or pennant, a decorated fan, a personalized totem, or some other highly visible item of negligible or light Bulk. Your banner requires customization and influences your allies’ morale, so you can have only one banner at a time designated as your commander’s banner; designating a new banner or standard as your commander’s banner takes 1 minute.\n\nAs long as your banner is visible and in your possession, it provides an aura that gives you and all allies in a 30-foot emanation a +1 status bonus to Will saves and DCs against fear effects. You can pause or resume this effect as part of any action you would typically use to stow or retrieve your banner. If your banner is destroyed or stolen, allies currently benefiting from its bonuses become frightened 1. This effect has the aura, emotion, mental, and visual traits.\n\nSome abilities allow you to place your banner in a specialized manner, such as the Commander’s Companion and Plant Banner feats. As long as you have placed your banner in this way, any banner abilities originate from your banner’s space instead of your own, and you gain the same basic benefits as when it is in your possession. An unattended banner has the base Hardness and Hit Points of a standard item of its type (usually cloth, thin leather, or thin wood; the rules for materials appears here) or the Hardness and Hit Points of the object it is affixed to, whichever is greater."
+        },
+        "name": "Banner",
+        "notes": "A commander needs a battle standard to help guide their allies on the field. You start play with a custom banner that you can use to signal allies when using tactics (see below) or to deploy specific abilities. Your banner can be affixed to a weapon or shield you are wielding, attached to a simple pole or handle and held in one hand, or worn affixed to a pole alongside your backpack. Your banner might be a literal flag or pennant, a decorated fan, a personalized totem, or some other highly visible item of negligible or light Bulk. Your banner requires customization and influences your allies’ morale, so you can have only one banner at a time designated as your commander’s banner; designating a new banner or standard as your commander’s banner takes 1 minute.\n\nAs long as your banner is visible and in your possession, it provides an aura that gives you and all allies in a 30-foot emanation a +1 status bonus to Will saves and DCs against fear effects. You can pause or resume this effect as part of any action you would typically use to stow or retrieve your banner. If your banner is destroyed or stolen, allies currently benefiting from its bonuses become frightened 1. This effect has the aura, emotion, mental, and visual traits.\n\nSome abilities allow you to place your banner in a specialized manner, such as the Commander’s Companion and Plant Banner feats. As long as you have placed your banner in this way, any banner abilities originate from your banner’s space instead of your own, and you gain the same basic benefits as when it is in your possession. An unattended banner has the base Hardness and Hit Points of a standard item of its type (usually cloth, thin leather, or thin wood; the rules for materials appears here) or the Hardness and Hit Points of the object it is affixed to, whichever is greater.",
+        "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=66"
+      },
+      {
+        "acBonus": 0,
+        "acBonusType": "item",
+        "attackBonus": 0,
+        "attackBonusType": "item",
+        "catalogId": "whip-7",
+        "category": "Weapon",
+        "damage": "1d4 S",
+        "dexCap": "",
+        "equipped": true,
+        "id": "equipment-1797830096255-zsj9wck17hb",
         "importedFields": {
           "Bulk": "1",
           "Category": "Martial",
@@ -188,41 +404,24 @@
         "acBonusType": "item",
         "attackBonus": 0,
         "attackBonusType": "item",
-        "catalogId": "razortooth-goblin-8",
+        "catalogId": "fang-sharpener-c2ecd01963cc4cc793a2ff2e699df61d",
         "category": "Weapon",
+        "damage": "1d8 P",
         "dexCap": "",
         "equipped": true,
-        "id": "equipment-1797803428562-hecihuiq3xw",
+        "id": "equipment-1797830365140-byl615s94e",
         "importedFields": {
-          "Brawling": "The target must succeed at a Fortitude save against your class DC or be slowed 1 until the end of your next turn.",
-          "Damage": "1d6 p",
-          "Description": "Your family's teeth are formidable weapons. You gain a jaws unarmed attack that deals 1d6 piercing damage. Your jaws are in the brawling group and have the finesse and unarmed traits.",
-          "Finesse": "You can use your Dexterity modifier instead of your Strength modifier on attack rolls using this melee weapon. You still calculate damage using Strength.",
+          "Damage": "1d8 P",
+          "Description": "You have filed your teeth into jagged points and have an unusually powerful jaw, making your mouth a dangerous weapon. If you’re an irongut goblin, you gain a jaws unarmed attack that deals 1d4 piercing damage, and if you’re a razortooth goblin, your jaws unarmed attack deals 1d8 piercing damage and loses the finesse trait. Whenever you score a critical hit with your jaws unarmed attack, your target takes 1 persistent bleed damage per weapon damage die.",
+          "Goblin": "A creature with this trait is a small, frantic goblinoid. Goblins tend to have darkvision. An ability with this trait can be used or chosen only by goblins. A weapon with this trait is created and used by goblins.",
           "Group": "Brawling",
-          "Source": "Player Core pg. 55",
-          "Traits": "Finesse, Unarmed"
+          "Prerequisites": "Irongut Goblin or Razortooth Goblin",
+          "Source": "Character Guide pg. 37",
+          "Traits": "Unarmed"
         },
         "name": "Teeth",
-        "notes": "Your family's teeth are formidable weapons. You gain a jaws unarmed attack that deals 1d6 piercing damage. Your jaws are in the brawling group and have the finesse and unarmed traits.",
-        "sourceUrl": "https://2e.aonprd.com/Heritages.aspx?ID=252"
-      },
-      {
-        "acBonus": 0,
-        "acBonusType": "item",
-        "attackBonus": 0,
-        "attackBonusType": "item",
-        "catalogId": "commander-a815c8b62930407a921975ac7115a574",
-        "category": "Other",
-        "damage": "",
-        "dexCap": "",
-        "equipped": true,
-        "id": "equipment-1797807679243-0lms5grk31t",
-        "importedFields": {
-          "Description": "A commander needs a battle standard to help guide their allies on the field. You start play with a custom banner that you can use to signal allies when using tactics (see below) or to deploy specific abilities. Your banner can be affixed to a weapon or shield you are wielding, attached to a simple pole or handle and held in one hand, or worn affixed to a pole alongside your backpack. Your banner might be a literal flag or pennant, a decorated fan, a personalized totem, or some other highly visible item of negligible or light Bulk. Your banner requires customization and influences your allies’ morale, so you can have only one banner at a time designated as your commander’s banner; designating a new banner or standard as your commander’s banner takes 1 minute.\n\nAs long as your banner is visible and in your possession, it provides an aura that gives you and all allies in a 30-foot emanation a +1 status bonus to Will saves and DCs against fear effects. You can pause or resume this effect as part of any action you would typically use to stow or retrieve your banner. If your banner is destroyed or stolen, allies currently benefiting from its bonuses become frightened 1. This effect has the aura, emotion, mental, and visual traits.\n\nSome abilities allow you to place your banner in a specialized manner, such as the Commander’s Companion and Plant Banner feats. As long as you have placed your banner in this way, any banner abilities originate from your banner’s space instead of your own, and you gain the same basic benefits as when it is in your possession. An unattended banner has the base Hardness and Hit Points of a standard item of its type (usually cloth, thin leather, or thin wood; the rules for materials appears here) or the Hardness and Hit Points of the object it is affixed to, whichever is greater."
-        },
-        "name": "Banner",
-        "notes": "A commander needs a battle standard to help guide their allies on the field. You start play with a custom banner that you can use to signal allies when using tactics (see below) or to deploy specific abilities. Your banner can be affixed to a weapon or shield you are wielding, attached to a simple pole or handle and held in one hand, or worn affixed to a pole alongside your backpack. Your banner might be a literal flag or pennant, a decorated fan, a personalized totem, or some other highly visible item of negligible or light Bulk. Your banner requires customization and influences your allies’ morale, so you can have only one banner at a time designated as your commander’s banner; designating a new banner or standard as your commander’s banner takes 1 minute.\n\nAs long as your banner is visible and in your possession, it provides an aura that gives you and all allies in a 30-foot emanation a +1 status bonus to Will saves and DCs against fear effects. You can pause or resume this effect as part of any action you would typically use to stow or retrieve your banner. If your banner is destroyed or stolen, allies currently benefiting from its bonuses become frightened 1. This effect has the aura, emotion, mental, and visual traits.\n\nSome abilities allow you to place your banner in a specialized manner, such as the Commander’s Companion and Plant Banner feats. As long as you have placed your banner in this way, any banner abilities originate from your banner’s space instead of your own, and you gain the same basic benefits as when it is in your possession. An unattended banner has the base Hardness and Hit Points of a standard item of its type (usually cloth, thin leather, or thin wood; the rules for materials appears here) or the Hardness and Hit Points of the object it is affixed to, whichever is greater.",
-        "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=66"
+        "notes": "You have filed your teeth into jagged points and have an unusually powerful jaw, making your mouth a dangerous weapon. If you’re an irongut goblin, you gain a jaws unarmed attack that deals 1d4 piercing damage, and if you’re a razortooth goblin, your jaws unarmed attack deals 1d8 piercing damage and loses the finesse trait. Whenever you score a critical hit with your jaws unarmed attack, your target takes 1 persistent bleed damage per weapon damage die.",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1000"
       }
     ],
     "skills": [
@@ -351,48 +550,10 @@
         "name": "Banner"
       }
     ],
-    "notes": "## Character Description\nA very old grumpy goblin who likes to boss his team around, literally cracking the whip at every opportunity he gets. Somehow he manages to be the face of the group.\nInvest in Intelligence, Charisma, & Dexterity\n\n",
+    "notes": "<details>\n<summary>Character Description</summary>\nA very old grumpy goblin who likes to boss his team around, literally cracking the whip at every opportunity he gets. Somehow he manages to be the face of the group. Perhaps he's inspired by his time as a mercenary with Tûr Whitelegs, where he adopted his name.\nInvest in Intelligence, Charisma, & Dexterity\n</details>\n\n<details>\n<summary>Treat Wounds Note</summary>\nYou spend 10 minutes treating one injured living creature (targeting yourself, if you so choose). The target is then temporarily immune to Treat Wounds actions for 1 hour, but this interval overlaps with the time you spent treating (so a patient can be treated once per hour, not once per 70 minutes).\n\nThe Medicine check DC is usually 15, though the GM might adjust it based on the circumstances, such as treating a patient outside in a storm, or treating magically cursed wounds. If you're an expert in Medicine, you can instead attempt a DC 20 check to increase the Hit Points regained by 10; if you're a master of Medicine, you can instead attempt a DC 30 check to increase the Hit Points regained by 30; and if you're legendary, you can instead attempt a DC 40 check to increase the Hit Points regained by 50. The damage dealt on a critical failure remains the same.\n\nIf you succeed at your check, you can continue treating the target to grant additional healing. If you treat it for a total of 1 hour, double the Hit Points it regains from Treat Wounds.\n\nThe result of your Medicine check determines how many Hit Points the target regains.\n\n| Proficiency | DC | Success | Crit Success |\n| --- | --- | --- | --- |\n| Trained | 15 | 2d8 | 4d8 |\n| Expert | 20 | 2d8+10 | 4d8+10 |\n| Master | 30 | 2d8+30 | 4d8+30 |\n| Legendary | 40 | 2d8+50 | 4d8+50 |\n</details>\n\n---\n<details>\n<summary>Session 1: 01/03/27</summary>\nNotes here\n</details>\n",
     "actionFieldsAdded": true,
+    "attackMapFieldsAdded": true,
     "dashboardPanels": [
-      {
-        "id": "basic",
-        "title": "Basic",
-        "widgets": [
-          {
-            "display": "grid",
-            "fields": [
-              "class",
-              "ancestry",
-              "heritage",
-              "background",
-              "archetype",
-              "level",
-              "speed"
-            ],
-            "id": "widget-f70b7328-9554-4b1b-a4b1-8996b26cd797",
-            "source": "identity"
-          },
-          {
-            "display": "grid",
-            "fields": [
-              "STR",
-              "STR-modifier",
-              "DEX",
-              "DEX-modifier",
-              "CON",
-              "CON-modifier",
-              "INT",
-              "INT-modifier",
-              "WIS",
-              "WIS-modifier",
-              "CHA",
-              "CHA-modifier"
-            ],
-            "id": "widget-3204db77-7b83-48c5-a27f-5a0bcd2c48b5",
-            "source": "abilities"
-          }
-        ]
-      },
       {
         "id": "health",
         "title": "Health",
@@ -449,7 +610,9 @@
             "collapsedFields": [
               "name",
               "bonus",
-              "damage"
+              "damage",
+              "bonus2",
+              "bonus3"
             ],
             "display": "cards",
             "fields": [
@@ -461,7 +624,10 @@
               "proficiency",
               "bonus",
               "otherBonus",
-              "damage"
+              "damage",
+              "agile",
+              "bonus2",
+              "bonus3"
             ],
             "id": "widget-35750ae3-68f2-448a-99ce-b1990c35bba4",
             "source": "attacks"
@@ -486,6 +652,22 @@
             ],
             "id": "widget-4bee47e0-0b6b-4c32-863e-6c9947a32aa2",
             "source": "actions"
+          },
+          {
+            "id": "widget-1797834403384-a4583q8342p",
+            "source": "tactics",
+            "display": "cards",
+            "fields": [
+              "name",
+              "selectedToday",
+              "actionCost",
+              "description"
+            ],
+            "collapsedFields": [
+              "name",
+              "selectedToday",
+              "actionCost"
+            ]
           }
         ]
       },
@@ -544,11 +726,8 @@
           {
             "display": "table",
             "fields": [
-              "name",
-              "ability",
-              "proficiency",
-              "otherBonus",
-              "bonus"
+              "bonus",
+              "name"
             ],
             "id": "widget-1797805919089-3tkcfobg0fa",
             "source": "skills"
@@ -586,15 +765,6 @@
   },
   "layout": [
     {
-      "i": "basic",
-      "x": 0,
-      "y": 0,
-      "w": 3,
-      "h": 4,
-      "moved": false,
-      "static": false
-    },
-    {
       "i": "health",
       "x": 3,
       "y": 0,
@@ -615,7 +785,7 @@
     {
       "i": "conditions",
       "x": 0,
-      "y": 4,
+      "y": 0,
       "w": 3,
       "h": 2,
       "moved": false,
@@ -634,7 +804,7 @@
       "i": "actions",
       "x": 3,
       "y": 1,
-      "w": 3,
+      "w": 4,
       "h": 5,
       "moved": false,
       "static": false
@@ -660,17 +830,18 @@
     {
       "i": "notes",
       "x": 0,
-      "y": 15,
+      "y": 14,
       "w": 12,
-      "h": 7,
+      "h": 10,
+      "minH": 10,
       "moved": false,
       "static": false
     },
     {
       "i": "skills",
       "x": 0,
-      "y": 6,
-      "w": 6,
+      "y": 2,
+      "w": 3,
       "h": 5,
       "moved": false,
       "static": false
@@ -678,7 +849,7 @@
     {
       "i": "panel-1797808414195-llsazk8vvza",
       "x": 0,
-      "y": 11,
+      "y": 7,
       "w": 6,
       "h": 4,
       "moved": false,
@@ -686,5 +857,5 @@
     }
   ],
   "createdAt": "2026-12-08T02:51:21.945458+00:00",
-  "updatedAt": "2026-12-20T23:17:14.728545+00:00"
+  "updatedAt": "2026-12-21T06:27:24.577913+00:00"
 }

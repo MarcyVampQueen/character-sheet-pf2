@@ -4,12 +4,14 @@ import {
   armorClass,
   actionCost,
   attackBonus,
+  attackBonuses,
   attackDamage,
   baseMaximumHP,
   catalogDescription,
   catalogDetailFields,
   createDefaultPanels,
   DATA_GROUPS,
+  defaultWidget,
   defenseBonus,
   getGroup,
   linkedActionFeat,
@@ -17,6 +19,7 @@ import {
   normalizeCharacter,
   orderedCardEntries,
   prepareActionFields,
+  prepareAttackMapFields,
   prepareSkills,
   readFieldValue,
   reorderCards,
@@ -63,6 +66,43 @@ test("attack modifiers include weapon bonuses and signed other modifiers", () =>
   };
   const data = { ...character, equipment: [weapon] };
   assert.equal(attackBonus(data, { weaponId: weapon.id, otherBonus: -2 }), 3);
+});
+
+test("multiple attack penalties use linked agile traits and manual overrides", () => {
+  const weapon = {
+    id: "agile-weapon", category: "Weapon", equipped: true, attackBonus: 1,
+    importedFields: { Traits: "Finesse, aGiLe, Sweep" },
+  };
+  const data = { ...character, conditions: ["Frightened 1"], equipment: [weapon] };
+  const attack = { weaponId: weapon.id, type: "melee", otherBonus: 2 };
+  assert.deepEqual(attackBonuses(data, attack), [5, 1, -3]);
+  assert.deepEqual(attackBonuses(data, { ...attack, agile: "no" }), [5, 0, -5]);
+  assert.deepEqual(attackBonuses(data, { ...attack, weaponId: "", agile: "yes" }), [4, 0, -4]);
+  assert.deepEqual(attackBonuses(data, { ...attack, weaponId: "" }), [4, -1, -6]);
+  assert.deepEqual(attackBonuses({ ...data, equipment: [{ ...weapon, equipped: false }] }, attack), [4, 0, -4]);
+  assert.deepEqual(attackBonuses(data, { attackBonus: 8, agile: "yes" }), [7, 3, -1]);
+  assert.deepEqual(attackBonuses({ ...data, equipment: [{ ...weapon, importedFields: { Traits: "NotAgile" } }] }, attack), [5, 0, -5]);
+});
+
+test("existing attack panels gain MAP fields once while retaining customization", () => {
+  const data = {
+    dashboardPanels: [{ widgets: [
+      { source: "attacks", fields: ["name", "bonus"], collapsedFields: ["name", "bonus"] },
+      { source: "attacks", fields: ["name"] },
+      { source: "actions", fields: ["name", "bonus"] },
+    ] }],
+  };
+  const prepared = prepareAttackMapFields(data);
+  const [attack, custom, action] = prepared.dashboardPanels[0].widgets;
+  assert.deepEqual(attack.fields, ["name", "bonus", "agile", "bonus2", "bonus3"]);
+  assert.deepEqual(attack.collapsedFields, ["name", "bonus", "bonus2", "bonus3"]);
+  assert.deepEqual(custom.fields, ["name"]);
+  assert.deepEqual(action.fields, ["name", "bonus"]);
+  const edited = { ...prepared, dashboardPanels: [{ widgets: [{ ...attack, fields: ["name", "bonus"] }] }] };
+  assert.equal(prepareAttackMapFields(edited), edited);
+  assert.deepEqual(data.dashboardPanels[0].widgets[0].fields, ["name", "bonus"]);
+  assert.ok(getGroup("attacks").defaultFields.includes("bonus2"));
+  assert.ok(getGroup("attacks").defaultFields.includes("bonus3"));
 });
 
 test("attacks inherit linked weapon damage without changing manual overrides", () => {
@@ -353,8 +393,9 @@ test("default panels include a full-width notes panel at the bottom", () => {
   );
   assert.equal(
     normalized.layout.find((item) => item.i === "notes").h,
-    7,
+    10,
   );
+  assert.equal(normalized.layout.find((item) => item.i === "notes").minH, 10);
 });
 
 test("tactics provide card-ready name, action cost, and description fields", () => {
@@ -362,5 +403,6 @@ test("tactics provide card-ready name, action cost, and description fields", () 
 
   assert.equal(tactics.collection, "tactics");
   assert.equal(tactics.defaultStyle, "cards");
-  assert.deepEqual(tactics.defaultFields, ["name", "actionCost", "description"]);
+  assert.deepEqual(tactics.defaultFields, ["name", "selectedToday", "actionCost", "description"]);
+  assert.deepEqual(defaultWidget("tactics").collapsedFields, ["name", "selectedToday"]);
 });

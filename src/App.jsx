@@ -11,12 +11,14 @@ import GridLayout from "react-grid-layout";
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
 import {
+  ABILITIES,
   DATA_GROUPS,
   DISPLAY_STYLES,
   BONUS_TYPES,
   EQUIPMENT_CATEGORIES,
   FEAT_CATEGORIES,
   PROFICIENCY_RANKS,
+  abilityModifier,
   baseMaximumHP,
   catalogDescription,
   catalogDetailFields,
@@ -30,6 +32,7 @@ import {
   normalizeCharacter,
   orderedCardEntries,
   prepareActionFields,
+  prepareAttackMapFields,
   prepareSkills,
   readFieldValue,
   reorderCards,
@@ -471,17 +474,33 @@ function hydrateCharacter(character) {
   for (const key of ["conditions", "attacks", "actions", "tactics", "feats", "spells", "items", "equipment", "skills", "classResources", "effects"]) {
     if (!Array.isArray(data[key])) data[key] = [];
   }
+  data.tactics = data.tactics.map((tactic) => ({
+    ...tactic,
+    selectedToday: Boolean(tactic.selectedToday),
+  }));
   for (const key of ["attacks", "skills"]) {
     data[key] = data[key].map((item) => item.id ? item : { ...item, id: createId(key === "attacks" ? "attack" : "skill") });
   }
   data.dashboardPanels = data.dashboardPanels || createDefaultPanels(data.panelConfig);
+  data.dashboardPanels = data.dashboardPanels.map((panel) => ({
+    ...panel,
+    widgets: (panel.widgets || []).map((widget) => widget.source === "tactics"
+      ? {
+        ...widget,
+        fields: [...new Set(["selectedToday", ...(widget.fields || [])])],
+        ...(widget.display === "cards"
+          ? { collapsedFields: [...new Set([...(widget.collapsedFields || []), "selectedToday"])] }
+          : {}),
+      }
+      : widget),
+  }));
   if (!data.notesPanelAdded && !data.dashboardPanels.some((panel) =>
     panel.widgets?.some((widget) => widget.source === "notes"))) {
     const notesPanel = createDefaultPanels().find((panel) => panel.id === "notes");
     if (notesPanel) data.dashboardPanels = [...data.dashboardPanels, notesPanel];
   }
   data.notesPanelAdded = true;
-  return normalizeCharacter({ ...character, name: data.name, data: prepareSkills(prepareActionFields(data)) });
+  return normalizeCharacter({ ...character, name: data.name, data: prepareSkills(prepareAttackMapFields(prepareActionFields(data))) });
 }
 
 function displayValue(descriptor, value) {
@@ -495,11 +514,13 @@ function displayValue(descriptor, value) {
 function catalogDetails(item, entries, catalogReady) {
   const fields = catalogDetailFields(item, entries);
   const unavailable = catalogReady && item.catalogId && !entries.some((entry) => entry.id === item.catalogId);
-  if (Object.keys(fields).length === 0 && !unavailable) return null;
+  const sourceUrl = /^https?:\/\//i.test(item?.sourceUrl || "") ? item.sourceUrl : "";
+  if (Object.keys(fields).length === 0 && !unavailable && !sourceUrl) return null;
   return (
     <details className="catalog-entry-details">
       <summary>Imported catalog details</summary>
       {unavailable && <p>Catalog entry unavailable; showing saved character details.</p>}
+      {sourceUrl && <p><a href={sourceUrl} target="_blank" rel="noopener noreferrer">Read the source</a></p>}
       <dl>
         {Object.entries(fields).map(([label, value]) => (
           <div key={label}>
@@ -887,6 +908,7 @@ export default function App() {
       characterEntry = {
         id: createId("tactic"),
         name: entry.name,
+        selectedToday: false,
         actionCost: getField("Action Cost", "Actions", "Action"),
         description: getField("Description"),
       };
@@ -979,9 +1001,9 @@ export default function App() {
   function addCollectionItem(source) {
     const item = {
       conditions: "",
-      attacks: { id: createId("attack"), name: "", type: "", weaponId: "", ability: "", finesse: "", proficiency: "", damage: "", otherBonus: 0 },
+      attacks: { id: createId("attack"), name: "", type: "", weaponId: "", ability: "", finesse: "", agile: "", proficiency: "", damage: "", otherBonus: 0 },
       actions: { id: createId("action"), name: "", featId: "", actionCost: "", description: "" },
-      tactics: { id: createId("tactic"), name: "", actionCost: "", description: "" },
+      tactics: { id: createId("tactic"), name: "", selectedToday: false, actionCost: "", description: "" },
       feats: { id: createId("feat"), name: "", category: "Class", level, description: "" },
       equipment: { id: createId("equipment"), name: "", category: "Other", equipped: true, damage: "", attackBonus: 0, attackBonusType: "item", acBonus: 0, acBonusType: "item", dexCap: "", notes: "" },
       spells: { id: createId("spell"), name: "", description: "" },
@@ -1256,7 +1278,7 @@ export default function App() {
         <section className={`data-widget collection-widget display-${widget.display}`} key={widget.id}>
           {entries.length === 0 && <p className="empty">No {group.label.toLowerCase()} yet</p>}
           {group.collection === "conditions" && (
-            <p className="helper">Enter a condition and value, e.g. Frightened 2 or Drained 1. Press Enter or leave the field to apply.</p>
+            <p className="helper">Enter a condition and value, e.g. Frightened 2 or Drained 1. Press Enter or leave the field to apply. Only some condition effects are calculated automatically.</p>
           )}
           {isTable ? (
             <div className="widget-table-scroll">
@@ -1732,12 +1754,26 @@ export default function App() {
               <section>
                 <h3>Identity</h3>
                 <div className="form-grid">
-                  {["class", "ancestry", "heritage", "background", "archetype", "level"].map((key) => (
-                    <Field label={key[0].toUpperCase() + key.slice(1)} key={key}>
+                  {[
+                    ["name", "Character name"],
+                    ["class", "Class"],
+                    ["ancestry", "Ancestry"],
+                    ["heritage", "Heritage"],
+                    ["background", "Background"],
+                    ["archetype", "Archetype"],
+                    ["level", "Level"],
+                    ["speed", "Speed (feet)"],
+                  ].map(([key, label]) => (
+                    <Field label={label} key={key}>
                       <input
-                        type={key === "level" ? "number" : "text"}
+                        type={["level", "speed"].includes(key) ? "number" : "text"}
                         value={data[key] ?? ""}
-                        onChange={(event) => updateData(key, key === "level" ? Number(event.target.value) : event.target.value)}
+                        onChange={(event) => updateData(
+                          key,
+                          ["level", "speed"].includes(key) && event.target.value !== ""
+                            ? Number(event.target.value)
+                            : event.target.value,
+                        )}
                       />
                     </Field>
                   ))}
@@ -1749,6 +1785,27 @@ export default function App() {
                       onCommit={(languages) => updateData("languages", languages)}
                     />
                   </Field>
+                </div>
+              </section>
+              <section className="builder-section">
+                <h3>Ability scores</h3>
+                <p>Modifiers are calculated automatically from each score.</p>
+                <div className="ability-grid builder-ability-grid">
+                  {ABILITIES.map((ability) => (
+                    <label className="ability" key={ability}>
+                      <span>{ability}</span>
+                      <input
+                        aria-label={`${ability} score`}
+                        type="number"
+                        value={data.abilities[ability] ?? 10}
+                        onChange={(event) => updateData(
+                          `abilities.${ability}`,
+                          event.target.value === "" ? "" : Number(event.target.value),
+                        )}
+                      />
+                      <b>{signed(abilityModifier(data.abilities[ability]))}</b>
+                    </label>
+                  ))}
                 </div>
               </section>
               <section className="builder-section">

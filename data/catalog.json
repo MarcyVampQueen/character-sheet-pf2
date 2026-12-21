@@ -1,5 +1,197 @@
 [
   {
+    "id": "goblin-scuttle-52e2e15e1edf48a280cdd43a15b37662",
+    "category": "feat",
+    "name": "Goblin Scuttle",
+    "fields": {
+      "Traits": "Goblin",
+      "Action Cost": "Reaction",
+      "Trigger": "An ally ends a move action adjacent to you",
+      "Description": "You take advantage of your ally's movement to adjust your position. You Step."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4441",
+    "createdAt": "2026-12-21T06:25:00.424515+00:00"
+  },
+  {
+    "id": "bon-mot-305bb13eadc14727bf4b260cc7b1321d",
+    "category": "feat",
+    "name": "Bon Mot",
+    "fields": {
+      "Traits": "Auditory, Concentrate, Emotion, General, Linguistic, Mental, Skill",
+      "Action Cost": "1 Action",
+      "Prerequisites": "trained in Diplomacy",
+      "Critical Success": "The target is distracted and takes a –3 status penalty to Perception and Will saves for 1 minute. The target can end the effect early with a retort to your Bon Mot. This can either be a single action that has the concentrate trait or an appropriate skill action to frame their retort. The GM determines which skill actions qualify, though they must take at least 1 action. Typically, the retort needs to use a linguistic Charisma-based skill action.",
+      "Success": "As critical success, but the penalty is –2.",
+      "Critical Failure": "Your quip is atrocious. You take the same penalty an enemy would take had you succeeded. This ends after 1 minute or if you issue another Bon Mot and succeed. Traits Auditory: Auditory actions and effects rely on sound. An action with the auditory trait can be successfully performed only if the creature using the action can speak or otherwise produce the required sounds. A spell or effect with the auditory trait has its effect only if the target can hear it. This applies only to sound-based parts of the effect, as determined by the GM. This is different from a sonic effect, which still affects targets who can’t hear it (such as deaf targets) as long as the effect itself makes sound. Concentrate: An action with this trait requires a degree of mental concentration and discipline. Emotion: This effect alters a creature’s emotions. Effects with this trait always have the mental trait as well. Creatures with special training or that have mechanical or artificial intelligence are immune to emotion effects. General: A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat. Linguistic: An effect with this trait depends on language comprehension. A linguistic effect that targets a creature works only if the target understands the language you are using. Mental: A mental effect can alter the target’s mind. It has no effect on an object or a mindless creature. Skill: A general feat with the skill trait improves your skills and their actions or gives you new actions for a skill. A feat with this trait can be selected when a class grants a skill feat or general feat. Archetype feats with the skill trait can be selected in place of a skill feat if you have that archetype’s dedication feat.",
+      "Description": "You launch an insightful quip at a foe, distracting them. Choose a foe within 30 feet and roll a Diplomacy check against the target's Will DC."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6466",
+    "createdAt": "2026-12-21T06:16:14.947267+00:00"
+  },
+  {
+    "id": "rapid-assessment-efe467ee3c6e4c098ecc9f116a2a6323",
+    "category": "feat",
+    "name": "Rapid Assessment",
+    "fields": {
+      "Traits": "Commander",
+      "Action Cost": "Free",
+      "Trigger": "You roll initiative.",
+      "Description": "You quickly evaluate your enemies. Attempt a check to Recall Knowledge against one creature you are observing."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7800",
+    "createdAt": "2026-12-21T06:10:17.423609+00:00"
+  },
+  {
+    "id": "strike-hard-6a3903f4d8b746b4bb7c64e527c3fd29",
+    "category": "tactic",
+    "name": "Strike Hard!",
+    "fields": {
+      "Traits": "Brandish, Commander, Tactic",
+      "Action Cost": "2 Actions",
+      "Description": "You command an ally to attack. Signal a squadmate within the aura of your commander’s banner. That ally immediately attempts a Strike as a reaction."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Tactics.aspx?ID=13",
+    "createdAt": "2026-12-21T06:05:17.205347+00:00"
+  },
+  {
+    "id": "pincer-attack-52ab068111c246b4ba0f04729bdf349b",
+    "category": "tactic",
+    "name": "Pincer Attack",
+    "fields": {
+      "Traits": "Commander, Tactic",
+      "Action Cost": "1 Action",
+      "Description": "You call for an aggressive formation designed for exploiting enemies’ vulnerabilities. Signal all squadmates; each can Step as a reaction. If any of your allies ends this movement adjacent to an opponent, that opponent is off-guard to melee attacks from you and all other squadmates who responded to Pincer Attack until the start of your next turn."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Tactics.aspx?ID=10",
+    "createdAt": "2026-12-21T06:03:39.918287+00:00"
+  },
+  {
+    "id": "coordinating-maneuvers-8732de8946aa4e5caa978dffe3d00c14",
+    "category": "tactic",
+    "name": "Coordinating Maneuvers",
+    "fields": {
+      "Traits": "Brandish, Commander, Tactic",
+      "Action Cost": "1 Action",
+      "Description": "Your team works to slip enemies into a disadvantageous position. Signal one squadmate within the aura of your banner; that squadmate can immediately Step as a free action. If they end this movement next to an opponent, they can attempt to Reposition that target as a reaction."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Tactics.aspx?ID=7",
+    "createdAt": "2026-12-21T06:01:10.754156+00:00"
+  },
+  {
+    "id": "double-team-d4a6d5b65b934e83b8bbb85f9fb80e49",
+    "category": "tactic",
+    "name": "Double Team",
+    "fields": {
+      "Traits": "Commander, Tactic",
+      "Action Cost": "2 Actions",
+      "Description": "Your team works together to set an enemy up for a vicious attack. Signal one squadmate who has an opponent within their reach. That ally can Shove or Reposition an opponent as a free action. If their maneuver is successful and the target ends their movement adjacent to a different squadmate, the second squadmate can attempt a melee Strike against that target as a reaction."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Tactics.aspx?ID=8",
+    "createdAt": "2026-12-21T06:00:44.140586+00:00"
+  },
+  {
+    "id": "protective-screen-a843f612670042afa267237d4e773c0f",
+    "category": "tactic",
+    "name": "Protective Screen",
+    "fields": {
+      "Traits": "Brandish, Commander, Tactic",
+      "Action Cost": "1 Action",
+      "Description": "You’ve trained your allies in a technique designed to protect war mages. Signal one squadmate; as a reaction, that squadmate Strides directly toward any other squadmate who is within the aura of your banner. If the first squadmate ends their movement adjacent to another squadmate, the second squadmate does not trigger reactions when casting spells or making ranged attacks until the end of their next turn or until they are no longer adjacent to the first squadmate, whichever comes first. If the first squadmate ends their movement adjacent to more than one other squadmate, the first squadmate must choose which of the adjacent squadmates gains this benefit."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Tactics.aspx?ID=6",
+    "createdAt": "2026-12-21T05:55:55.659694+00:00"
+  },
+  {
+    "id": "battle-medicine-d619bd0b0b75423cbd22712b95f99e88",
+    "category": "feat",
+    "name": "Battle Medicine",
+    "fields": {
+      "Traits": "General, Healing, Manipulate, Skill",
+      "Action Cost": "1 Action",
+      "General": "A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat.",
+      "Skill": "A general feat with the skill trait improves your skills and their actions or gives you new actions for a skill. A feat with this trait can be selected when a class grants a skill feat or general feat. Archetype feats with the skill trait can be selected in place of a skill feat if you have that archetype’s dedication feat.",
+      "Description": "You can patch up wounds, even in combat. Attempt a Medicine check with the same DC as for Treat Wounds and restore the corresponding amount of HP; this doesn't remove the wounded condition. As with Treat Wounds, you can attempt checks against higher DCs if you have the minimum proficiency rank. The target is then immune to your Battle Medicine for 1 day. This does not make them immune to, or otherwise count as, Treat Wounds."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5125",
+    "createdAt": "2026-12-21T05:40:15.145491+00:00"
+  },
+  {
+    "id": "officer-s-medical-training-e31e184bdedb4384b142b0466c0f60e2",
+    "category": "feat",
+    "name": "Officer's Medical Training",
+    "fields": {
+      "Traits": "Commander",
+      "Description": "You received formal training in battlefield triage and wound treatment. You are trained in Medicine and can use your Intelligence modifier in place of your Wisdom modifier for Medicine checks. If you are already trained in Medicine, you instead become trained in another skill of your choosing. You gain the Battle Medicine feat."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7795",
+    "createdAt": "2026-12-21T05:38:59.593679+00:00"
+  },
+  {
+    "id": "shield-block-78f0708d5990416c87fde58a95c1189e",
+    "category": "feat",
+    "name": "Shield Block",
+    "fields": {
+      "Traits": "General",
+      "Action Cost": "Reaction",
+      "Trigger": "While you have your shield raised, you would take physical damage (bludgeoning, piercing, or slashing) from an attack.",
+      "Description": "You snap your shield in place to ward off a blow. Your shield prevents you from taking an amount of damage up to the shield’s Hardness. You and the shield each take any remaining damage, possibly breaking or destroying the shield."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5212",
+    "createdAt": "2026-12-21T05:34:59.244136+00:00"
+  },
+  {
+    "id": "commander-ab039c2a83b3492c873c13dab2ca698f",
+    "category": "feat",
+    "name": "Commander",
+    "fields": {
+      "Drilled Reaction": "Your time spent training your allies allows them to respond quickly and instinctively to your commands. Once per round when you use a tactic, you can grant one ally of your choice benefiting from that tactic an extra reaction. This reaction has to be used for that tactic and is lost if not used.",
+      "Tactics": "You begin play with a folio containing five tactics from the list. \nEach day prepare three tactics from your folio and instruct a total number of allies equal to 2 + your Intelligence modifier. These allies are your squadmates. A squadmate always has the option not to respond to your tactical signal if they do not wish to. You count as one of your squadmates for the purposes of participating in or benefiting from a tactic (though you do not count against your own maximum number of squadmates). The tactics trait is explained in more detail in the key terms sidebar on this page.\n\nYou can change which tactics you have prepared from those in your folio by spending 10 minutes to drill, replacing all previously prepared tactics and squadmates. This does not prevent your allies from performing their own activities during this time frame. Some tactics have a limited usage, such as the Valkyrie’s Charge tactic, which can be used once per day. These tactics can never exceed their indicated use limit even if you replace them with a different tactic and then prepare them again later that same day, but you can replace a tactic whose limited use has been expended with another tactic you know any time you are able to change your prepared tactics."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=66",
+    "createdAt": "2026-12-21T05:32:30.955071+00:00"
+  },
+  {
+    "id": "fang-sharpener-c2ecd01963cc4cc793a2ff2e699df61d",
+    "category": "item",
+    "name": "Fang Sharpener",
+    "fields": {
+      "Traits": "Unarmed",
+      "Source": "Character Guide pg. 37",
+      "Prerequisites": "Irongut Goblin or Razortooth Goblin",
+      "Goblin": "A creature with this trait is a small, frantic goblinoid. Goblins tend to have darkvision. An ability with this trait can be used or chosen only by goblins. A weapon with this trait is created and used by goblins.",
+      "Description": "You have filed your teeth into jagged points and have an unusually powerful jaw, making your mouth a dangerous weapon. If you’re an irongut goblin, you gain a jaws unarmed attack that deals 1d4 piercing damage, and if you’re a razortooth goblin, your jaws unarmed attack deals 1d8 piercing damage and loses the finesse trait. Whenever you score a critical hit with your jaws unarmed attack, your target takes 1 persistent bleed damage per weapon damage die.",
+      "Damage": "1d8 P",
+      "Group": "Brawling"
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1000",
+    "createdAt": "2026-12-21T05:19:17.612233+00:00"
+  },
+  {
+    "id": "razortooth-goblin-4604c679d6f44a15a7b90aee017c3073",
+    "category": "feat",
+    "name": "Razortooth Goblin",
+    "fields": {
+      "Source": "Player Core pg. 55",
+      "Description": "Your family's teeth are formidable weapons. You gain a jaws unarmed attack that deals 1d6 piercing damage. Your jaws are in the brawling group and have the finesse and unarmed traits."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Heritages.aspx?ID=252",
+    "createdAt": "2026-12-21T05:16:46.512397+00:00"
+  },
+  {
+    "id": "vicious-incisors-2f9e20b5e57c49939911d91da1f54c49",
+    "category": "item",
+    "name": "Vicious Incisors",
+    "fields": {
+      "Traits": "Agile, Finesse, Backstabber",
+      "Source": "Player Core 2 pg. 30",
+      "Ratfolk": "A creature with this trait is a member of the ratfolk ancestry. Ratfolk are humanoids who resemble rats. An ability with this trait can be used or selected only by ratfolk.",
+      "Description": "Your jaws unarmed attack deals 1d6 piercing damage instead of 1d4, and gains the backstabber trait. You can file down your teeth and regrow them later on, enabling you to select this feat at any level, and to retrain into and out of this feat.",
+      "Damage": "1d6 P"
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5657",
+    "createdAt": "2026-12-21T04:58:06.684898+00:00"
+  },
+  {
     "id": "commander-a815c8b62930407a921975ac7115a574",
     "category": "item",
     "name": "Commander",
@@ -54,37 +246,6 @@
     "createdAt": "2026-12-20T22:19:45.241805+00:00"
   },
   {
-    "id": "goblin-scuttle-9",
-    "category": "feat",
-    "name": "Goblin Scuttle",
-    "fields": {
-      "Traits": "Goblin",
-      "Action Cost": "Reaction",
-      "Source": "Player Core pg. 56",
-      "Trigger": "An ally ends a move action adjacent to you",
-      "Goblin": "A creature with this trait is a small, frantic goblinoid. Goblins tend to have darkvision. An ability with this trait can be used or chosen only by goblins. A weapon with this trait is created and used by goblins.",
-      "Description": "You take advantage of your ally's movement to adjust your position. You Step."
-    },
-    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4441",
-    "createdAt": "2026-12-20T21:57:55.273423+00:00"
-  },
-  {
-    "id": "razortooth-goblin-8",
-    "category": "item",
-    "name": "Razortooth Goblin",
-    "fields": {
-      "Source": "Player Core pg. 55",
-      "Description": "Your family's teeth are formidable weapons. You gain a jaws unarmed attack that deals 1d6 piercing damage. Your jaws are in the brawling group and have the finesse and unarmed traits.",
-      "Damage": "1d6 p",
-      "Group": "Brawling",
-      "Traits": "Finesse, Unarmed",
-      "Brawling": "The target must succeed at a Fortitude save against your class DC or be slowed 1 until the end of your next turn.",
-      "Finesse": "You can use your Dexterity modifier instead of your Strength modifier on attack rolls using this melee weapon. You still calculate damage using Strength."
-    },
-    "sourceUrl": "https://2e.aonprd.com/Heritages.aspx?ID=252",
-    "createdAt": "2026-12-20T21:50:22.615238+00:00"
-  },
-  {
     "id": "whip-7",
     "category": "item",
     "name": "Whip",
@@ -133,81 +294,423 @@
     "createdAt": "2026-12-09T05:29:05.928840+00:00"
   },
   {
-    "id": "darkvision-and-greater-darkvision-5",
-    "category": "feat",
-    "name": "Darkvision and Greater Darkvision",
+    "id": "condition-remaster-59",
+    "category": "condition",
+    "name": "Blinded",
     "fields": {
-      "Description": "Darkvision only. You can see in darkness and dim light just as well as you can see in bright light, though your vision in darkness is in black and white. A creature with darkvision or greater darkvision can see perfectly well in areas of darkness and dim light, though such vision is in black and white only. Some forms of magical darkness, such as a 4th-rank darkness spell, block normal darkvision. A creature with greater darkvision, however, can see through even these forms of magical darkness."
+      "Description": "You cannot see, and sight-dependent Perception checks critically fail. Normal terrain is difficult terrain; if sight is your only precise sense, Perception checks take a -4 status penalty. Visual effects do not affect you."
     },
-    "sourceUrl": "https://2e.aonprd.com/Rules.aspx?ID=2410&Redirected=1",
-    "createdAt": "2026-12-09T05:13:41.426938+00:00"
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=59",
+    "createdAt": "2026-12-21T05:25:52Z"
   },
   {
-    "id": "eat-fire-4",
-    "category": "spell",
-    "name": "Eat Fire",
+    "id": "condition-remaster-60",
+    "category": "condition",
+    "name": "Broken",
     "fields": {
-      "Traits": "Cantrip, Fire, Manipulate",
-      "Source": "Rage of Elements pg. 119",
-      "Traditions": "arcane, occult, primal",
-      "Trigger": "You would take fire damage.",
-      "Duration": "until the end of your next turn",
-      "Belch Smoke": "[one-action] You exhale what remains of the smoke, ending the spell and creating a smoke cloud in a 5-foot burst within 20 feet. All creatures within the smoke cloud are concealed, and all other creatures are concealed to them. The smoke lasts for 1 minute or until dispersed by a strong wind.",
-      "Heightened (+3)": "The resistance increases by 5.",
-      "Description": "You consume and ingest fire, making it less harmful to you. You gain resistance 5 to fire damage until the end of the current turn. During the remaining duration of the spell, you can use the Belch Smoke action. The spell ends if you fall unconscious, inhale, or exhale (this includes speaking). Belch Smoke You exhale what remains of the smoke, ending the spell and creating a smoke cloud in a 5-foot burst within 20 feet. All creatures within the smoke cloud are concealed, and all other creatures are concealed to them. The smoke lasts for 1 minute or until dispersed by a strong wind."
+      "Description": "An object at or below its Broken Threshold cannot normally be used or grant bonuses. Broken armor still grants its item bonus but imposes a status penalty to AC based on armor category."
     },
-    "sourceUrl": "https://2e.aonprd.com/Spells.aspx?ID=1352",
-    "createdAt": "2026-12-09T04:59:19.761338+00:00"
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=60",
+    "createdAt": "2026-12-21T05:25:52Z"
   },
   {
-    "id": "assurance-3",
-    "category": "feat",
-    "name": "Assurance",
+    "id": "condition-remaster-61",
+    "category": "condition",
+    "name": "Clumsy",
     "fields": {
-      "Traits": "Fortune, General, Skill",
-      "Source": "Player Core pg. 252",
-      "Prerequisites": "trained in at least one skill",
-      "Special": "You can select this feat multiple times. Each time, choose a different skill and gain the benefits for that skill. Assurance Leads To... Automatic Knowledge Traits Fortune: A fortune effect beneficially alters how you roll your dice. You can never have more than one fortune effect alter a single roll. If multiple fortune effects would apply, you have to pick which to use. If a fortune effect and a misfortune effect would apply to the same roll, the two cancel each other out, and you roll normally. General: A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat. Skill: A general feat with the skill trait improves your skills and their actions or gives you new actions for a skill. A feat with this trait can be selected when a class grants a skill feat or general feat. Archetype feats with the skill trait can be selected in place of a skill feat if you have that archetype’s dedication feat.",
-      "Fortune": "A fortune effect beneficially alters how you roll your dice. You can never have more than one fortune effect alter a single roll. If multiple fortune effects would apply, you have to pick which to use. If a fortune effect and a misfortune effect would apply to the same roll, the two cancel each other out, and you roll normally.",
-      "General": "A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat.",
-      "Skill": "A general feat with the skill trait improves your skills and their actions or gives you new actions for a skill. A feat with this trait can be selected when a class grants a skill feat or general feat. Archetype feats with the skill trait can be selected in place of a skill feat if you have that archetype’s dedication feat.",
-      "Description": "Even in the worst circumstances, you can perform basic tasks. Choose a skill you're trained in. You can forgo rolling a skill check for that skill to instead receive a result of 10 + your proficiency bonus (do not apply any other bonuses, penalties, or modifiers). Paizo Clarification What happens to abilities that depend on your roll when you set your die to a certain result instead of actually rolling? Typically, it still counts as a roll for abilities that trigger off your roll. For example, if you used Assurance to automatically get a result of 10 + your proficiency bonus and it would be a success, an ability that applies to that skill and says “when you roll a success, you get a critical success instead” would still upgrade your result to a critical success. Though this general rule should apply most of the time, a GM might rule otherwise in certain circumstances based on the specific abilities and their themes."
+      "Description": "Requires a value. Dexterity-based rolls and DCs, including AC, Reflex, ranged attacks, and Dexterity skills, take a status penalty equal to that value."
     },
-    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5121",
-    "createdAt": "2026-12-09T04:52:32.387205+00:00"
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=61",
+    "createdAt": "2026-12-21T05:25:52Z"
   },
   {
-    "id": "assurance-2",
-    "category": "feat",
-    "name": "Assurance",
+    "id": "condition-remaster-62",
+    "category": "condition",
+    "name": "Concealed",
     "fields": {
-      "Traits": "Fortune, General, Skill",
-      "Source": "Player Core pg. 252",
-      "Prerequisites": "trained in at least one skill",
-      "Special": "You can select this feat multiple times. Each time, choose a different skill and gain the benefits for that skill. Assurance Leads To... Automatic Knowledge Traits Fortune: A fortune effect beneficially alters how you roll your dice. You can never have more than one fortune effect alter a single roll. If multiple fortune effects would apply, you have to pick which to use. If a fortune effect and a misfortune effect would apply to the same roll, the two cancel each other out, and you roll normally. General: A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat. Skill: A general feat with the skill trait improves your skills and their actions or gives you new actions for a skill. A feat with this trait can be selected when a class grants a skill feat or general feat. Archetype feats with the skill trait can be selected in place of a skill feat if you have that archetype’s dedication feat.",
-      "Fortune": "A fortune effect beneficially alters how you roll your dice. You can never have more than one fortune effect alter a single roll. If multiple fortune effects would apply, you have to pick which to use. If a fortune effect and a misfortune effect would apply to the same roll, the two cancel each other out, and you roll normally.",
-      "General": "A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat.",
-      "Skill": "A general feat with the skill trait improves your skills and their actions or gives you new actions for a skill. A feat with this trait can be selected when a class grants a skill feat or general feat. Archetype feats with the skill trait can be selected in place of a skill feat if you have that archetype’s dedication feat.",
-      "Description": "Even in the worst circumstances, you can perform basic tasks. Choose a skill you're trained in. You can forgo rolling a skill check for that skill to instead receive a result of 10 + your proficiency bonus (do not apply any other bonuses, penalties, or modifiers). Paizo Clarification What happens to abilities that depend on your roll when you set your die to a certain result instead of actually rolling? Typically, it still counts as a roll for abilities that trigger off your roll. For example, if you used Assurance to automatically get a result of 10 + your proficiency bonus and it would be a success, an ability that applies to that skill and says “when you roll a success, you get a critical success instead” would still upgrade your result to a critical success. Though this general rule should apply most of the time, a GM might rule otherwise in certain circumstances based on the specific abilities and their themes."
+      "Description": "Creatures from which you are concealed must pass a DC 5 flat check to affect you with a targeted effect. Area effects are exempt; concealment can differ by observer."
     },
-    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5121",
-    "createdAt": "2026-12-09T04:51:03.348476+00:00"
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=62",
+    "createdAt": "2026-12-21T05:25:52Z"
   },
   {
-    "id": "guidance-1",
-    "category": "spell",
-    "name": "Guidance",
+    "id": "condition-remaster-63",
+    "category": "condition",
+    "name": "Confused",
     "fields": {
-      "Traits": "Cantrip, Concentrate",
-      "Source": "Player Core pg. 334",
-      "Traditions": "divine, occult, primal",
-      "Mystery": "ancestors",
-      "Range": "30 feet;",
-      "Targets": "1 creature",
-      "Duration": "until the start of your next turn",
-      "Description": "You ask for the guidance of supernatural entities, granting the target a +1 status bonus to one attack roll, Perception check, saving throw, or skill check the target attempts before the duration ends. The target chooses which roll to use the bonus on before rolling. If the target uses the bonus, the spell ends. Either way, the target is then temporarily immune for 1 hour."
+      "Description": "You are off-guard, cannot use reactions, Delay, or Ready, and generally attack randomly determined targets. Damage from an attack or spell allows a DC 11 flat check to end the condition."
     },
-    "sourceUrl": "https://2e.aonprd.com/Spells.aspx?ID=1549",
-    "createdAt": "2026-12-09T04:49:19.861653+00:00"
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=63",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-64",
+    "category": "condition",
+    "name": "Controlled",
+    "fields": {
+      "Description": "Another creature directs your actions, potentially including reactions, attacks, or Delay."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=64",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-65",
+    "category": "condition",
+    "name": "Dazzled",
+    "fields": {
+      "Description": "If sight is your only precise sense, creatures and objects are concealed from you."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=65",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-66",
+    "category": "condition",
+    "name": "Deafened",
+    "fields": {
+      "Description": "You cannot hear. Hearing-dependent Perception checks critically fail; some sound-related checks and initiative take a -2 status penalty. Auditory actions require a DC 5 flat check, and auditory effects do not affect you."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=66",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-67",
+    "category": "condition",
+    "name": "Doomed",
+    "fields": {
+      "Description": "Requires a value. Reduce the dying value that causes death by your doomed value; if that threshold reaches 0, you die. A full night's rest reduces doomed by 1."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=67",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-68",
+    "category": "condition",
+    "name": "Drained",
+    "fields": {
+      "Description": "Requires a value. Constitution-based rolls and DCs take an equal status penalty. Current and maximum HP decrease by your level (minimum 1) times the value. Rest reduces the value but does not restore lost current HP."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=68",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-69",
+    "category": "condition",
+    "name": "Dying",
+    "fields": {
+      "Description": "Requires a value and makes you unconscious. Attempt recovery checks each turn; dying 4 normally means death. Damage can increase the value, and losing dying typically gives or increases wounded."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=69",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-70",
+    "category": "condition",
+    "name": "Encumbered",
+    "fields": {
+      "Description": "You are clumsy 1 and take a 10-foot penalty to each Speed, subject to the 5-foot minimum for Speed penalties."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=70",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-71",
+    "category": "condition",
+    "name": "Enfeebled",
+    "fields": {
+      "Description": "Requires a value. Strength-based rolls and DCs, including Strength attacks, damage, and Athletics, take a status penalty equal to that value."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=71",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-72",
+    "category": "condition",
+    "name": "Fascinated",
+    "fields": {
+      "Description": "Perception and skill checks take a -2 status penalty. Concentrate actions must relate to the subject of fascination. Hostile actions against you or your allies end the condition."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=72",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-73",
+    "category": "condition",
+    "name": "Fatigued",
+    "fields": {
+      "Description": "AC and saving throws take a -1 status penalty, and you cannot use travel exploration activities. A full night's rest ends fatigue."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=73",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-74",
+    "category": "condition",
+    "name": "Fleeing",
+    "fields": {
+      "Description": "You must use your actions to escape the source as quickly as possible, and cannot Delay or Ready."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=74",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-75",
+    "category": "condition",
+    "name": "Friendly",
+    "fields": {
+      "Description": "A creature with this attitude likes the character and is likely to agree to simple, safe, low-cost requests."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=75",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-76",
+    "category": "condition",
+    "name": "Frightened",
+    "fields": {
+      "Description": "Requires a value. All checks and DCs take a status penalty equal to that value. Unless stated otherwise, reduce it by 1 at the end of each of your turns."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=76",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-77",
+    "category": "condition",
+    "name": "Grabbed",
+    "fields": {
+      "Description": "You are off-guard and immobilized. Manipulate actions require a DC 5 flat check or are lost."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=77",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-78",
+    "category": "condition",
+    "name": "Helpful",
+    "fields": {
+      "Description": "A creature with this attitude wants to help the character and will accept reasonable requests that do not compromise its own goals or well-being."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=78",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-79",
+    "category": "condition",
+    "name": "Hidden",
+    "fields": {
+      "Description": "An observer knows your space but cannot locate you precisely. That observer is off-guard to you and needs a DC 11 flat check to affect you with a targeted effect; area effects are exempt."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=79",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-80",
+    "category": "condition",
+    "name": "Hostile",
+    "fields": {
+      "Description": "A creature with this attitude seeks to harm the character and will not accept that character's requests."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=80",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-81",
+    "category": "condition",
+    "name": "Immobilized",
+    "fields": {
+      "Description": "You cannot use move actions. External forced movement may require a check against the effect or creature holding you."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=81",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-82",
+    "category": "condition",
+    "name": "Indifferent",
+    "fields": {
+      "Description": "A creature with this attitude has no particular opinion of the character; this is the usual default attitude."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=82",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-83",
+    "category": "condition",
+    "name": "Invisible",
+    "fields": {
+      "Description": "You cannot be seen and are generally undetected. A creature that saw you become invisible initially has you hidden; creatures can Seek to detect you."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=83",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-84",
+    "category": "condition",
+    "name": "Observed",
+    "fields": {
+      "Description": "A creature can perceive you precisely with a precise sense. Hiding or other measures can change that creature's degree of detection."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=84",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-58",
+    "category": "condition",
+    "name": "Off-Guard",
+    "fields": {
+      "Description": "AC takes a -2 circumstance penalty, possibly only against specified creatures or attacks. This condition was called Flat-Footed in the older rules and spreadsheet."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=58",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-85",
+    "category": "condition",
+    "name": "Paralyzed",
+    "fields": {
+      "Description": "You are off-guard and cannot act except to Recall Knowledge or use actions requiring only your mind. You cannot move to Seek."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=85",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-86",
+    "category": "condition",
+    "name": "Persistent Damage",
+    "fields": {
+      "Description": "Take the specified damage at the end of each turn, rolling damage dice anew. Afterward, attempt a DC 15 flat check to end it; assistance can improve recovery."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=86",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-87",
+    "category": "condition",
+    "name": "Petrified",
+    "fields": {
+      "Description": "You become stone, cannot act or sense, and become an object with AC 9 and Hardness 8. Your body and mind are in stasis until the condition ends."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=87",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-88",
+    "category": "condition",
+    "name": "Prone",
+    "fields": {
+      "Description": "You are off-guard and take a -2 circumstance penalty to attacks. Crawl and Stand are your available move actions; standing ends the condition."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=88",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-89",
+    "category": "condition",
+    "name": "Quickened",
+    "fields": {
+      "Description": "At the start of your turn, gain one additional action, often limited to uses specified by the effect. Gaining the condition during your turn does not immediately add an action."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=89",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-90",
+    "category": "condition",
+    "name": "Restrained",
+    "fields": {
+      "Description": "You are off-guard and immobilized. Attack and manipulate actions are unavailable except to Escape or Force Open your bonds. This overrides grabbed."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=90",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-91",
+    "category": "condition",
+    "name": "Sickened",
+    "fields": {
+      "Description": "Requires a value. All checks and DCs take an equal status penalty, and you cannot willingly ingest anything. Spend an action to attempt a Fortitude save to reduce the value."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=91",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-92",
+    "category": "condition",
+    "name": "Slowed",
+    "fields": {
+      "Description": "Requires a value. When you regain actions at the start of your turn, regain that many fewer actions."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=92",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-93",
+    "category": "condition",
+    "name": "Stunned",
+    "fields": {
+      "Description": "You cannot act. A value tracks how many actions are lost and is reduced as those actions are lost; a duration instead prevents actions for that duration. Stunned overrides slowed."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=93",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-94",
+    "category": "condition",
+    "name": "Stupefied",
+    "fields": {
+      "Description": "Requires a value. Intelligence-, Wisdom-, and Charisma-based rolls and DCs take an equal status penalty. Casting a spell requires a flat check against DC 5 plus the value."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=94",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-95",
+    "category": "condition",
+    "name": "Unconscious",
+    "fields": {
+      "Description": "You cannot act, are blinded and off-guard, and take a -4 status penalty to AC, Perception, and Reflex. You normally fall prone and drop held items; waking depends on the cause."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=95",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-96",
+    "category": "condition",
+    "name": "Undetected",
+    "fields": {
+      "Description": "An observer does not know your location and is off-guard to you. They may guess a space and attempt to target you with a secret DC 11 flat check; area effects can still affect you."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=96",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-97",
+    "category": "condition",
+    "name": "Unfriendly",
+    "fields": {
+      "Description": "A creature with this attitude dislikes and distrusts the character and will not accept that character's requests."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=97",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-98",
+    "category": "condition",
+    "name": "Unnoticed",
+    "fields": {
+      "Description": "An observer is unaware that you are present; you are also undetected by that observer."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=98",
+    "createdAt": "2026-12-21T05:25:52Z"
+  },
+  {
+    "id": "condition-remaster-99",
+    "category": "condition",
+    "name": "Wounded",
+    "fields": {
+      "Description": "When you gain dying, add your wounded value to the dying value. Losing dying increases wounded. Successful Treat Wounds, or full HP followed by a 10-minute rest, can end it."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=99",
+    "createdAt": "2026-12-21T05:25:52Z"
   }
 ]

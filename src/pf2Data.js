@@ -161,16 +161,18 @@ export function defenseBonus(data, defense) {
     ], "value", "type");
 }
 
+function linkedWeapon(data, attack) {
+  return (data.equipment || []).find((item, index) =>
+    (item.id || `equipment-${index}`) === attack.weaponId && item.category === "Weapon");
+}
+
 function equippedWeapon(data, attack) {
-  const weapons = (data.equipment || [])
-    .map((item, index) => ({ item, id: item.id || `equipment-${index}` }))
-    .filter(({ item }) => item.equipped && item.category === "Weapon");
-  return weapons.find(({ id }) => id === attack.weaponId)?.item;
+  const weapon = linkedWeapon(data, attack);
+  return weapon?.equipped ? weapon : undefined;
 }
 
 export function weaponDamage(data, attack) {
-  const weapon = (data.equipment || []).find((item, index) =>
-    (item.id || `equipment-${index}`) === attack.weaponId && item.category === "Weapon");
+  const weapon = linkedWeapon(data, attack);
   return weapon?.damage ?? weapon?.importedFields?.Damage ?? "";
 }
 
@@ -188,12 +190,16 @@ function attackType(attack, weapon) {
   return "melee";
 }
 
+function weaponHasTrait(weapon, trait) {
+  const fields = weapon?.importedFields || {};
+  const traits = String(fields.Traits || "").split(/[,\s]+/);
+  return Boolean(fields[trait]) || traits.some((value) => value.toLowerCase() === trait.toLowerCase());
+}
+
 function isFinesseAttack(attack, weapon) {
   if (attack.finesse === "yes") return true;
   if (attack.finesse === "no") return false;
-  const fields = weapon?.importedFields || {};
-  const traits = String(fields.Traits || "").split(/[,\s]+/);
-  return Boolean(fields.Finesse) || traits.some((trait) => trait.toLowerCase() === "finesse");
+  return weaponHasTrait(weapon, "Finesse");
 }
 
 export function attackBonus(data, attack) {
@@ -219,6 +225,13 @@ export function attackBonus(data, attack) {
     + proficiencyBonus(data.level, attack.proficiency || data.proficiency?.Weapon || data.proficiency?.Attack || "trained")
     + totalModifiers(penalties)
     + Number(attack.otherBonus || 0);
+}
+
+export function attackBonuses(data, attack) {
+  const agile = attack.agile === "yes" || (attack.agile !== "no" && weaponHasTrait(linkedWeapon(data, attack), "Agile"));
+  const base = attackBonus(data, attack);
+  const penalty = agile ? 4 : 5;
+  return [base, base - penalty, base - penalty * 2];
 }
 
 export function skillBonus(data, item) {
@@ -289,6 +302,11 @@ const finesseOptions = [
   { value: "", label: "Use weapon traits" },
   { value: "yes", label: "Finesse" },
   { value: "no", label: "Not finesse" },
+];
+const agileOptions = [
+  { value: "", label: "Use weapon traits" },
+  { value: "yes", label: "Agile" },
+  { value: "no", label: "Not agile" },
 ];
 const attackAbilityOptions = (data, attack) => {
   const weapon = equippedWeapon(data, attack || {});
@@ -418,15 +436,18 @@ export const DATA_GROUPS = [
     kind: "collection",
     collection: "attacks",
     defaultStyle: "cards",
-    defaultFields: ["name", "type", "weaponId", "ability", "finesse", "proficiency", "bonus", "otherBonus", "damage"],
+    defaultFields: ["name", "type", "weaponId", "ability", "finesse", "agile", "proficiency", "bonus", "bonus2", "bonus3", "otherBonus", "damage"],
     fields: [
       field("name", "Attack", { editor: "text" }),
       field("type", "Attack type", { editor: "select", options: attackTypeOptions }),
       field("weaponId", "Weapon", { editor: "select", options: equipmentOptions }),
       field("ability", "Attribute modifier", { editor: "select", options: attackAbilityOptions }),
       field("finesse", "Finesse trait", { editor: "select", options: finesseOptions }),
+      field("agile", "Agile trait", { editor: "select", options: agileOptions }),
       field("proficiency", "Proficiency override", { editor: "select", options: attackProficiencyOptions }),
-      field("bonus", "Attack modifier (before d20)", { read: (data, item) => attackBonus(data, item), format: signed }),
+      field("bonus", "First attack modifier", { read: (data, item) => attackBonuses(data, item)[0], format: signed }),
+      field("bonus2", "Second attack modifier", { read: (data, item) => attackBonuses(data, item)[1], format: signed }),
+      field("bonus3", "Third and later attack modifier", { read: (data, item) => attackBonuses(data, item)[2], format: signed }),
       field("otherBonus", "Other bonuses / penalties", { editor: "number" }),
       field("damage", "Damage", { editor: "text", read: attackDamage }),
     ],
@@ -451,8 +472,9 @@ export const DATA_GROUPS = [
     kind: "collection",
     collection: "tactics",
     defaultStyle: "cards",
-    defaultFields: ["name", "actionCost", "description"],
+    defaultFields: ["name", "selectedToday", "actionCost", "description"],
     fields: [
+      field("selectedToday", "Selected today", { editor: "checkbox" }),
       field("name", "Tactic", { editor: "text" }),
       field("actionCost", "Action cost", { editor: "text" }),
       field("description", "Description", { editor: "textarea" }),
@@ -582,7 +604,7 @@ export const DEFAULT_LAYOUT = [
   { i: "feats", x: 0, y: 10, w: 6, h: 4 },
   { i: "equipment", x: 6, y: 10, w: 6, h: 4 },
   { i: "skills", x: 0, y: 14, w: 12, h: 8 },
-  { i: "notes", x: 0, y: 22, w: 12, h: 7 },
+  { i: "notes", x: 0, y: 22, w: 12, h: 10, minH: 10 },
 ];
 
 function widget(source, display, fields) {
@@ -591,7 +613,9 @@ function widget(source, display, fields) {
     source,
     display,
     fields,
-    ...(display === "cards" && fields.length > 0 ? { collapsedFields: [fields[0]] } : {}),
+    ...(display === "cards" && fields.length > 0
+      ? { collapsedFields: source === "tactics" ? fields.slice(0, 2) : [fields[0]] }
+      : {}),
   };
 }
 
@@ -693,6 +717,24 @@ export function prepareActionFields(data) {
   return { ...data, feats, dashboardPanels, actionFieldsAdded: true };
 }
 
+export function prepareAttackMapFields(data) {
+  if (data.attackMapFieldsAdded) return data;
+  const dashboardPanels = (data.dashboardPanels || []).map((panel) => ({
+    ...panel,
+    widgets: (panel.widgets || []).map((widget) => {
+      if (widget.source !== "attacks" || !widget.fields?.includes("bonus")) return widget;
+      return {
+        ...widget,
+        fields: [...new Set([...widget.fields, "agile", "bonus2", "bonus3"])],
+        ...(widget.collapsedFields?.includes("bonus")
+          ? { collapsedFields: [...new Set([...widget.collapsedFields, "bonus2", "bonus3"])] }
+          : {}),
+      };
+    }),
+  }));
+  return { ...data, dashboardPanels, attackMapFieldsAdded: true };
+}
+
 export function prepareSkills(data) {
   if (data.skillsInitialized) return data;
   const skills = [...(data.skills || [])];
@@ -715,14 +757,28 @@ export function normalizeCharacter(character) {
   const layout = character.layout || [];
   const panels = data.dashboardPanels || createDefaultPanels(data.panelConfig);
   const validIds = new Set(panels.map((panel) => panel.id));
-  const nextLayout = layout.filter((item) => validIds.has(item.i));
+  const notesPanelIds = new Set(panels
+    .filter((panel) => panel.widgets?.some((widget) => widget.source === "notes"))
+    .map((panel) => panel.id));
+  const nextLayout = layout
+    .filter((item) => validIds.has(item.i))
+    .map((item) => notesPanelIds.has(item.i)
+      ? { ...item, h: Math.max(item.h, 10), minH: 10 }
+      : item);
   let nextY = nextLayout.reduce((maxY, item) => Math.max(maxY, item.y + item.h), 0);
 
   panels.forEach((panel, index) => {
     if (nextLayout.some((item) => item.i === panel.id)) return;
     const isNotes = panel.widgets?.some((widget) => widget.source === "notes");
-    const height = isNotes ? 7 : 4;
-    nextLayout.push({ i: panel.id, x: isNotes ? 0 : (index % 2) * 6, y: nextY, w: isNotes ? 12 : 6, h: height });
+    const height = isNotes ? 10 : 4;
+    nextLayout.push({
+      i: panel.id,
+      x: isNotes ? 0 : (index % 2) * 6,
+      y: nextY,
+      w: isNotes ? 12 : 6,
+      h: height,
+      ...(isNotes ? { minH: 10 } : {}),
+    });
     if (isNotes || index % 2 === 1) nextY += height;
   });
 

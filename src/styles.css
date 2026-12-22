@@ -132,6 +132,9 @@ button { cursor: pointer; }
 .skill-bonuses summary { cursor: pointer; color: #756760; font-size: 11px; }
 .skill-bonus-row { display: grid; grid-template-columns: minmax(100px, 1fr) 55px 85px 26px; gap: 4px; margin-top: 6px; align-items: center; }
 .skill-bonus-row select, .skill-bonus-row input { min-width: 0; width: 100%; padding: 5px; border: 1px solid #ded4c8; border-radius: 5px; background: white; }
+.resistance-row { display: grid; grid-template-columns: minmax(100px, 1fr) 65px 26px; gap: 4px; margin-top: 6px; align-items: center; }
+.resistance-row input { min-width: 0; width: 100%; padding: 5px; border: 1px solid #ded4c8; border-radius: 5px; }
+.resistance-list { overflow-wrap: anywhere; }
 .widget-field input:not([type="checkbox"]), .widget-field select, .widget-field textarea {
   width: 100%;
   min-width: 0;

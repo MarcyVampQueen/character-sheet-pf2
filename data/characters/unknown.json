@@ -1,18 +1,19 @@
 {
   "id": "unknown",
-  "name": "-- Whiteshanks",
+  "name": "Goyle Whiteshanks",
   "data": {
-    "name": "-- Whiteshanks",
+    "name": "Goyle Whiteshanks",
     "level": 5,
     "ancestry": "Goblin",
     "heritage": "Razortooth",
     "background": "Warrior",
     "archetype": "Marshall",
+    "deity": "Cayden Cailean",
     "class": "Commander",
     "speed": 30,
     "languages": [
       "Common",
-      "Ysoki",
+      "Goblin",
       "+3"
     ],
     "abilities": {
@@ -48,27 +49,17 @@
         {
           "id": "initiative-modifier-1797902467649-x1q3h5i5y5q",
           "name": "Twitchy",
-          "value": 1,
-          "type": "status"
+          "type": "status",
+          "value": 1
         }
       ]
     },
-    "conditions": [
-      {
-        "catalogId": "condition-remaster-76",
-        "id": "condition-1797901239145-3n6lvmbovtu",
-        "importedFields": {
-          "Description": "Requires a value. All checks and DCs take a status penalty equal to that value. Unless stated otherwise, reduce it by 1 at the end of each of your turns."
-        },
-        "name": "Frightened",
-        "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=76"
-      }
-    ],
+    "conditions": [],
     "attacks": [
       {
         "ability": "",
         "agile": "",
-        "damage": "",
+        "damage": "2d8 P",
         "finesse": "no",
         "id": "attack-1797830376515-j9oo9q6isnr",
         "name": "Bite 'Em",
@@ -80,7 +71,7 @@
       {
         "ability": "",
         "agile": "",
-        "damage": "",
+        "damage": "2d4 S",
         "finesse": "",
         "id": "attack-1797898833696-uf2ljos54yl",
         "name": "Whip 'Em",
@@ -113,7 +104,7 @@
         "name": "Shield Block"
       },
       {
-        "actionCost": "",
+        "actionCost": "1 Action",
         "description": "",
         "featId": "feat-1797831629151-iarvsxiwpyr",
         "id": "action-1797831618483-pbkgief3ht",
@@ -436,58 +427,55 @@
         "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5150"
       },
       {
-        "id": "feat-1797902483222-6y7n2siokqo",
-        "name": "Twitchy",
-        "category": "Ancestry",
-        "level": 3,
-        "description": "You are naturally suspicious and wary of danger, especially when you suspect someone might be leading you into an ambush. You gain a +1 circumstance bonus to AC and saves against hazards, and to all of your initiative rolls. If at least one of your opponents is using Deception or Diplomacy to determine their initiative, your bonus to initiative from this feat increases to +4.",
         "catalogId": "twitchy-6d51c4c19a014c65b2a03f8d1e5643a1",
-        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1424",
+        "category": "Ancestry",
+        "description": "You are naturally suspicious and wary of danger, especially when you suspect someone might be leading you into an ambush. You gain a +1 circumstance bonus to AC and saves against hazards, and to all of your initiative rolls. If at least one of your opponents is using Deception or Diplomacy to determine their initiative, your bonus to initiative from this feat increases to +4.",
+        "id": "feat-1797902483222-6y7n2siokqo",
         "importedFields": {
           "Description": "You are naturally suspicious and wary of danger, especially when you suspect someone might be leading you into an ambush. You gain a +1 circumstance bonus to AC and saves against hazards, and to all of your initiative rolls. If at least one of your opponents is using Deception or Diplomacy to determine their initiative, your bonus to initiative from this feat increases to +4.",
           "Goblin": "A creature with this trait is a small, frantic goblinoid. Goblins tend to have darkvision. An ability with this trait can be used or chosen only by goblins. A weapon with this trait is created and used by goblins.",
           "Traits": "Goblin"
-        }
+        },
+        "level": 3,
+        "name": "Twitchy",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1424"
       },
       {
-        "id": "feat-1797902518565-av3jfdu3t9b",
-        "name": "Quick Repair",
-        "category": "General",
-        "level": 4,
-        "description": "For you, the Repair activity loses the exploration trait and takes 1 minute instead of 10 minutes. If you're a master in Crafting, it takes 3 actions. If you're legendary, it takes 1 action.",
         "catalogId": "quick-repair-90fe4d2e707b4ab6abf8a3921185e538",
-        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5198",
+        "category": "General",
+        "description": "For you, the Repair activity loses the exploration trait and takes 1 minute instead of 10 minutes. If you're a master in Crafting, it takes 3 actions. If you're legendary, it takes 1 action.",
+        "id": "feat-1797902518565-av3jfdu3t9b",
         "importedFields": {
           "Description": "For you, the Repair activity loses the exploration trait and takes 1 minute instead of 10 minutes. If you're a master in Crafting, it takes 3 actions. If you're legendary, it takes 1 action.",
           "General": "A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat.",
           "Prerequisites": "trained in Crafting",
           "Skill": "A general feat with the skill trait improves your skills and their actions or gives you new actions for a skill. A feat with this trait can be selected when a class grants a skill feat or general feat. Archetype feats with the skill trait can be selected in place of a skill feat if you have that archetype’s dedication feat.",
           "Traits": "General, Skill"
-        }
+        },
+        "level": 4,
+        "name": "Quick Repair",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5198"
       },
       {
-        "id": "feat-1797902522146-ywl7mmir9m",
-        "name": "Adaptive Stratagem",
-        "category": "Class",
-        "level": 4,
-        "description": "Your constant training and strong bond with your allies allow you to change tactics on the fly. Replace one of your prepared expert, mobility, or offensive tactics with another tactic in your folio.",
         "catalogId": "adaptive-stratagem-52c95b2b4e1b4158bc4fb971c9dfb38c",
-        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7797",
+        "category": "Class",
+        "description": "Your constant training and strong bond with your allies allow you to change tactics on the fly. Replace one of your prepared expert, mobility, or offensive tactics with another tactic in your folio.",
+        "id": "feat-1797902522146-ywl7mmir9m",
         "importedFields": {
           "Action Cost": "Free Action",
           "Description": "Your constant training and strong bond with your allies allow you to change tactics on the fly. Replace one of your prepared expert, mobility, or offensive tactics with another tactic in your folio.",
           "Traits": "Commander",
           "Trigger": "You roll initiative."
-        }
+        },
+        "level": 4,
+        "name": "Adaptive Stratagem",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7797"
       },
       {
-        "id": "feat-1797902525114-zlkdjgl3e8n",
-        "name": "Snap Out of It!",
-        "category": "Archetype",
-        "level": 4,
-        "description": "You give a quick shout, hoping to shake the fog clouding your ally’s thoughts. Choose one target ally in your marshal’s aura who is affected by a mental effect that allowed a Will save and has a duration of no longer than 1 minute. That ally can immediately attempt a Will save with a +1 circumstance bonus against the effect’s DC, ending the effect on a success. This can’t end the effect for any creatures other than your target ally. Regardless of the result of the save, your ally is temporarily immune to Snap Out of It! for 10 minutes.",
         "catalogId": "snap-out-of-it-fae49d2bbfd94807b5f1d0ed16418db6",
-        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6354",
+        "category": "Archetype",
+        "description": "You give a quick shout, hoping to shake the fog clouding your ally’s thoughts. Choose one target ally in your marshal’s aura who is affected by a mental effect that allowed a Will save and has a duration of no longer than 1 minute. That ally can immediately attempt a Will save with a +1 circumstance bonus against the effect’s DC, ending the effect on a success. This can’t end the effect for any creatures other than your target ally. Regardless of the result of the save, your ally is temporarily immune to Snap Out of It! for 10 minutes.",
+        "id": "feat-1797902525114-zlkdjgl3e8n",
         "importedFields": {
           "Action Cost": "1 Action",
           "Archetype": "Marshal",
@@ -497,21 +485,24 @@
           "Mental": "A mental effect can alter the target’s mind. It has no effect on an object or a mindless creature.",
           "Prerequisites": "Marshal Dedication",
           "Traits": "Archetype, Auditory, Emotion, Mental"
-        }
+        },
+        "level": 4,
+        "name": "Snap Out of It!",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6354"
       },
       {
-        "id": "feat-1797902538918-uwkpm53ub7",
-        "name": "Twitchy",
-        "category": "Ancestry",
-        "level": 5,
-        "description": "You are naturally suspicious and wary of danger, especially when you suspect someone might be leading you into an ambush. You gain a +1 circumstance bonus to AC and saves against hazards, and to all of your initiative rolls. If at least one of your opponents is using Deception or Diplomacy to determine their initiative, your bonus to initiative from this feat increases to +4.",
         "catalogId": "twitchy-6d51c4c19a014c65b2a03f8d1e5643a1",
-        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1424",
+        "category": "Ancestry",
+        "description": "You are naturally suspicious and wary of danger, especially when you suspect someone might be leading you into an ambush. You gain a +1 circumstance bonus to AC and saves against hazards, and to all of your initiative rolls. If at least one of your opponents is using Deception or Diplomacy to determine their initiative, your bonus to initiative from this feat increases to +4.",
+        "id": "feat-1797902538918-uwkpm53ub7",
         "importedFields": {
           "Description": "You are naturally suspicious and wary of danger, especially when you suspect someone might be leading you into an ambush. You gain a +1 circumstance bonus to AC and saves against hazards, and to all of your initiative rolls. If at least one of your opponents is using Deception or Diplomacy to determine their initiative, your bonus to initiative from this feat increases to +4.",
           "Goblin": "A creature with this trait is a small, frantic goblinoid. Goblins tend to have darkvision. An ability with this trait can be used or chosen only by goblins. A weapon with this trait is created and used by goblins.",
           "Traits": "Goblin"
-        }
+        },
+        "level": 5,
+        "name": "Twitchy",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1424"
       }
     ],
     "spells": [],
@@ -538,7 +529,7 @@
       {
         "acBonus": 0,
         "acBonusType": "item",
-        "attackBonus": 0,
+        "attackBonus": 1,
         "attackBonusType": "item",
         "catalogId": "whip-7",
         "category": "Weapon",
@@ -565,14 +556,14 @@
           "Trip": "You can use this weapon to Trip with the Athletics skill even if you don't have a free hand. This uses the weapon's reach (if different from your own) and adds the weapon's item bonus to attack rolls as an item bonus to the Athletics check. If you critically fail a check to Trip using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure.",
           "Type": "Melee"
         },
-        "name": "Whip",
+        "name": "Whip +1 Striking",
         "notes": "This long strand of thick leather, often braided, delivers a painful but nonlethal slash at a distance, usually accompanied by a distinctive cracking sound.",
         "sourceUrl": "https://2e.aonprd.com/Weapons.aspx?ID=404"
       },
       {
         "acBonus": 0,
         "acBonusType": "item",
-        "attackBonus": 0,
+        "attackBonus": 1,
         "attackBonusType": "item",
         "catalogId": "fang-sharpener-c2ecd01963cc4cc793a2ff2e699df61d",
         "category": "Weapon",
@@ -589,7 +580,7 @@
           "Source": "Character Guide pg. 37",
           "Traits": "Unarmed"
         },
-        "name": "Teeth",
+        "name": "Teeth +1 Striking",
         "notes": "You have filed your teeth into jagged points and have an unusually powerful jaw, making your mouth a dangerous weapon. If you’re an irongut goblin, you gain a jaws unarmed attack that deals 1d4 piercing damage, and if you’re a razortooth goblin, your jaws unarmed attack deals 1d8 piercing damage and loses the finesse trait. Whenever you score a critical hit with your jaws unarmed attack, your target takes 1 persistent bleed damage per weapon damage die.",
         "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1000"
       },
@@ -613,6 +604,114 @@
         "name": "Repair Toolkit",
         "notes": "A repair toolkit allows you to perform simple repairs while traveling. It contains a portable anvil, tongs, woodworking tools, a whetstone, and oils for conditioning leather and wood. You can use a repair toolkit to Repair items using the Crafting skill. You can draw and replace a worn repair toolkit as part of the action that uses it.",
         "sourceUrl": "https://2e.aonprd.com/Equipment.aspx?ID=2747"
+      },
+      {
+        "acBonus": 0,
+        "acBonusType": "item",
+        "attackBonus": 0,
+        "attackBonusType": "item",
+        "catalogId": "hide-shield-cae97e43bf594129b1c1c04c77442aa3",
+        "category": "Shield",
+        "damage": "",
+        "dexCap": "",
+        "equipped": true,
+        "id": "equipment-1797910443246-uuyyxde0srp",
+        "importedFields": {
+          "AC Bonus": "2",
+          "Bulk": "1",
+          "Description": "Hide shields come in a variety of shapes and sizes. Specialized tanning techniques combined with tough hides from creatures such as griffons result in these particularly tough shields. The hardened hide of the shield still has enough flexibility to diminish the impact of battering and pummeling attacks.",
+          "HP (BT)": "20 (10)",
+          "Hardness": "4",
+          "Price": "2 gp",
+          "Speed Penalty": "0",
+          "Traits": "Deflecting Bludgeoning"
+        },
+        "name": "Hide Shield",
+        "notes": "Hide shields come in a variety of shapes and sizes. Specialized tanning techniques combined with tough hides from creatures such as griffons result in these particularly tough shields. The hardened hide of the shield still has enough flexibility to diminish the impact of battering and pummeling attacks.",
+        "resistances": [
+          {
+            "id": "resistance-1797911186999-ilcqb6fxtsd",
+            "type": "Hardness (+2 B)",
+            "value": 20
+          }
+        ],
+        "sourceUrl": "https://2e.aonprd.com/Shields.aspx?ID=11"
+      },
+      {
+        "acBonus": 3,
+        "acBonusType": "item",
+        "attackBonus": 0,
+        "attackBonusType": "item",
+        "catalogId": "hide-armor-6042802913904cdab0a0e13c2f714e56",
+        "category": "Armor",
+        "damage": "",
+        "dexCap": "2",
+        "equipped": true,
+        "id": "equipment-1797910806005-3sqlrdbbyld",
+        "importedFields": {
+          "AC Bonus": "3",
+          "Bulk": "2",
+          "Category": "Medium",
+          "Check Penalty": "-2",
+          "Description": "A mix of furs, sturdy hide, and sometimes molded boiled leather, this armor provides protection due to its layers of leather, though its bulkiness slows the wearer down and decreases mobility.",
+          "Dex Cap": "+2",
+          "Group": "Leather",
+          "Leather": "The thick second skin of the armor disperses blunt force to reduce bludgeoning damage. You gain resistance to bludgeoning damage equal to 1 + the value of the armor’s potency rune for medium armor, or 2 + the value of the armor’s potency rune for heavy armor. Specific Magic Armor Aurochs Hide Armor, Frost Furs, Ghoul Hide, Onslaught Hide, Troll Hide, Trollhound Vest, Wolfjaw Armor, Zeto Geki Hide Armor",
+          "Price": "2 gp",
+          "Speed Penalty": "-5 ft.",
+          "Strength": "+2"
+        },
+        "name": "Hide Armor",
+        "notes": "A mix of furs, sturdy hide, and sometimes molded boiled leather, this armor provides protection due to its layers of leather, though its bulkiness slows the wearer down and decreases mobility.",
+        "resistances": [
+          {
+            "id": "resistance-1797911123416-21g6c55v0qa",
+            "type": "Bludgeoning",
+            "value": 1
+          }
+        ],
+        "sourceUrl": "https://2e.aonprd.com/Armor.aspx?ID=44"
+      },
+      {
+        "id": "equipment-1797914048600-qku908hsu2r",
+        "name": "Adventurer's Pack",
+        "category": "Other",
+        "equipped": true,
+        "damage": "",
+        "attackBonus": 0,
+        "attackBonusType": "item",
+        "acBonus": 0,
+        "acBonusType": "item",
+        "dexCap": "",
+        "notes": "This item is the starter kit for an adventurer, containing the essential items for exploration and survival. The Bulk value is for the entire pack together, but see the descriptions of individual items as necessary. The pack contains the following items: a backpack, a bedroll, 10 pieces of chalk, flint and steel, 50 feet of rope, 2 weeks' rations, soap, 5 torches, and a waterskin.",
+        "catalogId": "adventurer-s-pack-addf9ec875d947909f1452ce9372440f",
+        "sourceUrl": "https://2e.aonprd.com/Equipment.aspx?ID=2700",
+        "importedFields": {
+          "Bulk": "1",
+          "Description": "This item is the starter kit for an adventurer, containing the essential items for exploration and survival. The Bulk value is for the entire pack together, but see the descriptions of individual items as necessary. The pack contains the following items: a backpack, a bedroll, 10 pieces of chalk, flint and steel, 50 feet of rope, 2 weeks' rations, soap, 5 torches, and a waterskin.",
+          "Price": "1 gp, 5 sp"
+        }
+      },
+      {
+        "id": "equipment-1797914201808-0hjrrn5meds",
+        "name": "Artisan's Toolkit",
+        "category": "Other",
+        "equipped": true,
+        "damage": "",
+        "attackBonus": 0,
+        "attackBonusType": "item",
+        "acBonus": 0,
+        "acBonusType": "item",
+        "dexCap": "",
+        "notes": "You need this toolkit to create items from raw materials with the Craft skill. Different sets are needed for different work, as determined by the GM; for example, a blacksmith's toolkit differs from a woodworker's toolkit. If you wear your artisan's toolkit, you can draw and replace it as part of the action that uses it. You can use a toolkit with 1 hand if you’re wearing it or 2 if you’re holding it. See here for details.",
+        "catalogId": "artisan-s-toolkit-be37d382900a4989aa1c18ecd23cc447",
+        "sourceUrl": "https://2e.aonprd.com/Equipment.aspx?ID=2703",
+        "importedFields": {
+          "Bulk": "2",
+          "Description": "You need this toolkit to create items from raw materials with the Craft skill. Different sets are needed for different work, as determined by the GM; for example, a blacksmith's toolkit differs from a woodworker's toolkit. If you wear your artisan's toolkit, you can draw and replace it as part of the action that uses it. You can use a toolkit with 1 hand if you’re wearing it or 2 if you’re holding it. See here for details.",
+          "Hands": "1 or 2;",
+          "Price": "4 gp"
+        }
       }
     ],
     "skills": [
@@ -739,9 +838,63 @@
           }
         ],
         "name": "Banner"
+      },
+      {
+        "active": false,
+        "catalogId": "hide-shield-cae97e43bf594129b1c1c04c77442aa3",
+        "description": "",
+        "duration": "",
+        "id": "effect-1797910477285-urtfibu3mok",
+        "importedFields": {
+          "AC Bonus": "2",
+          "Bulk": "1",
+          "Description": "Hide shields come in a variety of shapes and sizes. Specialized tanning techniques combined with tough hides from creatures such as griffons result in these particularly tough shields. The hardened hide of the shield still has enough flexibility to diminish the impact of battering and pummeling attacks.",
+          "HP (BT)": "20 (10)",
+          "Hardness": "4",
+          "Price": "2 gp",
+          "Speed Penalty": "0",
+          "Traits": "Deflecting Bludgeoning"
+        },
+        "modifiers": [
+          {
+            "id": "effect-modifier-1797910488657-anrhs9g4q4a",
+            "target": "ac",
+            "type": "circumstance",
+            "value": 2
+          }
+        ],
+        "name": "Raise Shield"
+      },
+      {
+        "active": true,
+        "catalogId": "whip-7",
+        "description": "The target is knocked prone unless they succeed at a Reflex save against your class DC.",
+        "duration": "",
+        "id": "effect-1797912153783-j614286qmj",
+        "importedFields": {
+          "Bulk": "1",
+          "Category": "Martial",
+          "Damage": "1d4 S",
+          "Description": "This long strand of thick leather, often braided, delivers a painful but nonlethal slash at a distance, usually accompanied by a distinctive cracking sound.",
+          "Disarm": "You can use this weapon to Disarm with the Athletics skill even if you don’t have a free hand. This uses the weapon’s reach (if different from your own) and adds the weapon’s item bonus to attack rolls (if any) as an item bonus to the Athletics check. If you critically fail a check to Disarm using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure. On a critical success, you still need a free hand if you want to take the item.",
+          "Favored Weapon": "Aakriti, Abraxas, Ahriman, Calistria, Dahak, Gendowyn, Gogunta, Lissala, Lissala, Matravash, Moloch, Ozranvial, Ragadahn, Ragadahn, Ranginori, Selket",
+          "Finesse": "You can use your Dexterity modifier instead of your Strength modifier on attack rolls using this melee weapon. You still calculate damage using Strength.",
+          "Flail": "The target is knocked prone unless they succeed at a Reflex save against your class DC. Specific Magic Weapons Alghollthu Whip, Branch of the Great Sugi, Giant Squid Lash, Lady's Spiral, Serpent's Lash, Slime Whip, Twisting Whip, Vine Whip, Whip of Compliance",
+          "Group": "Flail",
+          "Hands": "1",
+          "Nonlethal": "Attacks with this weapon are nonlethal, and are used to knock creatures unconscious instead of kill them. You can use a nonlethal weapon to make a lethal attack with a –2 circumstance penalty.",
+          "Price": "1 sp;",
+          "Reach": "This weapon can be used to attack enemies up to 10 feet away instead of only adjacent enemies. For creatures with reach, the weapon increases their reach by 5 feet.",
+          "Source": "Player Core pg. 278",
+          "Traits": "Disarm, Finesse, Nonlethal, Reach, Trip",
+          "Trip": "You can use this weapon to Trip with the Athletics skill even if you don't have a free hand. This uses the weapon's reach (if different from your own) and adds the weapon's item bonus to attack rolls as an item bonus to the Athletics check. If you critically fail a check to Trip using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure.",
+          "Type": "Melee"
+        },
+        "modifiers": [],
+        "name": "Crit"
       }
     ],
-    "notes": "<details>\n<summary>Character Description</summary>\nA very old grumpy goblin who likes to boss his team around, literally cracking the whip at every opportunity he gets. Somehow he manages to be the face of the group. Perhaps he's inspired by his time as a mercenary with Tûr Whitelegs, where he adopted his name.\nInvest in Intelligence, Charisma, & Dexterity\n<details>\n<summary>Level Up Notes</summary>\nLevel 3: Expert in Medicine\nLevel 5: Expert in Intimidation\nLevel 5: Boosts: Int, Con, Char, Str\n</details>\n</details>\n\n<details>\n<summary>Action Notes</summary>\n<details>\n<summary>Repair (1 minute)</summary>\nYou spend 10 minutes attempting to fix a damaged item, placing the item on a stable surface and using the repair toolkit with both hands. Roll a Crafting check. The GM sets the DC, but it's usually about the same DC to Repair a given item as it is to Craft it in the first place. You can't Repair a destroyed item.\n\nCritical Success You restore 10 Hit Points to the item, plus an additional 10 Hit Points per proficiency rank you have in Crafting (a total of 20 HP if you're trained, 30 HP if you're an expert, 40 HP if you're a master, or 50 HP if you're legendary).\nSuccess You restore 5 Hit Points to the item, plus an additional 5 per proficiency rank you have in Crafting (for a total of 10 HP if you are trained, 15 HP if you're an expert, 20 HP if you're a master, or 25 HP if you're legendary).\nCritical Failure You deal 2d6 damage to the item. Apply the item's Hardness to this damage.\n</details>\n<details>\n<summary>Treat Wounds (10 minutes)</summary>\nYou spend 10 minutes treating one injured living creature (targeting yourself, if you so choose). The target is then temporarily immune to Treat Wounds actions for 1 hour, but this interval overlaps with the time you spent treating (so a patient can be treated once per hour, not once per 70 minutes).\n\nThe Medicine check DC is usually 15, though the GM might adjust it based on the circumstances, such as treating a patient outside in a storm, or treating magically cursed wounds. If you're an expert in Medicine, you can instead attempt a DC 20 check to increase the Hit Points regained by 10; if you're a master of Medicine, you can instead attempt a DC 30 check to increase the Hit Points regained by 30; and if you're legendary, you can instead attempt a DC 40 check to increase the Hit Points regained by 50. The damage dealt on a critical failure remains the same.\n\nIf you succeed at your check, you can continue treating the target to grant additional healing. If you treat it for a total of 1 hour, double the Hit Points it regains from Treat Wounds.\n\nThe result of your Medicine check determines how many Hit Points the target regains.\n\n| Proficiency | DC | Success | Crit Success |\n| --- | --- | --- | --- |\n| Trained | 15 | 2d8 | 4d8 |\n| Expert | 20 | 2d8+10 | 4d8+10 |\n| Master | 30 | 2d8+30 | 4d8+30 |\n| Legendary | 40 | 2d8+50 | 4d8+50 |\n</details>\n</details>\n\n---\n<details>\n<summary>Session 1: 01/03/27</summary>\nNotes here\n</details>\n",
+    "notes": "<details>\n<summary>Character Description</summary>\nA very old grumpy goblin who likes to boss his team around, literally cracking the whip at every opportunity he gets. Somehow he manages to be the face of the group. Perhaps he's inspired by his time as a mercenary with Tûr Whitelegs, where he adopted his name.\nInvest in Intelligence, Charisma, & Dexterity\n\nEdicts: drink, aid the oppressed, seek glory and adventure, invent songs for every occasion, turn trash into your treasures, solve problems with fire\n\nAnathema: waste alcohol, be mean or standoffish when drunk, oppress the vulnerable, trust a dog or horse, learn to read\n<details>\n<summary>Level Up Notes</summary>\nLevel 3: Expert in Medicine\nLevel 5: Expert in Intimidation\nLevel 5: Boosts: Int, Con, Char, Str\n</details>\n<details>\n<summary>Starting Equipment</summary>\n270gp -> 14gp\n\n| Item | Cost | Total Gold |\n| --- | --- | --- |\n| Shield | 2 | 268 |\n| Armor | 2 | 266 |\n| Whip | 0 | 266 |\n| Repair kit | 2 | 264 |\n| +1 Weapon | 25 | 239 |\n| +1 Weapon | 25 | 214 |\n| Strike Weapon | 100 | 114 |\n| Strike Weapon | 100 | 14 |\n| Pack | 1 | 13 |\n| Artisan kit | 4 | 9 |\n</details>\n</details>\n\n<details>\n<summary>Action Notes</summary>\n<details>\n<summary>Repair (1 minute)</summary>\nYou spend 10 minutes attempting to fix a damaged item, placing the item on a stable surface and using the repair toolkit with both hands. Roll a Crafting check. The GM sets the DC, but it's usually about the same DC to Repair a given item as it is to Craft it in the first place. You can't Repair a destroyed item.\n\nCritical Success You restore 10 Hit Points to the item, plus an additional 10 Hit Points per proficiency rank you have in Crafting (a total of 20 HP if you're trained, 30 HP if you're an expert, 40 HP if you're a master, or 50 HP if you're legendary).\nSuccess You restore 5 Hit Points to the item, plus an additional 5 per proficiency rank you have in Crafting (for a total of 10 HP if you are trained, 15 HP if you're an expert, 20 HP if you're a master, or 25 HP if you're legendary).\nCritical Failure You deal 2d6 damage to the item. Apply the item's Hardness to this damage.\n</details>\n<details>\n<summary>Treat Wounds (10 minutes)</summary>\nYou spend 10 minutes treating one injured living creature (targeting yourself, if you so choose). The target is then temporarily immune to Treat Wounds actions for 1 hour, but this interval overlaps with the time you spent treating (so a patient can be treated once per hour, not once per 70 minutes).\n\nThe Medicine check DC is usually 15, though the GM might adjust it based on the circumstances, such as treating a patient outside in a storm, or treating magically cursed wounds. If you're an expert in Medicine, you can instead attempt a DC 20 check to increase the Hit Points regained by 10; if you're a master of Medicine, you can instead attempt a DC 30 check to increase the Hit Points regained by 30; and if you're legendary, you can instead attempt a DC 40 check to increase the Hit Points regained by 50. The damage dealt on a critical failure remains the same.\n\nIf you succeed at your check, you can continue treating the target to grant additional healing. If you treat it for a total of 1 hour, double the Hit Points it regains from Treat Wounds.\n\nThe result of your Medicine check determines how many Hit Points the target regains.\n\n| Proficiency | DC | Success | Crit Success |\n| --- | --- | --- | --- |\n| Trained | 15 | 2d8 | 4d8 |\n| Expert | 20 | 2d8+10 | 4d8+10 |\n| Master | 30 | 2d8+30 | 4d8+30 |\n| Legendary | 40 | 2d8+50 | 4d8+50 |\n</details>\n</details>\n\n---\n<details>\n<summary>Session 1: 01/03/27</summary>\nNotes here\n</details>\n",
     "actionFieldsAdded": true,
     "attackMapFieldsAdded": true,
     "dashboardPanels": [
@@ -754,7 +907,8 @@
             "fields": [
               "current",
               "maximum",
-              "temporary"
+              "temporary",
+              "resistances"
             ],
             "id": "widget-8e17b141-e2ff-4d0b-8f76-d606fab6f0ec",
             "source": "health"
@@ -809,18 +963,11 @@
               "bonus2",
               "bonus3"
             ],
-            "display": "cards",
+            "display": "table",
             "fields": [
               "name",
-              "type",
-              "weaponId",
-              "ability",
-              "finesse",
-              "proficiency",
               "bonus",
-              "otherBonus",
               "damage",
-              "agile",
               "bonus2",
               "bonus3"
             ],
@@ -903,7 +1050,8 @@
               "category",
               "equipped",
               "attackBonus",
-              "acBonus"
+              "acBonus",
+              "resistances"
             ],
             "id": "widget-6ac45446-3670-41e4-8652-380a451c4607",
             "source": "equipment"
@@ -932,8 +1080,7 @@
             "display": "table",
             "fields": [
               "bonus",
-              "name",
-              "proficiency"
+              "name"
             ],
             "id": "widget-1797805919089-3tkcfobg0fa",
             "source": "skills"
@@ -945,6 +1092,11 @@
         "title": "Effects",
         "widgets": [
           {
+            "cardOrder": [
+              "effect-1797912153783-j614286qmj",
+              "effect-1797808439497-h6fuauun72",
+              "effect-1797910477285-urtfibu3mok"
+            ],
             "collapsedFields": [
               "name",
               "active"
@@ -967,8 +1119,10 @@
     "id": "",
     "initiativeFieldsAdded": true,
     "notesPanelAdded": true,
+    "resistanceFieldsAdded": true,
     "skillsInitialized": true,
-    "themeColor": "#015626"
+    "themeColor": "#004e22",
+    "deityFieldAdded": true
   },
   "layout": [
     {
@@ -1000,26 +1154,26 @@
     },
     {
       "i": "attacks",
-      "x": 7,
+      "x": 3,
       "y": 1,
-      "w": 5,
-      "h": 5,
+      "w": 9,
+      "h": 2,
       "moved": false,
       "static": false
     },
     {
       "i": "actions",
       "x": 3,
-      "y": 1,
-      "w": 4,
-      "h": 5,
+      "y": 3,
+      "w": 9,
+      "h": 4,
       "moved": false,
       "static": false
     },
     {
       "i": "feats",
       "x": 6,
-      "y": 6,
+      "y": 7,
       "w": 6,
       "h": 4,
       "moved": false,
@@ -1028,7 +1182,7 @@
     {
       "i": "equipment",
       "x": 6,
-      "y": 10,
+      "y": 11,
       "w": 6,
       "h": 4,
       "moved": false,
@@ -1037,7 +1191,7 @@
     {
       "i": "notes",
       "x": 0,
-      "y": 14,
+      "y": 15,
       "w": 12,
       "h": 10,
       "minH": 10,
@@ -1064,5 +1218,5 @@
     }
   ],
   "createdAt": "2026-12-08T02:51:21.945458+00:00",
-  "updatedAt": "2026-12-22T01:22:48.369743+00:00"
+  "updatedAt": "2026-12-22T04:45:38.807431+00:00"
 }

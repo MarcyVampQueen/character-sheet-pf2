@@ -41,6 +41,7 @@ def default_character_data():
         "heritage": "",
         "background": "",
         "archetype": "",
+        "deity": "",
         "class": "",
         "speed": 25,
         "languages": [],

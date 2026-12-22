@@ -1,5 +1,67 @@
 [
   {
+    "id": "artisan-s-toolkit-be37d382900a4989aa1c18ecd23cc447",
+    "category": "item",
+    "name": "Artisan's Toolkit",
+    "fields": {
+      "Price": "4 gp",
+      "Hands": "1 or 2;",
+      "Bulk": "2",
+      "Description": "You need this toolkit to create items from raw materials with the Craft skill. Different sets are needed for different work, as determined by the GM; for example, a blacksmith's toolkit differs from a woodworker's toolkit. If you wear your artisan's toolkit, you can draw and replace it as part of the action that uses it. You can use a toolkit with 1 hand if you’re wearing it or 2 if you’re holding it. See here for details."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Equipment.aspx?ID=2703",
+    "createdAt": "2026-12-22T04:36:35.723644+00:00"
+  },
+  {
+    "id": "adventurer-s-pack-addf9ec875d947909f1452ce9372440f",
+    "category": "item",
+    "name": "Adventurer's Pack",
+    "fields": {
+      "Price": "1 gp, 5 sp",
+      "Bulk": "1",
+      "Description": "This item is the starter kit for an adventurer, containing the essential items for exploration and survival. The Bulk value is for the entire pack together, but see the descriptions of individual items as necessary. The pack contains the following items: a backpack, a bedroll, 10 pieces of chalk, flint and steel, 50 feet of rope, 2 weeks' rations, soap, 5 torches, and a waterskin."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Equipment.aspx?ID=2700",
+    "createdAt": "2026-12-22T04:34:02.523430+00:00"
+  },
+  {
+    "id": "hide-armor-6042802913904cdab0a0e13c2f714e56",
+    "category": "item",
+    "name": "Hide Armor",
+    "fields": {
+      "Price": "2 gp",
+      "AC Bonus": "3",
+      "Dex Cap": "+2",
+      "Check Penalty": "-2",
+      "Speed Penalty": "-5 ft.",
+      "Strength": "+2",
+      "Bulk": "2",
+      "Category": "Medium",
+      "Group": "Leather",
+      "Leather": "The thick second skin of the armor disperses blunt force to reduce bludgeoning damage. You gain resistance to bludgeoning damage equal to 1 + the value of the armor’s potency rune for medium armor, or 2 + the value of the armor’s potency rune for heavy armor. Specific Magic Armor Aurochs Hide Armor, Frost Furs, Ghoul Hide, Onslaught Hide, Troll Hide, Trollhound Vest, Wolfjaw Armor, Zeto Geki Hide Armor",
+      "Description": "A mix of furs, sturdy hide, and sometimes molded boiled leather, this armor provides protection due to its layers of leather, though its bulkiness slows the wearer down and decreases mobility."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Armor.aspx?ID=44",
+    "createdAt": "2026-12-22T03:39:57.998867+00:00"
+  },
+  {
+    "id": "hide-shield-cae97e43bf594129b1c1c04c77442aa3",
+    "category": "item",
+    "name": "Hide Shield",
+    "fields": {
+      "Traits": "Deflecting Bludgeoning",
+      "Price": "2 gp",
+      "AC Bonus": "2",
+      "Speed Penalty": "0",
+      "Bulk": "1",
+      "Hardness": "4",
+      "HP (BT)": "20 (10)",
+      "Description": "Hide shields come in a variety of shapes and sizes. Specialized tanning techniques combined with tough hides from creatures such as griffons result in these particularly tough shields. The hardened hide of the shield still has enough flexibility to diminish the impact of battering and pummeling attacks."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Shields.aspx?ID=11",
+    "createdAt": "2026-12-22T03:33:56.557208+00:00"
+  },
+  {
     "id": "twitchy-6d51c4c19a014c65b2a03f8d1e5643a1",
     "category": "feat",
     "name": "Twitchy",

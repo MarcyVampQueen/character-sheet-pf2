@@ -17,6 +17,8 @@ import {
   BONUS_TYPES,
   EQUIPMENT_CATEGORIES,
   FEAT_CATEGORIES,
+  GRID_COLUMNS,
+  GRID_ROW_HEIGHT,
   PROFICIENCY_RANKS,
   abilityModifier,
   baseMaximumHP,
@@ -33,7 +35,9 @@ import {
   orderedCardEntries,
   prepareActionFields,
   prepareAttackMapFields,
+  prepareDeityField,
   prepareInitiativeFields,
+  prepareResistanceFields,
   prepareSkills,
   readFieldValue,
   reorderCards,
@@ -292,6 +296,50 @@ function SkillBonusEditor({ value, skills, onChange }) {
   );
 }
 
+function ResistanceEditor({ value, onChange }) {
+  const resistances = value || [];
+  const update = (index, patch) => onChange(resistances.map((resistance, i) =>
+    i === index ? { ...resistance, ...patch } : resistance));
+  return (
+    <details className="skill-bonuses">
+      <summary>Resistances ({resistances.length})</summary>
+      {resistances.map((resistance, index) => (
+        <div className="resistance-row" key={resistance.id}>
+          <input aria-label={`Resistance ${index + 1} damage type`} value={resistance.type || ""}
+            placeholder="Damage type / exceptions" onChange={(event) => update(index, { type: event.target.value })} />
+          <input type="number" min="0" step="1" aria-label={`Resistance ${index + 1} value`}
+            value={resistance.value ?? ""}
+            onChange={(event) => update(index, { value: event.target.value === "" ? "" : Number(event.target.value) })} />
+          <button type="button" className="remove-entry" aria-label={`Remove resistance ${index + 1}`}
+            onClick={() => onChange(resistances.filter((_, i) => i !== index))}>×</button>
+        </div>
+      ))}
+      <button type="button" className="text-button"
+        onClick={() => onChange([...resistances, { id: createId("resistance"), type: "", value: "" }])}>
+        + Add resistance
+      </button>
+    </details>
+  );
+}
+
+function ResistanceDisplay({ value }) {
+  if (!value.length) return <span className="widget-value">None from equipped items</span>;
+  return (
+    <div className="resistance-list">
+      {value.map((resistance, index) => {
+        const valid = resistance.value !== "" && resistance.value != null
+          && Number.isInteger(Number(resistance.value)) && Number(resistance.value) >= 0;
+        return (
+          <div key={`${resistance.id || "resistance"}-${index}`}>
+            {resistance.type?.trim() || "Unspecified damage type"}: {valid ? resistance.value : "enter a nonnegative whole-number value"}
+            {" "}({resistance.source})
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 function InitiativeModifierEditor({ value, onChange }) {
   const modifiers = value || [];
   const update = (index, patch) => onChange(modifiers.map((modifier, i) => i === index ? { ...modifier, ...patch } : modifier));
@@ -459,6 +507,7 @@ function initialCharacterData() {
     heritage: "",
     background: "",
     archetype: "",
+    deity: "",
     class: "",
     speed: 25,
     languages: [],
@@ -532,7 +581,7 @@ function hydrateCharacter(character) {
     if (notesPanel) data.dashboardPanels = [...data.dashboardPanels, notesPanel];
   }
   data.notesPanelAdded = true;
-  return normalizeCharacter({ ...character, name: data.name, data: prepareSkills(prepareInitiativeFields(prepareAttackMapFields(prepareActionFields(data)))) });
+  return normalizeCharacter({ ...character, name: data.name, data: prepareSkills(prepareDeityField(prepareResistanceFields(prepareInitiativeFields(prepareAttackMapFields(prepareActionFields(data)))))) });
 }
 
 function displayValue(descriptor, value) {
@@ -1151,7 +1200,7 @@ export default function App() {
       return {
         ...current,
         data: { ...current.data, dashboardPanels: [...current.data.dashboardPanels, panel] },
-        layout: [...current.layout, { i: panel.id, x: 0, y: bottom, w: 6, h: 4 }],
+        layout: [...current.layout, { i: panel.id, x: 0, y: bottom, w: 12, h: 8 }],
       };
     });
     setEditingPanelId(panel.id);
@@ -1204,6 +1253,13 @@ export default function App() {
     if (descriptor.editor === "initiative-modifiers") {
       return <InitiativeModifierEditor value={value}
         onChange={(nextValue) => updateField(group, descriptor, item, index, nextValue)} />;
+    }
+    if (descriptor.editor === "resistances") {
+      return <ResistanceEditor value={value}
+        onChange={(nextValue) => updateField(group, descriptor, item, index, nextValue)} />;
+    }
+    if (descriptor.editor === "resistance-display") {
+      return <ResistanceDisplay value={value} />;
     }
     if (group.collection === "attacks" && descriptor.id === "damage") {
       return (
@@ -1762,13 +1818,10 @@ export default function App() {
       <GridLayout
         className="character-layout"
         layout={layout}
-        cols={12}
-        rowHeight={58}
         width={typeof window === "undefined" ? 1200 : window.innerWidth - 32}
-        margin={[12, 12]}
-        containerPadding={[0, 0]}
-        draggableHandle=".drag-handle"
-        resizeHandles={["s", "e", "se"]}
+        gridConfig={{ cols: GRID_COLUMNS, rowHeight: GRID_ROW_HEIGHT, margin: [10, 10], containerPadding: [10, 10] }}
+        dragConfig={{ handle: ".drag-handle" }}
+        resizeConfig={{ handles: ["s", "e", "se"] }}
         onLayoutChange={onLayoutChange}
       >
         {panels.map((panel) => renderConfiguredPanel(panel))}
@@ -1797,6 +1850,7 @@ export default function App() {
                     ["heritage", "Heritage"],
                     ["background", "Background"],
                     ["archetype", "Archetype"],
+                    ["deity", "Deity"],
                     ["level", "Level"],
                     ["speed", "Speed (feet)"],
                   ].map(([key, label]) => (

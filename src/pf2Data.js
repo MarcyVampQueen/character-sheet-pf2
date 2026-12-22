@@ -10,6 +10,8 @@ export const DISPLAY_STYLES = [
   ["cards", "Cards"],
   ["table", "Table"],
 ];
+export const GRID_COLUMNS = 24;
+export const GRID_ROW_HEIGHT = 70;
 
 const rankBonus = { untrained: 0, trained: 2, expert: 4, master: 6, legendary: 8 };
 const abilityForDefense = { Fortitude: "CON", Reflex: "DEX", Will: "WIS", Perception: "WIS" };
@@ -99,6 +101,15 @@ function drainedReduction(data) {
 
 export function maximumHP(data) {
   return Math.max(0, baseMaximumHP(data) - drainedReduction(data));
+}
+
+export function equippedResistances(data) {
+  return (data.equipment || [])
+    .filter((item) => item.equipped)
+    .flatMap((item) => (item.resistances || []).map((resistance) => ({
+      ...resistance,
+      source: item.name || "Unnamed equipment",
+    })));
 }
 
 export function withConditions(data, conditions) {
@@ -394,7 +405,7 @@ export const DATA_GROUPS = [
     label: "Character identity",
     kind: "scalar",
     defaultStyle: "grid",
-    defaultFields: ["class", "ancestry", "heritage", "background", "archetype", "level", "speed"],
+    defaultFields: ["class", "ancestry", "heritage", "background", "archetype", "deity", "level", "speed"],
     fields: [
       field("name", "Character name", { path: "name", editor: "text" }),
       field("class", "Class", { path: "class", editor: "text" }),
@@ -402,6 +413,7 @@ export const DATA_GROUPS = [
       field("heritage", "Heritage", { path: "heritage", editor: "text" }),
       field("background", "Background", { path: "background", editor: "text" }),
       field("archetype", "Archetype", { path: "archetype", editor: "text" }),
+      field("deity", "Deity", { path: "deity", editor: "text" }),
       field("level", "Level", { path: "level", editor: "number" }),
       field("speed", "Speed", { path: "speed", editor: "number", suffix: " ft." }),
       field("languages", "Languages", { path: "languages", editor: "text-list" }),
@@ -426,13 +438,14 @@ export const DATA_GROUPS = [
     label: "Health",
     kind: "scalar",
     defaultStyle: "grid",
-    defaultFields: ["current", "maximum", "temporary", "ancestryHp", "classHpPerLevel"],
+    defaultFields: ["current", "maximum", "temporary", "ancestryHp", "classHpPerLevel", "resistances"],
     fields: [
       field("current", "Current HP", { path: "health.current", editor: "number" }),
       field("maximum", "Maximum HP (calculated)", { read: maximumHP }),
       field("ancestryHp", "Ancestry HP", { path: "health.ancestryHp", editor: "number" }),
       field("classHpPerLevel", "Class HP / level", { path: "health.classHpPerLevel", editor: "number" }),
       field("temporary", "Temporary HP", { path: "health.temporary", editor: "number" }),
+      field("resistances", "Resistances", { read: equippedResistances, editor: "resistance-display" }),
     ],
   },
   {
@@ -567,7 +580,7 @@ export const DATA_GROUPS = [
     kind: "collection",
     collection: "equipment",
     defaultStyle: "table",
-    defaultFields: ["name", "category", "equipped", "damage", "attackBonus", "acBonus", "skillBonuses"],
+    defaultFields: ["name", "category", "equipped", "damage", "attackBonus", "acBonus", "skillBonuses", "resistances"],
     fields: [
       field("name", "Equipment", { editor: "text" }),
       field("category", "Category", { editor: "select", options: EQUIPMENT_CATEGORIES.map((value) => ({ value, label: value })) }),
@@ -582,6 +595,7 @@ export const DATA_GROUPS = [
       field("acBonusType", "AC bonus type", { editor: "select", options: BONUS_TYPES.map((value) => ({ value, label: value })) }),
       field("dexCap", "Armor DEX cap", { editor: "number" }),
       field("skillBonuses", "Skill modifiers", { editor: "skill-bonuses" }),
+      field("resistances", "Resistances", { editor: "resistances" }),
       field("notes", "Notes", { editor: "text" }),
     ],
   },
@@ -646,16 +660,16 @@ export const DATA_GROUPS = [
 ];
 
 export const DEFAULT_LAYOUT = [
-  { i: "basic", x: 0, y: 0, w: 4, h: 5 },
-  { i: "health", x: 4, y: 0, w: 4, h: 3 },
-  { i: "defenses", x: 8, y: 0, w: 4, h: 5 },
-  { i: "conditions", x: 4, y: 3, w: 4, h: 2 },
-  { i: "attacks", x: 0, y: 5, w: 6, h: 5 },
-  { i: "actions", x: 6, y: 5, w: 6, h: 5 },
-  { i: "feats", x: 0, y: 10, w: 6, h: 4 },
-  { i: "equipment", x: 6, y: 10, w: 6, h: 4 },
-  { i: "skills", x: 0, y: 14, w: 12, h: 8 },
-  { i: "notes", x: 0, y: 22, w: 12, h: 10, minH: 10 },
+  { i: "basic", x: 0, y: 0, w: 8, h: 10 },
+  { i: "health", x: 8, y: 0, w: 8, h: 6 },
+  { i: "defenses", x: 16, y: 0, w: 8, h: 10 },
+  { i: "conditions", x: 8, y: 6, w: 8, h: 4 },
+  { i: "attacks", x: 0, y: 10, w: 12, h: 10 },
+  { i: "actions", x: 12, y: 10, w: 12, h: 10 },
+  { i: "feats", x: 0, y: 20, w: 12, h: 8 },
+  { i: "equipment", x: 12, y: 20, w: 12, h: 8 },
+  { i: "skills", x: 0, y: 28, w: 24, h: 16 },
+  { i: "notes", x: 0, y: 44, w: 24, h: 20, minH: 20 },
 ];
 
 function widget(source, display, fields) {
@@ -677,7 +691,7 @@ export function defaultWidget(source) {
 
 export function createDefaultPanels(legacyConfig = {}) {
   const defaults = [
-    { id: "basic", title: "Basic", widgets: [widget("identity", "grid", ["class", "ancestry", "heritage", "background", "archetype", "level", "speed"]), widget("abilities", "grid", [...DATA_GROUPS.find((item) => item.id === "abilities").defaultFields])] },
+    { id: "basic", title: "Basic", widgets: [defaultWidget("identity"), widget("abilities", "grid", [...DATA_GROUPS.find((item) => item.id === "abilities").defaultFields])] },
     { id: "health", title: "Health", widgets: [defaultWidget("health")] },
     { id: "defenses", title: "Defenses", widgets: [defaultWidget("defenses")] },
     { id: "conditions", title: "Conditions", widgets: [defaultWidget("conditions")] },
@@ -807,6 +821,34 @@ export function prepareInitiativeFields(data) {
   };
 }
 
+export function prepareResistanceFields(data) {
+  if (data.resistanceFieldsAdded) return data;
+  return {
+    ...data,
+    dashboardPanels: (data.dashboardPanels || []).map((panel) => ({
+      ...panel,
+      widgets: (panel.widgets || []).map((widget) => ["health", "equipment"].includes(widget.source)
+        ? { ...widget, fields: [...new Set([...(widget.fields || []), "resistances"])] }
+        : widget),
+    })),
+    resistanceFieldsAdded: true,
+  };
+}
+
+export function prepareDeityField(data) {
+  if (data.deityFieldAdded) return data;
+  return {
+    ...data,
+    dashboardPanels: (data.dashboardPanels || []).map((panel) => ({
+      ...panel,
+      widgets: (panel.widgets || []).map((widget) => widget.source === "identity"
+        ? { ...widget, fields: [...new Set([...(widget.fields || []), "deity"])] }
+        : widget),
+    })),
+    deityFieldAdded: true,
+  };
+}
+
 export function prepareSkills(data) {
   if (data.skillsInitialized) return data;
   const skills = [...(data.skills || [])];
@@ -826,7 +868,14 @@ export function prepareSkills(data) {
 
 export function normalizeCharacter(character) {
   const data = character.data || {};
-  const layout = character.layout || [];
+  const layout = (character.layout || []).map((item) => {
+    if (data.layoutGridVersion === 2) return item;
+    const scaled = { ...item };
+    for (const key of ["x", "y", "w", "h", "minW", "minH", "maxW", "maxH"]) {
+      if (typeof item[key] === "number" && Number.isFinite(item[key])) scaled[key] = item[key] * 2;
+    }
+    return scaled;
+  });
   const panels = data.dashboardPanels || createDefaultPanels(data.panelConfig);
   const validIds = new Set(panels.map((panel) => panel.id));
   const notesPanelIds = new Set(panels
@@ -835,28 +884,28 @@ export function normalizeCharacter(character) {
   const nextLayout = layout
     .filter((item) => validIds.has(item.i))
     .map((item) => notesPanelIds.has(item.i)
-      ? { ...item, h: Math.max(item.h, 10), minH: 10 }
+      ? { ...item, h: Math.max(item.h, 20), minH: 20 }
       : item);
   let nextY = nextLayout.reduce((maxY, item) => Math.max(maxY, item.y + item.h), 0);
 
   panels.forEach((panel, index) => {
     if (nextLayout.some((item) => item.i === panel.id)) return;
     const isNotes = panel.widgets?.some((widget) => widget.source === "notes");
-    const height = isNotes ? 10 : 4;
+    const height = isNotes ? 20 : 8;
     nextLayout.push({
       i: panel.id,
-      x: isNotes ? 0 : (index % 2) * 6,
+      x: isNotes ? 0 : (index % 2) * 12,
       y: nextY,
-      w: isNotes ? 12 : 6,
+      w: isNotes ? GRID_COLUMNS : 12,
       h: height,
-      ...(isNotes ? { minH: 10 } : {}),
+      ...(isNotes ? { minH: 20 } : {}),
     });
     if (isNotes || index % 2 === 1) nextY += height;
   });
 
   return {
     ...character,
-    data: { ...data, dashboardPanels: panels },
+    data: { ...data, dashboardPanels: panels, layoutGridVersion: 2 },
     layout: nextLayout,
   };
 }

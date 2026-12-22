@@ -13,7 +13,10 @@ import {
   DATA_GROUPS,
   defaultWidget,
   defenseBonus,
+  equippedResistances,
   getGroup,
+  GRID_COLUMNS,
+  GRID_ROW_HEIGHT,
   initiativeBonus,
   linkedActionFeat,
   maximumHP,
@@ -21,7 +24,9 @@ import {
   orderedCardEntries,
   prepareActionFields,
   prepareAttackMapFields,
+  prepareDeityField,
   prepareInitiativeFields,
+  prepareResistanceFields,
   prepareSkills,
   readFieldValue,
   reorderCards,
@@ -36,6 +41,53 @@ const character = {
   proficiency: { Weapon: "trained" },
   equipment: [],
 };
+
+test("deity appears in new and existing identity panels without overwriting customization", () => {
+  const identity = getGroup("identity");
+  const deity = identity.fields.find((field) => field.id === "deity");
+  assert.equal(readFieldValue(identity, deity, { deity: "Desna" }), "Desna");
+  assert.ok(defaultWidget("identity").fields.includes("deity"));
+  assert.ok(createDefaultPanels().find((panel) => panel.id === "basic").widgets[0].fields.includes("deity"));
+  const data = { dashboardPanels: [{ widgets: [{ source: "identity", fields: ["name"] }] }] };
+  const prepared = prepareDeityField(data);
+  assert.deepEqual(prepared.dashboardPanels[0].widgets[0].fields, ["name", "deity"]);
+  assert.deepEqual(data.dashboardPanels[0].widgets[0].fields, ["name"]);
+  const customized = { ...prepared, dashboardPanels: [{ widgets: [{ source: "identity", fields: ["name"] }] }] };
+  assert.equal(prepareDeityField(customized), customized);
+});
+
+test("health lists each resistance from equipped equipment and tracks equipment changes", () => {
+  const armor = { name: "Armor", equipped: true, resistances: [
+    { id: "physical", type: "bludgeoning", value: 3 },
+    { id: "energy", type: "fire (except magical)", value: 2 },
+  ] };
+  const shield = { name: "Shield", equipped: false, resistances: [{ id: "shield", type: "bludgeoning", value: 5 }] };
+  const data = { ...character, equipment: [armor, shield] };
+  assert.deepEqual(equippedResistances(data), [
+    { id: "physical", type: "bludgeoning", value: 3, source: "Armor" },
+    { id: "energy", type: "fire (except magical)", value: 2, source: "Armor" },
+  ]);
+  assert.deepEqual(equippedResistances({ ...data, equipment: [{ ...armor, equipped: false }, { ...shield, equipped: true }] }),
+    [{ id: "shield", type: "bludgeoning", value: 5, source: "Shield" }]);
+  assert.deepEqual(equippedResistances({ equipment: [{ equipped: true }] }), []);
+  assert.equal(armor.resistances[0].source, undefined);
+});
+
+test("resistance fields are added once to existing health and equipment views", () => {
+  const data = { dashboardPanels: [{ widgets: [
+    { source: "health", fields: ["current"] },
+    { source: "equipment", fields: ["name"] },
+    { source: "skills", fields: ["name"] },
+  ] }] };
+  const prepared = prepareResistanceFields(data);
+  assert.deepEqual(prepared.dashboardPanels[0].widgets.map((widget) => widget.fields),
+    [["current", "resistances"], ["name", "resistances"], ["name"]]);
+  assert.deepEqual(data.dashboardPanels[0].widgets[0].fields, ["current"]);
+  const customized = { ...prepared, dashboardPanels: [{ widgets: [{ source: "health", fields: ["current"] }] }] };
+  assert.equal(prepareResistanceFields(customized), customized);
+  assert.ok(defaultWidget("health").fields.includes("resistances"));
+  assert.ok(defaultWidget("equipment").fields.includes("resistances"));
+});
 
 test("melee attacks use Strength by default", () => {
   assert.equal(attackBonus(character, { type: "melee", otherBonus: 0 }), 3);
@@ -438,6 +490,21 @@ test("catalog drained conditions update HP without losing attached details", () 
   assert.equal(recovered.health.current, 16);
 });
 
+test("grid migration preserves panel geometry and constraints exactly once", () => {
+  const data = { dashboardPanels: [{ id: "p", widgets: [] }] };
+  const old = { i: "p", x: 2, y: 3, w: 4, h: 5, minW: 2, minH: 3, maxW: 8, maxH: 10 };
+  const migrated = normalizeCharacter({ data, layout: [old] });
+  assert.deepEqual(migrated.layout[0], { i: "p", x: 4, y: 6, w: 8, h: 10, minW: 4, minH: 6, maxW: 16, maxH: 20 });
+  assert.equal(migrated.data.layoutGridVersion, 2);
+  assert.equal(GRID_COLUMNS, 24);
+  assert.equal(GRID_ROW_HEIGHT, 70);
+  assert.equal((old.h * (150 + 10)) - 10, (migrated.layout[0].h * (GRID_ROW_HEIGHT + 10)) - 10);
+  assert.deepEqual(normalizeCharacter(migrated).layout, migrated.layout);
+  assert.deepEqual(old, { i: "p", x: 2, y: 3, w: 4, h: 5, minW: 2, minH: 3, maxW: 8, maxH: 10 });
+  const finer = { ...migrated, layout: [{ ...migrated.layout[0], w: 7, h: 9 }] };
+  assert.deepEqual(normalizeCharacter(finer).layout, finer.layout);
+});
+
 test("default panels include a full-width notes panel at the bottom", () => {
   const panels = createDefaultPanels();
   const normalized = normalizeCharacter({
@@ -452,13 +519,13 @@ test("default panels include a full-width notes panel at the bottom", () => {
   );
   assert.equal(
     normalized.layout.find((item) => item.i === "notes").w,
-    12,
+    24,
   );
   assert.equal(
     normalized.layout.find((item) => item.i === "notes").h,
-    10,
+    20,
   );
-  assert.equal(normalized.layout.find((item) => item.i === "notes").minH, 10);
+  assert.equal(normalized.layout.find((item) => item.i === "notes").minH, 20);
 });
 
 test("tactics provide card-ready name, action cost, and description fields", () => {

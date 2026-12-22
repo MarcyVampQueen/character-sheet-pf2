@@ -1,5 +1,114 @@
 [
   {
+    "id": "twitchy-6d51c4c19a014c65b2a03f8d1e5643a1",
+    "category": "feat",
+    "name": "Twitchy",
+    "fields": {
+      "Traits": "Goblin",
+      "Goblin": "A creature with this trait is a small, frantic goblinoid. Goblins tend to have darkvision. An ability with this trait can be used or chosen only by goblins. A weapon with this trait is created and used by goblins.",
+      "Description": "You are naturally suspicious and wary of danger, especially when you suspect someone might be leading you into an ambush. You gain a +1 circumstance bonus to AC and saves against hazards, and to all of your initiative rolls. If at least one of your opponents is using Deception or Diplomacy to determine their initiative, your bonus to initiative from this feat increases to +4."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1424",
+    "createdAt": "2026-12-22T01:20:44.295067+00:00"
+  },
+  {
+    "id": "snap-out-of-it-fae49d2bbfd94807b5f1d0ed16418db6",
+    "category": "feat",
+    "name": "Snap Out of It!",
+    "fields": {
+      "Traits": "Archetype, Auditory, Emotion, Mental",
+      "Action Cost": "1 Action",
+      "Archetype": "Marshal",
+      "Prerequisites": "Marshal Dedication",
+      "Auditory": "Auditory actions and effects rely on sound. An action with the auditory trait can be successfully performed only if the creature using the action can speak or otherwise produce the required sounds. A spell or effect with the auditory trait has its effect only if the target can hear it. This applies only to sound-based parts of the effect, as determined by the GM. This is different from a sonic effect, which still affects targets who can’t hear it (such as deaf targets) as long as the effect itself makes sound.",
+      "Emotion": "This effect alters a creature’s emotions. Effects with this trait always have the mental trait as well. Creatures with special training or that have mechanical or artificial intelligence are immune to emotion effects.",
+      "Mental": "A mental effect can alter the target’s mind. It has no effect on an object or a mindless creature.",
+      "Description": "You give a quick shout, hoping to shake the fog clouding your ally’s thoughts. Choose one target ally in your marshal’s aura who is affected by a mental effect that allowed a Will save and has a duration of no longer than 1 minute. That ally can immediately attempt a Will save with a +1 circumstance bonus against the effect’s DC, ending the effect on a success. This can’t end the effect for any creatures other than your target ally. Regardless of the result of the save, your ally is temporarily immune to Snap Out of It! for 10 minutes."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6354",
+    "createdAt": "2026-12-22T01:04:49.794148+00:00"
+  },
+  {
+    "id": "adaptive-stratagem-52c95b2b4e1b4158bc4fb971c9dfb38c",
+    "category": "feat",
+    "name": "Adaptive Stratagem",
+    "fields": {
+      "Traits": "Commander",
+      "Action Cost": "Free Action",
+      "Trigger": "You roll initiative.",
+      "Description": "Your constant training and strong bond with your allies allow you to change tactics on the fly. Replace one of your prepared expert, mobility, or offensive tactics with another tactic in your folio."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7797",
+    "createdAt": "2026-12-22T00:57:06.594839+00:00"
+  },
+  {
+    "id": "repair-toolkit-13e5f827f7704744aaed66ed4f63c2fd",
+    "category": "item",
+    "name": "Repair Toolkit",
+    "fields": {
+      "Bulk": "—",
+      "Price": "2 gp",
+      "Hands": "2;",
+      "Description": "A repair toolkit allows you to perform simple repairs while traveling. It contains a portable anvil, tongs, woodworking tools, a whetstone, and oils for conditioning leather and wood. You can use a repair toolkit to Repair items using the Crafting skill. You can draw and replace a worn repair toolkit as part of the action that uses it."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Equipment.aspx?ID=2747",
+    "createdAt": "2026-12-22T00:44:10.934607+00:00"
+  },
+  {
+    "id": "quick-repair-90fe4d2e707b4ab6abf8a3921185e538",
+    "category": "feat",
+    "name": "Quick Repair",
+    "fields": {
+      "Traits": "General, Skill",
+      "Prerequisites": "trained in Crafting",
+      "General": "A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat.",
+      "Skill": "A general feat with the skill trait improves your skills and their actions or gives you new actions for a skill. A feat with this trait can be selected when a class grants a skill feat or general feat. Archetype feats with the skill trait can be selected in place of a skill feat if you have that archetype’s dedication feat.",
+      "Description": "For you, the Repair activity loses the exploration trait and takes 1 minute instead of 10 minutes. If you're a master in Crafting, it takes 3 actions. If you're legendary, it takes 1 action."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5198",
+    "createdAt": "2026-12-22T00:43:14.305027+00:00"
+  },
+  {
+    "id": "ankle-bite-404c910a154f4d2f9bc6dc21c82aeea2",
+    "category": "feat",
+    "name": "Ankle Bite",
+    "fields": {
+      "Traits": "Goblin",
+      "Action Cost": "Reaction",
+      "Prerequisites": "Fang Sharpener or Razortooth Goblin",
+      "Trigger": "A foe gives you the grabbed or restrained condition using a part of its body.",
+      "Description": "Whenever someone grabs onto you, you instinctively bite down hard. Sometimes that makes them let go, and sometimes it just makes them angrier, but either way, it’s both satisfying and tasty. Make a jaws Strike against the triggering foe. On a critical hit, you are no longer grabbed. This Strike doesn’t count toward your multiple attack penalty, and your multiple attack penalty doesn’t apply to this Strike."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1002",
+    "createdAt": "2026-12-22T00:36:36.569079+00:00"
+  },
+  {
+    "id": "fleet-5f17d87b65e4430684d46688c3d2e456",
+    "category": "feat",
+    "name": "Fleet",
+    "fields": {
+      "Traits": "General",
+      "General": "A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat.",
+      "Description": "You move more quickly on foot. Your Speed increases by 5 feet."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5150",
+    "createdAt": "2026-12-22T00:26:17.858084+00:00"
+  },
+  {
+    "id": "marshal-dedication-4d4260050bca4bcda654031a5fbe87a2",
+    "category": "feat",
+    "name": "Marshal Dedication",
+    "fields": {
+      "Traits": "Archetype, Dedication",
+      "Archetype": "Marshal",
+      "Prerequisites": "trained in Diplomacy or Intimidation; trained in martial weapons",
+      "Dedication": "Each archetype’s dedication feat represents your character’s dedicated effort learning a new set of abilities, making it impossible to split your focus and pursue another archetype at the same time. Once you take a dedication feat, you can’t select a different dedication feat until you complete your dedication by taking two other feats from your current archetype. You can’t retrain a dedication feat as long as you have any other feats from that archetype.",
+      "Description": "You’ve combined your social skills and combat training to become a talented combat leader. Choose Diplomacy or Intimidation. You become trained in that skill or become an expert if you were already trained in it. In addition, while you’re conscious, you’re surrounded by a marshal’s aura in a 15-foot emanation. Your aura has the emotion, mental, and visual traits and grants you and allies in the aura a +1 status bonus to saving throws against fear."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6351",
+    "createdAt": "2026-12-22T00:14:21.224718+00:00"
+  },
+  {
     "id": "goblin-scuttle-52e2e15e1edf48a280cdd43a15b37662",
     "category": "feat",
     "name": "Goblin Scuttle",
@@ -17,13 +126,13 @@
     "category": "feat",
     "name": "Bon Mot",
     "fields": {
-      "Traits": "Auditory, Concentrate, Emotion, General, Linguistic, Mental, Skill",
       "Action Cost": "1 Action",
-      "Prerequisites": "trained in Diplomacy",
+      "Critical Failure": "Your quip is atrocious. You take the same penalty an enemy would take had you succeeded. This ends after 1 minute or if you issue another Bon Mot and succeed.",
       "Critical Success": "The target is distracted and takes a –3 status penalty to Perception and Will saves for 1 minute. The target can end the effect early with a retort to your Bon Mot. This can either be a single action that has the concentrate trait or an appropriate skill action to frame their retort. The GM determines which skill actions qualify, though they must take at least 1 action. Typically, the retort needs to use a linguistic Charisma-based skill action.",
+      "Description": "You launch an insightful quip at a foe, distracting them. Choose a foe within 30 feet and roll a Diplomacy check against the target's Will DC.",
+      "Prerequisites": "trained in Diplomacy",
       "Success": "As critical success, but the penalty is –2.",
-      "Critical Failure": "Your quip is atrocious. You take the same penalty an enemy would take had you succeeded. This ends after 1 minute or if you issue another Bon Mot and succeed. Traits Auditory: Auditory actions and effects rely on sound. An action with the auditory trait can be successfully performed only if the creature using the action can speak or otherwise produce the required sounds. A spell or effect with the auditory trait has its effect only if the target can hear it. This applies only to sound-based parts of the effect, as determined by the GM. This is different from a sonic effect, which still affects targets who can’t hear it (such as deaf targets) as long as the effect itself makes sound. Concentrate: An action with this trait requires a degree of mental concentration and discipline. Emotion: This effect alters a creature’s emotions. Effects with this trait always have the mental trait as well. Creatures with special training or that have mechanical or artificial intelligence are immune to emotion effects. General: A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat. Linguistic: An effect with this trait depends on language comprehension. A linguistic effect that targets a creature works only if the target understands the language you are using. Mental: A mental effect can alter the target’s mind. It has no effect on an object or a mindless creature. Skill: A general feat with the skill trait improves your skills and their actions or gives you new actions for a skill. A feat with this trait can be selected when a class grants a skill feat or general feat. Archetype feats with the skill trait can be selected in place of a skill feat if you have that archetype’s dedication feat.",
-      "Description": "You launch an insightful quip at a foe, distracting them. Choose a foe within 30 feet and roll a Diplomacy check against the target's Will DC."
+      "Traits": "Auditory, Concentrate, Emotion, General, Linguistic, Mental, Skill"
     },
     "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6466",
     "createdAt": "2026-12-21T06:16:14.947267+00:00"
@@ -145,7 +254,9 @@
     "name": "Commander",
     "fields": {
       "Drilled Reaction": "Your time spent training your allies allows them to respond quickly and instinctively to your commands. Once per round when you use a tactic, you can grant one ally of your choice benefiting from that tactic an extra reaction. This reaction has to be used for that tactic and is lost if not used.",
-      "Tactics": "You begin play with a folio containing five tactics from the list. \nEach day prepare three tactics from your folio and instruct a total number of allies equal to 2 + your Intelligence modifier. These allies are your squadmates. A squadmate always has the option not to respond to your tactical signal if they do not wish to. You count as one of your squadmates for the purposes of participating in or benefiting from a tactic (though you do not count against your own maximum number of squadmates). The tactics trait is explained in more detail in the key terms sidebar on this page.\n\nYou can change which tactics you have prepared from those in your folio by spending 10 minutes to drill, replacing all previously prepared tactics and squadmates. This does not prevent your allies from performing their own activities during this time frame. Some tactics have a limited usage, such as the Valkyrie’s Charge tactic, which can be used once per day. These tactics can never exceed their indicated use limit even if you replace them with a different tactic and then prepare them again later that same day, but you can replace a tactic whose limited use has been expended with another tactic you know any time you are able to change your prepared tactics."
+      "Tactics": "You begin play with a folio containing five tactics from the list. \nEach day prepare three tactics from your folio and instruct a total number of allies equal to 2 + your Intelligence modifier. These allies are your squadmates. A squadmate always has the option not to respond to your tactical signal if they do not wish to. You count as one of your squadmates for the purposes of participating in or benefiting from a tactic (though you do not count against your own maximum number of squadmates). The tactics trait is explained in more detail in the key terms sidebar on this page.\n\nYou can change which tactics you have prepared from those in your folio by spending 10 minutes to drill, replacing all previously prepared tactics and squadmates. This does not prevent your allies from performing their own activities during this time frame. Some tactics have a limited usage, such as the Valkyrie’s Charge tactic, which can be used once per day. These tactics can never exceed their indicated use limit even if you replace them with a different tactic and then prepare them again later that same day, but you can replace a tactic whose limited use has been expended with another tactic you know any time you are able to change your prepared tactics.",
+      "Warfare Lore": "You can use Warfare Lore to Recall Knowledge about most creatures regardless of type, but typically only to determine whether they can be reasoned with, their most notable offensive abilities, and whether one of their saving throws is particularly weak. In addition, as long as you are observing at least one opponent when initiative is rolled, you can use Warfare Lore for your initiative roll.",
+      "Military Expertise": "You’ve studied in a wide variety of weapons and learned to apply their principles in combat. Your proficiency rank for martial weapons, simple weapons, and unarmed attacks increases to expert. When you critically succeed at an attack roll with a weapon you are at least an expert with, you apply the weapon’s critical specialization effect."
     },
     "sourceUrl": "https://2e.aonprd.com/Classes.aspx?ID=66",
     "createdAt": "2026-12-21T05:32:30.955071+00:00"

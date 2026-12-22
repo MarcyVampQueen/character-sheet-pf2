@@ -36,6 +36,12 @@ Enter ancestry HP and class HP per level in **Character builder → Maximum HP**
 
 Set Fortitude, Reflex, Will, Perception, AC, Class DC, spellcasting, and default weapon proficiency in **Character builder → Proficiency ranks**. Weapon attacks use the default weapon rank unless an attack has its own override.
 
+## Initiative
+
+The **Defenses and saves** data source includes Initiative. It defaults to Perception; select a character skill as the basis when appropriate. A base override replaces the selected check's ability modifier plus proficiency, while its other adjustments, conditions, and effects still apply. Clear the override to return to the calculated base. If the selected skill is removed, Initiative is unavailable until another basis is selected.
+
+Enter feat or other bonuses under **Initiative modifiers**, or target Initiative with an active Effect. Typed bonuses and penalties stack with those affecting the selected Perception or skill check. The Perception-based initiative calculation also includes the Deafened status penalty. Feat descriptions are not interpreted automatically, and the sheet does not roll initiative.
+
 ## Skills
 
 The Skills panel includes the standard skills with their usual abilities. Set each proficiency rank; use **+ Add Skill** for additional skills such as a named Lore. The modifier is the ability modifier plus proficiency (level + 2/4/6/8 for trained through legendary; zero if untrained), applicable conditions and equipped modifiers, plus **Other modifier** for manual adjustments.

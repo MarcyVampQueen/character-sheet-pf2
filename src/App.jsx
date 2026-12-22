@@ -33,6 +33,7 @@ import {
   orderedCardEntries,
   prepareActionFields,
   prepareAttackMapFields,
+  prepareInitiativeFields,
   prepareSkills,
   readFieldValue,
   reorderCards,
@@ -291,6 +292,34 @@ function SkillBonusEditor({ value, skills, onChange }) {
   );
 }
 
+function InitiativeModifierEditor({ value, onChange }) {
+  const modifiers = value || [];
+  const update = (index, patch) => onChange(modifiers.map((modifier, i) => i === index ? { ...modifier, ...patch } : modifier));
+  return (
+    <details className="skill-bonuses">
+      <summary>Initiative modifiers ({modifiers.length})</summary>
+      {modifiers.map((modifier, index) => (
+        <div className="skill-bonus-row" key={modifier.id}>
+          <input aria-label={`Initiative modifier ${index + 1} source`} value={modifier.name || ""}
+            placeholder="Source, e.g. feat" onChange={(event) => update(index, { name: event.target.value })} />
+          <input type="number" aria-label={`Initiative modifier ${index + 1} value`} value={modifier.value ?? ""}
+            onChange={(event) => update(index, { value: event.target.value === "" ? "" : Number(event.target.value) })} />
+          <select aria-label={`Initiative modifier ${index + 1} type`} value={modifier.type || "status"}
+            onChange={(event) => update(index, { type: event.target.value })}>
+            {BONUS_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+          </select>
+          <button type="button" className="remove-entry" aria-label={`Remove initiative modifier ${index + 1}`}
+            onClick={() => onChange(modifiers.filter((_, i) => i !== index))}>×</button>
+        </div>
+      ))}
+      <button type="button" className="text-button"
+        onClick={() => onChange([...modifiers, { id: createId("initiative-modifier"), name: "", value: 0, type: "status" }])}>
+        + Add initiative modifier
+      </button>
+    </details>
+  );
+}
+
 function EffectModifierEditor({ value, data, onChange }) {
   const modifiers = value || [];
   const options = [
@@ -299,6 +328,7 @@ function EffectModifierEditor({ value, data, onChange }) {
     { value: "saves", label: "All saves" },
     ...["Fortitude", "Reflex", "Will"].map((name) => ({ value: `save:${name}`, label: `${name} save` })),
     { value: "perception", label: "Perception" },
+    { value: "initiative", label: "Initiative" },
     { value: "attacks", label: "All attacks" },
     ...(data.attacks || []).filter((attack) => attack.id).map((attack) => ({
       value: `attack:${attack.id}`, label: `Attack: ${attack.name || "Unnamed attack"}`,
@@ -445,6 +475,7 @@ function initialCharacterData() {
       Weapon: "trained",
     },
     health: { current: 10, temporary: 0, maximum: 10, ancestryHp: null, classHpPerLevel: null },
+    initiative: { source: "perception", baseOverride: "", modifiers: [] },
     conditions: [],
     attacks: [],
     actions: [],
@@ -469,6 +500,7 @@ function hydrateCharacter(character) {
     abilities: { ...defaults.abilities, ...rawData.abilities },
     proficiency: { ...defaults.proficiency, ...rawData.proficiency },
     health: { ...defaults.health, ...rawData.health },
+    initiative: { ...defaults.initiative, ...rawData.initiative },
   };
   data.name = data.name || character.name || "Unknown";
   for (const key of ["conditions", "attacks", "actions", "tactics", "feats", "spells", "items", "equipment", "skills", "classResources", "effects"]) {
@@ -500,7 +532,7 @@ function hydrateCharacter(character) {
     if (notesPanel) data.dashboardPanels = [...data.dashboardPanels, notesPanel];
   }
   data.notesPanelAdded = true;
-  return normalizeCharacter({ ...character, name: data.name, data: prepareSkills(prepareAttackMapFields(prepareActionFields(data))) });
+  return normalizeCharacter({ ...character, name: data.name, data: prepareSkills(prepareInitiativeFields(prepareAttackMapFields(prepareActionFields(data)))) });
 }
 
 function displayValue(descriptor, value) {
@@ -1167,6 +1199,10 @@ export default function App() {
     }
     if (descriptor.editor === "effect-modifiers") {
       return <EffectModifierEditor value={value} data={data}
+        onChange={(nextValue) => updateField(group, descriptor, item, index, nextValue)} />;
+    }
+    if (descriptor.editor === "initiative-modifiers") {
+      return <InitiativeModifierEditor value={value}
         onChange={(nextValue) => updateField(group, descriptor, item, index, nextValue)} />;
     }
     if (group.collection === "attacks" && descriptor.id === "damage") {

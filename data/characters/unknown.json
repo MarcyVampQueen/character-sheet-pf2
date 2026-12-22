@@ -3,25 +3,25 @@
   "name": "-- Whiteshanks",
   "data": {
     "name": "-- Whiteshanks",
-    "level": 1,
+    "level": 5,
     "ancestry": "Goblin",
     "heritage": "Razortooth",
     "background": "Warrior",
-    "archetype": "",
+    "archetype": "Marshall",
     "class": "Commander",
-    "speed": 25,
+    "speed": 30,
     "languages": [
       "Common",
       "Ysoki",
       "+3"
     ],
     "abilities": {
-      "STR": 16,
+      "STR": 18,
       "DEX": 12,
-      "CON": 12,
-      "INT": 18,
+      "CON": 14,
+      "INT": 19,
       "WIS": 8,
-      "CHA": 14
+      "CHA": 16
     },
     "proficiency": {
       "Fortitude": "trained",
@@ -32,16 +32,38 @@
       "Attack": "trained",
       "ClassDC": "trained",
       "Spell": "trained",
-      "Weapon": "trained"
+      "Weapon": "expert"
     },
     "health": {
       "current": 10,
       "temporary": 0,
-      "maximum": 15,
+      "maximum": 56,
       "ancestryHp": 6,
       "classHpPerLevel": 8
     },
-    "conditions": [],
+    "initiative": {
+      "source": "skill:skill-1797805984335-3qjprsbqzvr",
+      "baseOverride": "",
+      "modifiers": [
+        {
+          "id": "initiative-modifier-1797902467649-x1q3h5i5y5q",
+          "name": "Twitchy",
+          "value": 1,
+          "type": "status"
+        }
+      ]
+    },
+    "conditions": [
+      {
+        "catalogId": "condition-remaster-76",
+        "id": "condition-1797901239145-3n6lvmbovtu",
+        "importedFields": {
+          "Description": "Requires a value. All checks and DCs take a status penalty equal to that value. Unless stated otherwise, reduce it by 1 at the end of each of your turns."
+        },
+        "name": "Frightened",
+        "sourceUrl": "https://2e.aonprd.com/Conditions.aspx?ID=76"
+      }
+    ],
     "attacks": [
       {
         "ability": "",
@@ -49,11 +71,23 @@
         "damage": "",
         "finesse": "no",
         "id": "attack-1797830376515-j9oo9q6isnr",
-        "name": "Teeth",
+        "name": "Bite 'Em",
         "otherBonus": 0,
         "proficiency": "",
         "type": "",
         "weaponId": "equipment-1797830365140-byl615s94e"
+      },
+      {
+        "ability": "",
+        "agile": "",
+        "damage": "",
+        "finesse": "",
+        "id": "attack-1797898833696-uf2ljos54yl",
+        "name": "Whip 'Em",
+        "otherBonus": 0,
+        "proficiency": "",
+        "type": "",
+        "weaponId": "equipment-1797830096255-zsj9wck17hb"
       }
     ],
     "actions": [
@@ -94,17 +128,45 @@
       },
       {
         "actionCost": "",
-        "description": "",
-        "featId": "feat-1797833781787-j2175cvtii",
+        "description": "Diplomacy vs Will DC",
+        "featId": "feat-1797898729298-jpyplhpfm4",
         "id": "action-1797833792186-1606x7jdqac",
         "name": "Fuck you!"
       },
       {
-        "id": "action-1797834313085-sgyvfnh6y6",
-        "name": "Scoot!",
-        "featId": "feat-1797834307295-qgzrfpu0pfd",
         "actionCost": "",
-        "description": "Step if ally ends adjacent."
+        "description": "Step if ally ends adjacent.",
+        "featId": "feat-1797898717407-cd573z40rld",
+        "id": "action-1797834313085-sgyvfnh6y6",
+        "name": "Scoot!"
+      },
+      {
+        "actionCost": "1 Action",
+        "description": "",
+        "featId": "feat-1797831311866-polmhi71f9",
+        "id": "action-1797899025847-d7hltfl4uzn",
+        "name": "Raise Shield"
+      },
+      {
+        "actionCost": "",
+        "description": "Grabbed or Restrained",
+        "featId": "feat-1797899810322-xr2eh05fbs",
+        "id": "action-1797899985322-q08ffjwugc",
+        "name": "Ankle Bite"
+      },
+      {
+        "actionCost": "",
+        "description": "",
+        "featId": "feat-1797901496354-lmas24ngccj",
+        "id": "action-1797901507851-j2md3uwqtu",
+        "name": "Snap Out"
+      },
+      {
+        "actionCost": "Free",
+        "description": "Recall knowledge, swap tactic",
+        "featId": "",
+        "id": "action-1797901632923-waekf50dr0d",
+        "name": "On Initiative..."
       }
     ],
     "tactics": [
@@ -283,7 +345,7 @@
         "catalogId": "battle-medicine-d619bd0b0b75423cbd22712b95f99e88",
         "category": "General",
         "description": "You can patch up wounds, even in combat. Attempt a Medicine check with the same DC as for Treat Wounds and restore the corresponding amount of HP; this doesn't remove the wounded condition. As with Treat Wounds, you can attempt checks against higher DCs if you have the minimum proficiency rank. The target is then immune to your Battle Medicine for 1 day. This does not make them immune to, or otherwise count as, Treat Wounds.",
-        "id": "feat-1797831629151-iarvsxiwpyr",
+        "id": "feat-1797898713811-6uuaz43c34",
         "importedFields": {
           "Action Cost": "1 Action",
           "Description": "You can patch up wounds, even in combat. Attempt a Medicine check with the same DC as for Treat Wounds and restore the corresponding amount of HP; this doesn't remove the wounded condition. As with Treat Wounds, you can attempt checks against higher DCs if you have the minimum proficiency rank. The target is then immune to your Battle Medicine for 1 day. This does not make them immune to, or otherwise count as, Treat Wounds.",
@@ -296,10 +358,25 @@
         "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5125"
       },
       {
+        "catalogId": "goblin-scuttle-52e2e15e1edf48a280cdd43a15b37662",
+        "category": "Ancestry",
+        "description": "You take advantage of your ally's movement to adjust your position. You Step.",
+        "id": "feat-1797898717407-cd573z40rld",
+        "importedFields": {
+          "Action Cost": "Reaction",
+          "Description": "You take advantage of your ally's movement to adjust your position. You Step.",
+          "Traits": "Goblin",
+          "Trigger": "An ally ends a move action adjacent to you"
+        },
+        "level": 1,
+        "name": "Goblin Scuttle",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4441"
+      },
+      {
         "catalogId": "rapid-assessment-efe467ee3c6e4c098ecc9f116a2a6323",
         "category": "Class",
         "description": "You quickly evaluate your enemies. Attempt a check to Recall Knowledge against one creature you are observing.",
-        "id": "feat-1797833422350-l66d3lafosq",
+        "id": "feat-1797898724215-3rru0vuoamy",
         "importedFields": {
           "Action Cost": "Free",
           "Description": "You quickly evaluate your enemies. Attempt a check to Recall Knowledge against one creature you are observing.",
@@ -314,7 +391,7 @@
         "catalogId": "bon-mot-305bb13eadc14727bf4b260cc7b1321d",
         "category": "General",
         "description": "You launch an insightful quip at a foe, distracting them. Choose a foe within 30 feet and roll a Diplomacy check against the target's Will DC.",
-        "id": "feat-1797833781787-j2175cvtii",
+        "id": "feat-1797898729298-jpyplhpfm4",
         "importedFields": {
           "Action Cost": "1 Action",
           "Critical Failure": "Your quip is atrocious. You take the same penalty an enemy would take had you succeeded. This ends after 1 minute or if you issue another Bon Mot and succeed. Traits Auditory: Auditory actions and effects rely on sound. An action with the auditory trait can be successfully performed only if the creature using the action can speak or otherwise produce the required sounds. A spell or effect with the auditory trait has its effect only if the target can hear it. This applies only to sound-based parts of the effect, as determined by the GM. This is different from a sonic effect, which still affects targets who can’t hear it (such as deaf targets) as long as the effect itself makes sound. Concentrate: An action with this trait requires a degree of mental concentration and discipline. Emotion: This effect alters a creature’s emotions. Effects with this trait always have the mental trait as well. Creatures with special training or that have mechanical or artificial intelligence are immune to emotion effects. General: A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat. Linguistic: An effect with this trait depends on language comprehension. A linguistic effect that targets a creature works only if the target understands the language you are using. Mental: A mental effect can alter the target’s mind. It has no effect on an object or a mindless creature. Skill: A general feat with the skill trait improves your skills and their actions or gives you new actions for a skill. A feat with this trait can be selected when a class grants a skill feat or general feat. Archetype feats with the skill trait can be selected in place of a skill feat if you have that archetype’s dedication feat.",
@@ -329,18 +406,111 @@
         "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6466"
       },
       {
-        "id": "feat-1797834307295-qgzrfpu0pfd",
-        "name": "Goblin Scuttle",
-        "category": "Class",
-        "level": 1,
-        "description": "You take advantage of your ally's movement to adjust your position. You Step.",
-        "catalogId": "goblin-scuttle-52e2e15e1edf48a280cdd43a15b37662",
-        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4441",
+        "catalogId": "marshal-dedication-4d4260050bca4bcda654031a5fbe87a2",
+        "category": "Archetype",
+        "description": "You’ve combined your social skills and combat training to become a talented combat leader. Choose Diplomacy or Intimidation. You become trained in that skill or become an expert if you were already trained in it. In addition, while you’re conscious, you’re surrounded by a marshal’s aura in a 15-foot emanation. Your aura has the emotion, mental, and visual traits and grants you and allies in the aura a +1 status bonus to saving throws against fear.",
+        "id": "feat-1797898735769-ighx2evfrr",
         "importedFields": {
-          "Action Cost": "Reaction",
-          "Description": "You take advantage of your ally's movement to adjust your position. You Step.",
-          "Traits": "Goblin",
-          "Trigger": "An ally ends a move action adjacent to you"
+          "Archetype": "Marshal",
+          "Dedication": "Each archetype’s dedication feat represents your character’s dedicated effort learning a new set of abilities, making it impossible to split your focus and pursue another archetype at the same time. Once you take a dedication feat, you can’t select a different dedication feat until you complete your dedication by taking two other feats from your current archetype. You can’t retrain a dedication feat as long as you have any other feats from that archetype.",
+          "Description": "You’ve combined your social skills and combat training to become a talented combat leader. Choose Diplomacy or Intimidation. You become trained in that skill or become an expert if you were already trained in it. In addition, while you’re conscious, you’re surrounded by a marshal’s aura in a 15-foot emanation. Your aura has the emotion, mental, and visual traits and grants you and allies in the aura a +1 status bonus to saving throws against fear.",
+          "Prerequisites": "trained in Diplomacy or Intimidation; trained in martial weapons",
+          "Traits": "Archetype, Dedication"
+        },
+        "level": 2,
+        "name": "Marshal Dedication",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6351"
+      },
+      {
+        "catalogId": "fleet-5f17d87b65e4430684d46688c3d2e456",
+        "category": "General",
+        "description": "You move more quickly on foot. Your Speed increases by 5 feet.",
+        "id": "feat-1797899182624-w6z1j7vvn7e",
+        "importedFields": {
+          "Description": "You move more quickly on foot. Your Speed increases by 5 feet.",
+          "General": "A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat.",
+          "Traits": "General"
+        },
+        "level": 3,
+        "name": "Fleet",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5150"
+      },
+      {
+        "id": "feat-1797902483222-6y7n2siokqo",
+        "name": "Twitchy",
+        "category": "Ancestry",
+        "level": 3,
+        "description": "You are naturally suspicious and wary of danger, especially when you suspect someone might be leading you into an ambush. You gain a +1 circumstance bonus to AC and saves against hazards, and to all of your initiative rolls. If at least one of your opponents is using Deception or Diplomacy to determine their initiative, your bonus to initiative from this feat increases to +4.",
+        "catalogId": "twitchy-6d51c4c19a014c65b2a03f8d1e5643a1",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1424",
+        "importedFields": {
+          "Description": "You are naturally suspicious and wary of danger, especially when you suspect someone might be leading you into an ambush. You gain a +1 circumstance bonus to AC and saves against hazards, and to all of your initiative rolls. If at least one of your opponents is using Deception or Diplomacy to determine their initiative, your bonus to initiative from this feat increases to +4.",
+          "Goblin": "A creature with this trait is a small, frantic goblinoid. Goblins tend to have darkvision. An ability with this trait can be used or chosen only by goblins. A weapon with this trait is created and used by goblins.",
+          "Traits": "Goblin"
+        }
+      },
+      {
+        "id": "feat-1797902518565-av3jfdu3t9b",
+        "name": "Quick Repair",
+        "category": "General",
+        "level": 4,
+        "description": "For you, the Repair activity loses the exploration trait and takes 1 minute instead of 10 minutes. If you're a master in Crafting, it takes 3 actions. If you're legendary, it takes 1 action.",
+        "catalogId": "quick-repair-90fe4d2e707b4ab6abf8a3921185e538",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5198",
+        "importedFields": {
+          "Description": "For you, the Repair activity loses the exploration trait and takes 1 minute instead of 10 minutes. If you're a master in Crafting, it takes 3 actions. If you're legendary, it takes 1 action.",
+          "General": "A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat.",
+          "Prerequisites": "trained in Crafting",
+          "Skill": "A general feat with the skill trait improves your skills and their actions or gives you new actions for a skill. A feat with this trait can be selected when a class grants a skill feat or general feat. Archetype feats with the skill trait can be selected in place of a skill feat if you have that archetype’s dedication feat.",
+          "Traits": "General, Skill"
+        }
+      },
+      {
+        "id": "feat-1797902522146-ywl7mmir9m",
+        "name": "Adaptive Stratagem",
+        "category": "Class",
+        "level": 4,
+        "description": "Your constant training and strong bond with your allies allow you to change tactics on the fly. Replace one of your prepared expert, mobility, or offensive tactics with another tactic in your folio.",
+        "catalogId": "adaptive-stratagem-52c95b2b4e1b4158bc4fb971c9dfb38c",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=7797",
+        "importedFields": {
+          "Action Cost": "Free Action",
+          "Description": "Your constant training and strong bond with your allies allow you to change tactics on the fly. Replace one of your prepared expert, mobility, or offensive tactics with another tactic in your folio.",
+          "Traits": "Commander",
+          "Trigger": "You roll initiative."
+        }
+      },
+      {
+        "id": "feat-1797902525114-zlkdjgl3e8n",
+        "name": "Snap Out of It!",
+        "category": "Archetype",
+        "level": 4,
+        "description": "You give a quick shout, hoping to shake the fog clouding your ally’s thoughts. Choose one target ally in your marshal’s aura who is affected by a mental effect that allowed a Will save and has a duration of no longer than 1 minute. That ally can immediately attempt a Will save with a +1 circumstance bonus against the effect’s DC, ending the effect on a success. This can’t end the effect for any creatures other than your target ally. Regardless of the result of the save, your ally is temporarily immune to Snap Out of It! for 10 minutes.",
+        "catalogId": "snap-out-of-it-fae49d2bbfd94807b5f1d0ed16418db6",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=6354",
+        "importedFields": {
+          "Action Cost": "1 Action",
+          "Archetype": "Marshal",
+          "Auditory": "Auditory actions and effects rely on sound. An action with the auditory trait can be successfully performed only if the creature using the action can speak or otherwise produce the required sounds. A spell or effect with the auditory trait has its effect only if the target can hear it. This applies only to sound-based parts of the effect, as determined by the GM. This is different from a sonic effect, which still affects targets who can’t hear it (such as deaf targets) as long as the effect itself makes sound.",
+          "Description": "You give a quick shout, hoping to shake the fog clouding your ally’s thoughts. Choose one target ally in your marshal’s aura who is affected by a mental effect that allowed a Will save and has a duration of no longer than 1 minute. That ally can immediately attempt a Will save with a +1 circumstance bonus against the effect’s DC, ending the effect on a success. This can’t end the effect for any creatures other than your target ally. Regardless of the result of the save, your ally is temporarily immune to Snap Out of It! for 10 minutes.",
+          "Emotion": "This effect alters a creature’s emotions. Effects with this trait always have the mental trait as well. Creatures with special training or that have mechanical or artificial intelligence are immune to emotion effects.",
+          "Mental": "A mental effect can alter the target’s mind. It has no effect on an object or a mindless creature.",
+          "Prerequisites": "Marshal Dedication",
+          "Traits": "Archetype, Auditory, Emotion, Mental"
+        }
+      },
+      {
+        "id": "feat-1797902538918-uwkpm53ub7",
+        "name": "Twitchy",
+        "category": "Ancestry",
+        "level": 5,
+        "description": "You are naturally suspicious and wary of danger, especially when you suspect someone might be leading you into an ambush. You gain a +1 circumstance bonus to AC and saves against hazards, and to all of your initiative rolls. If at least one of your opponents is using Deception or Diplomacy to determine their initiative, your bonus to initiative from this feat increases to +4.",
+        "catalogId": "twitchy-6d51c4c19a014c65b2a03f8d1e5643a1",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1424",
+        "importedFields": {
+          "Description": "You are naturally suspicious and wary of danger, especially when you suspect someone might be leading you into an ambush. You gain a +1 circumstance bonus to AC and saves against hazards, and to all of your initiative rolls. If at least one of your opponents is using Deception or Diplomacy to determine their initiative, your bonus to initiative from this feat increases to +4.",
+          "Goblin": "A creature with this trait is a small, frantic goblinoid. Goblins tend to have darkvision. An ability with this trait can be used or chosen only by goblins. A weapon with this trait is created and used by goblins.",
+          "Traits": "Goblin"
         }
       }
     ],
@@ -422,6 +592,27 @@
         "name": "Teeth",
         "notes": "You have filed your teeth into jagged points and have an unusually powerful jaw, making your mouth a dangerous weapon. If you’re an irongut goblin, you gain a jaws unarmed attack that deals 1d4 piercing damage, and if you’re a razortooth goblin, your jaws unarmed attack deals 1d8 piercing damage and loses the finesse trait. Whenever you score a critical hit with your jaws unarmed attack, your target takes 1 persistent bleed damage per weapon damage die.",
         "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=1000"
+      },
+      {
+        "acBonus": 0,
+        "acBonusType": "item",
+        "attackBonus": 0,
+        "attackBonusType": "item",
+        "catalogId": "repair-toolkit-13e5f827f7704744aaed66ed4f63c2fd",
+        "category": "Other",
+        "damage": "",
+        "dexCap": "",
+        "equipped": true,
+        "id": "equipment-1797900257183-f34q6u6fzvg",
+        "importedFields": {
+          "Bulk": "—",
+          "Description": "A repair toolkit allows you to perform simple repairs while traveling. It contains a portable anvil, tongs, woodworking tools, a whetstone, and oils for conditioning leather and wood. You can use a repair toolkit to Repair items using the Crafting skill. You can draw and replace a worn repair toolkit as part of the action that uses it.",
+          "Hands": "2;",
+          "Price": "2 gp"
+        },
+        "name": "Repair Toolkit",
+        "notes": "A repair toolkit allows you to perform simple repairs while traveling. It contains a portable anvil, tongs, woodworking tools, a whetstone, and oils for conditioning leather and wood. You can use a repair toolkit to Repair items using the Crafting skill. You can draw and replace a worn repair toolkit as part of the action that uses it.",
+        "sourceUrl": "https://2e.aonprd.com/Equipment.aspx?ID=2747"
       }
     ],
     "skills": [
@@ -459,19 +650,19 @@
         "ability": "CHA",
         "id": "skill-1797805919089-ye7y64kz1tc",
         "name": "Diplomacy",
-        "proficiency": "trained"
+        "proficiency": "expert"
       },
       {
         "ability": "CHA",
         "id": "skill-1797805919089-f51he2mwvx",
         "name": "Intimidation",
-        "proficiency": "trained"
+        "proficiency": "expert"
       },
       {
         "ability": "WIS",
         "id": "skill-1797805919089-j9r97h4vaw",
         "name": "Medicine",
-        "proficiency": "trained"
+        "proficiency": "expert"
       },
       {
         "ability": "WIS",
@@ -525,7 +716,7 @@
         "ability": "INT",
         "id": "skill-1797805984335-3qjprsbqzvr",
         "name": "Warfare Lore",
-        "proficiency": "trained"
+        "proficiency": "expert"
       }
     ],
     "classResources": [],
@@ -550,7 +741,7 @@
         "name": "Banner"
       }
     ],
-    "notes": "<details>\n<summary>Character Description</summary>\nA very old grumpy goblin who likes to boss his team around, literally cracking the whip at every opportunity he gets. Somehow he manages to be the face of the group. Perhaps he's inspired by his time as a mercenary with Tûr Whitelegs, where he adopted his name.\nInvest in Intelligence, Charisma, & Dexterity\n</details>\n\n<details>\n<summary>Treat Wounds Note</summary>\nYou spend 10 minutes treating one injured living creature (targeting yourself, if you so choose). The target is then temporarily immune to Treat Wounds actions for 1 hour, but this interval overlaps with the time you spent treating (so a patient can be treated once per hour, not once per 70 minutes).\n\nThe Medicine check DC is usually 15, though the GM might adjust it based on the circumstances, such as treating a patient outside in a storm, or treating magically cursed wounds. If you're an expert in Medicine, you can instead attempt a DC 20 check to increase the Hit Points regained by 10; if you're a master of Medicine, you can instead attempt a DC 30 check to increase the Hit Points regained by 30; and if you're legendary, you can instead attempt a DC 40 check to increase the Hit Points regained by 50. The damage dealt on a critical failure remains the same.\n\nIf you succeed at your check, you can continue treating the target to grant additional healing. If you treat it for a total of 1 hour, double the Hit Points it regains from Treat Wounds.\n\nThe result of your Medicine check determines how many Hit Points the target regains.\n\n| Proficiency | DC | Success | Crit Success |\n| --- | --- | --- | --- |\n| Trained | 15 | 2d8 | 4d8 |\n| Expert | 20 | 2d8+10 | 4d8+10 |\n| Master | 30 | 2d8+30 | 4d8+30 |\n| Legendary | 40 | 2d8+50 | 4d8+50 |\n</details>\n\n---\n<details>\n<summary>Session 1: 01/03/27</summary>\nNotes here\n</details>\n",
+    "notes": "<details>\n<summary>Character Description</summary>\nA very old grumpy goblin who likes to boss his team around, literally cracking the whip at every opportunity he gets. Somehow he manages to be the face of the group. Perhaps he's inspired by his time as a mercenary with Tûr Whitelegs, where he adopted his name.\nInvest in Intelligence, Charisma, & Dexterity\n<details>\n<summary>Level Up Notes</summary>\nLevel 3: Expert in Medicine\nLevel 5: Expert in Intimidation\nLevel 5: Boosts: Int, Con, Char, Str\n</details>\n</details>\n\n<details>\n<summary>Action Notes</summary>\n<details>\n<summary>Repair (1 minute)</summary>\nYou spend 10 minutes attempting to fix a damaged item, placing the item on a stable surface and using the repair toolkit with both hands. Roll a Crafting check. The GM sets the DC, but it's usually about the same DC to Repair a given item as it is to Craft it in the first place. You can't Repair a destroyed item.\n\nCritical Success You restore 10 Hit Points to the item, plus an additional 10 Hit Points per proficiency rank you have in Crafting (a total of 20 HP if you're trained, 30 HP if you're an expert, 40 HP if you're a master, or 50 HP if you're legendary).\nSuccess You restore 5 Hit Points to the item, plus an additional 5 per proficiency rank you have in Crafting (for a total of 10 HP if you are trained, 15 HP if you're an expert, 20 HP if you're a master, or 25 HP if you're legendary).\nCritical Failure You deal 2d6 damage to the item. Apply the item's Hardness to this damage.\n</details>\n<details>\n<summary>Treat Wounds (10 minutes)</summary>\nYou spend 10 minutes treating one injured living creature (targeting yourself, if you so choose). The target is then temporarily immune to Treat Wounds actions for 1 hour, but this interval overlaps with the time you spent treating (so a patient can be treated once per hour, not once per 70 minutes).\n\nThe Medicine check DC is usually 15, though the GM might adjust it based on the circumstances, such as treating a patient outside in a storm, or treating magically cursed wounds. If you're an expert in Medicine, you can instead attempt a DC 20 check to increase the Hit Points regained by 10; if you're a master of Medicine, you can instead attempt a DC 30 check to increase the Hit Points regained by 30; and if you're legendary, you can instead attempt a DC 40 check to increase the Hit Points regained by 50. The damage dealt on a critical failure remains the same.\n\nIf you succeed at your check, you can continue treating the target to grant additional healing. If you treat it for a total of 1 hour, double the Hit Points it regains from Treat Wounds.\n\nThe result of your Medicine check determines how many Hit Points the target regains.\n\n| Proficiency | DC | Success | Crit Success |\n| --- | --- | --- | --- |\n| Trained | 15 | 2d8 | 4d8 |\n| Expert | 20 | 2d8+10 | 4d8+10 |\n| Master | 30 | 2d8+30 | 4d8+30 |\n| Legendary | 40 | 2d8+50 | 4d8+50 |\n</details>\n</details>\n\n---\n<details>\n<summary>Session 1: 01/03/27</summary>\nNotes here\n</details>\n",
     "actionFieldsAdded": true,
     "attackMapFieldsAdded": true,
     "dashboardPanels": [
@@ -559,7 +750,7 @@
         "title": "Health",
         "widgets": [
           {
-            "display": "cards",
+            "display": "table",
             "fields": [
               "current",
               "maximum",
@@ -581,7 +772,11 @@
               "Fortitude",
               "Reflex",
               "Will",
-              "Perception"
+              "Perception",
+              "initiative",
+              "initiativeSource",
+              "initiativeBaseOverride",
+              "initiativeModifiers"
             ],
             "id": "widget-f8d9a4ca-d162-43a0-97c0-becb06922726",
             "source": "defenses"
@@ -639,6 +834,16 @@
         "title": "Actions",
         "widgets": [
           {
+            "cardOrder": [
+              "action-1797805405265-36309rokj2a",
+              "action-1797831191616-02dv6emlk812",
+              "action-1797899025847-d7hltfl4uzn",
+              "action-1797831301475-cvwdn01w6wl",
+              "action-1797831618483-pbkgief3ht",
+              "action-1797833426789-0qdeapdqhhdi",
+              "action-1797833792186-1606x7jdqac",
+              "action-1797834313085-sgyvfnh6y6"
+            ],
             "collapsedFields": [
               "name",
               "actionCost"
@@ -654,20 +859,20 @@
             "source": "actions"
           },
           {
-            "id": "widget-1797834403384-a4583q8342p",
-            "source": "tactics",
-            "display": "cards",
-            "fields": [
-              "name",
-              "selectedToday",
-              "actionCost",
-              "description"
-            ],
             "collapsedFields": [
               "name",
               "selectedToday",
               "actionCost"
-            ]
+            ],
+            "display": "cards",
+            "fields": [
+              "selectedToday",
+              "name",
+              "actionCost",
+              "description"
+            ],
+            "id": "widget-1797834403384-a4583q8342p",
+            "source": "tactics"
           }
         ]
       },
@@ -727,7 +932,8 @@
             "display": "table",
             "fields": [
               "bonus",
-              "name"
+              "name",
+              "proficiency"
             ],
             "id": "widget-1797805919089-3tkcfobg0fa",
             "source": "skills"
@@ -759,6 +965,7 @@
       }
     ],
     "id": "",
+    "initiativeFieldsAdded": true,
     "notesPanelAdded": true,
     "skillsInitialized": true,
     "themeColor": "#015626"
@@ -857,5 +1064,5 @@
     }
   ],
   "createdAt": "2026-12-08T02:51:21.945458+00:00",
-  "updatedAt": "2026-12-21T06:27:24.577913+00:00"
+  "updatedAt": "2026-12-22T01:22:48.369743+00:00"
 }

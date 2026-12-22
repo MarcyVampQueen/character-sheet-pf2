@@ -14,12 +14,14 @@ import {
   defaultWidget,
   defenseBonus,
   getGroup,
+  initiativeBonus,
   linkedActionFeat,
   maximumHP,
   normalizeCharacter,
   orderedCardEntries,
   prepareActionFields,
   prepareAttackMapFields,
+  prepareInitiativeFields,
   prepareSkills,
   readFieldValue,
   reorderCards,
@@ -240,6 +242,67 @@ test("skill totals combine proficiency, conditions and equipped typed modifiers"
   assert.equal(skillBonus(data, { name: "Medicine", proficiency: "untrained" }), 3);
   assert.equal(skillBonus(data, { name: "Farming Lore", ability: "INT", proficiency: "trained" }), 7);
   assert.equal(skillBonus({ ...data, conditions: ["Enfeebled 3"] }, { name: "Athletics", proficiency: "untrained" }), 4);
+});
+
+test("initiative defaults to Perception and stacks typed bonuses with initiative penalties", () => {
+  const data = {
+    ...character,
+    level: 5,
+    abilities: { WIS: 14 },
+    proficiency: { Perception: "trained" },
+    conditions: ["Deafened", "Frightened 1"],
+    effects: [{ active: true, modifiers: [
+      { target: "perception", value: 2, type: "status" },
+      { target: "initiative", value: 1, type: "circumstance" },
+    ] }],
+  };
+  assert.equal(defenseBonus(data, "Perception"), 10);
+  assert.equal(initiativeBonus(data), 10);
+  assert.equal(initiativeBonus({ ...data, conditions: ["Deafened"] }), 10);
+  assert.equal(initiativeBonus({ ...data, initiative: { baseOverride: 0, modifiers: [
+    { value: 3, type: "status" }, { value: 1, type: "item" }, { value: 1, type: "status" },
+  ] } }), 3);
+  assert.equal(initiativeBonus({ ...data, initiative: { baseOverride: -4 } }), -3);
+});
+
+test("skill initiative applies skill modifiers and initiative modifiers together without double stacking", () => {
+  const skill = { id: "stealth", name: "Stealth", ability: "DEX", proficiency: "expert", otherBonus: -1 };
+  const data = {
+    ...character,
+    level: 5,
+    abilities: { DEX: 16 },
+    skills: [skill],
+    conditions: ["Frightened 2", "Deafened"],
+    equipment: [{ equipped: true, skillBonuses: [{ skill: "Stealth", value: 2, type: "item" }] }],
+    effects: [{ active: true, modifiers: [
+      { target: "skills", value: 1, type: "status" },
+      { target: "initiative", value: 2, type: "status" },
+      { target: "initiative", value: 1, type: "circumstance" },
+    ] }, { active: false, modifiers: [{ target: "initiative", value: 99, type: "status" }] }],
+    initiative: { source: "skill:stealth", modifiers: [
+      { value: 3, type: "status" }, { value: 1, type: "item" },
+    ] },
+  };
+  assert.equal(skillBonus(data, skill), 12);
+  assert.equal(initiativeBonus(data), 15);
+  assert.equal(initiativeBonus({ ...data, initiative: { ...data.initiative, baseOverride: 0 } }), 3);
+  assert.equal(initiativeBonus({ ...data, skills: [] }), null);
+  assert.equal(initiativeBonus({ ...data, initiative: { source: "skill:missing", baseOverride: 5 } }), null);
+});
+
+test("initiative fields are added once to existing defense panels", () => {
+  const data = { dashboardPanels: [{ widgets: [
+    { source: "defenses", fields: ["Perception"], collapsedFields: ["Perception"] },
+    { source: "skills", fields: ["name"] },
+  ] }] };
+  const prepared = prepareInitiativeFields(data);
+  assert.deepEqual(prepared.dashboardPanels[0].widgets[0].fields,
+    ["Perception", "initiative", "initiativeSource", "initiativeBaseOverride", "initiativeModifiers"]);
+  assert.deepEqual(prepared.dashboardPanels[0].widgets[0].collapsedFields, ["Perception", "initiative"]);
+  assert.deepEqual(prepared.dashboardPanels[0].widgets[1].fields, ["name"]);
+  const edited = { ...prepared, dashboardPanels: [{ widgets: [{ source: "defenses", fields: ["AC"] }] }] };
+  assert.equal(prepareInitiativeFields(edited), edited);
+  assert.deepEqual(data.dashboardPanels[0].widgets[0].fields, ["Perception"]);
 });
 
 test("active effects apply typed modifiers to broad and individual targets", () => {

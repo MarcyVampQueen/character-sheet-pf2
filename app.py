@@ -63,6 +63,7 @@ def default_character_data():
             "ancestryHp": None,
             "classHpPerLevel": None,
         },
+        "initiative": {"source": "perception", "baseOverride": "", "modifiers": []},
         "conditions": [],
         "attacks": [],
         "actions": [],

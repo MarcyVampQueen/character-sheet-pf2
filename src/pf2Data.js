@@ -150,15 +150,22 @@ export function armorClass(data) {
     + stackingBonus(modifiers, "acBonus", "acBonusType");
 }
 
-export function defenseBonus(data, defense) {
+function defenseComponents(data, defense) {
   const ability = abilityForDefense[defense];
   const target = defense === "Perception" ? "perception" : "save";
   const targets = defense === "Perception" ? ["perception"] : ["saves", `save:${defense}`];
-  return abilityModifier(data.abilities?.[ability]) + proficiencyBonus(data.level, data.proficiency?.[defense] || "untrained")
-    + stackingBonus([
+  return {
+    base: abilityModifier(data.abilities?.[ability]) + proficiencyBonus(data.level, data.proficiency?.[defense] || "untrained"),
+    modifiers: [
       { value: conditionPenalties(data, target, ability).status, type: "status" },
       ...effectModifiers(data, targets),
-    ], "value", "type");
+    ],
+  };
+}
+
+export function defenseBonus(data, defense) {
+  const { base, modifiers } = defenseComponents(data, defense);
+  return base + stackingBonus(modifiers, "value", "type");
 }
 
 function linkedWeapon(data, attack) {
@@ -234,7 +241,7 @@ export function attackBonuses(data, attack) {
   return [base, base - penalty, base - penalty * 2];
 }
 
-export function skillBonus(data, item) {
+function skillComponents(data, item) {
   const ability = item.ability || SKILL_ABILITIES[item.name] || "INT";
   const name = (item.name || "").trim().toLowerCase();
   const modifiers = (data.equipment || [])
@@ -242,14 +249,41 @@ export function skillBonus(data, item) {
     .flatMap((entry) => (entry.skillBonuses || [])
       .filter((bonus) => bonus.skill === "*" || (name && bonus.skill?.trim().toLowerCase() === name)));
   const penalties = conditionPenalties(data, "skill", ability);
-  return abilityModifier(data.abilities?.[ability])
-    + proficiencyBonus(data.level, item.proficiency || "untrained")
-    + stackingBonus([
+  return {
+    base: abilityModifier(data.abilities?.[ability]) + proficiencyBonus(data.level, item.proficiency || "untrained"),
+    modifiers: [
       ...modifiers,
       { value: penalties.status, type: "status" },
       ...effectModifiers(data, ["skills", ...(item.id ? [`skill:${item.id}`] : [])]),
-    ], "value", "type")
-    + Number(item.otherBonus || 0);
+    ],
+    otherBonus: Number(item.otherBonus || 0),
+  };
+}
+
+export function skillBonus(data, item) {
+  const { base, modifiers, otherBonus } = skillComponents(data, item);
+  return base + stackingBonus(modifiers, "value", "type") + otherBonus;
+}
+
+export function initiativeBonus(data) {
+  const initiative = data.initiative || {};
+  const source = initiative.source || "perception";
+  const skill = source.startsWith("skill:")
+    ? (data.skills || []).find((entry) => entry.id === source.slice(6))
+    : undefined;
+  if (source !== "perception" && !skill) return null;
+  const components = skill ? skillComponents(data, skill) : defenseComponents(data, "Perception");
+  const override = initiative.baseOverride;
+  const hasOverride = override !== "" && override !== null && override !== undefined;
+  const base = hasOverride ? Number(override) : components.base;
+  if (!Number.isFinite(base)) return null;
+  const deafened = source === "perception" && Object.hasOwn(conditionValues(data), "deafened") ? -2 : 0;
+  return base + (components.otherBonus || 0) + stackingBonus([
+    ...components.modifiers,
+    { value: deafened, type: "status" },
+    ...(initiative.modifiers || []),
+    ...effectModifiers(data, ["initiative"]),
+  ], "value", "type");
 }
 
 export function linkedActionFeat(data, action) {
@@ -340,6 +374,19 @@ const equipmentOptions = (data) => (data.equipment || [])
   .filter(({ item }) => item.equipped && item.category === "Weapon")
   .map(({ item, id }) => ({ value: id, label: item.name || "Unnamed weapon" }))
   .concat([{ value: "", label: "No linked weapon" }]);
+const initiativeSourceOptions = (data) => {
+  const options = [
+    { value: "perception", label: "Perception" },
+    ...(data.skills || []).filter((skill) => skill.id).map((skill) => ({
+      value: `skill:${skill.id}`, label: skill.name || "Unnamed skill",
+    })),
+  ];
+  const source = data.initiative?.source;
+  if (source && !options.some((option) => option.value === source)) {
+    options.push({ value: source, label: "Selected skill unavailable" });
+  }
+  return options;
+};
 
 export const DATA_GROUPS = [
   {
@@ -393,7 +440,7 @@ export const DATA_GROUPS = [
     label: "Defenses and saves",
     kind: "scalar",
     defaultStyle: "rows",
-    defaultFields: ["AC", "AC-proficiency", "Fortitude", "Reflex", "Will", "Perception"],
+    defaultFields: ["AC", "AC-proficiency", "Fortitude", "Reflex", "Will", "Perception", "initiative", "initiativeSource", "initiativeBaseOverride", "initiativeModifiers"],
     fields: [
       field("AC", "Armor Class", { read: armorClass }),
       field("AC-proficiency", "AC proficiency", { path: "proficiency.AC", editor: "select", options: proficiencyOptions }),
@@ -401,6 +448,10 @@ export const DATA_GROUPS = [
         read: (data) => defenseBonus(data, defense),
         format: signed,
       })),
+      field("initiative", "Initiative modifier", { read: initiativeBonus, format: (value) => value === null ? "Unavailable: check the initiative basis and base override" : signed(value) }),
+      field("initiativeSource", "Initiative basis", { path: "initiative.source", editor: "select", options: initiativeSourceOptions }),
+      field("initiativeBaseOverride", "Initiative base override (ability + proficiency)", { path: "initiative.baseOverride", editor: "number" }),
+      field("initiativeModifiers", "Initiative modifiers", { path: "initiative.modifiers", editor: "initiative-modifiers" }),
       ...["Fortitude", "Reflex", "Will", "Perception"].map((defense) => field(`${defense}-proficiency`, `${defense} proficiency`, {
         path: `proficiency.${defense}`, editor: "select", options: proficiencyOptions,
       })),
@@ -733,6 +784,27 @@ export function prepareAttackMapFields(data) {
     }),
   }));
   return { ...data, dashboardPanels, attackMapFieldsAdded: true };
+}
+
+export function prepareInitiativeFields(data) {
+  if (data.initiativeFieldsAdded) return data;
+  const fields = ["initiative", "initiativeSource", "initiativeBaseOverride", "initiativeModifiers"];
+  return {
+    ...data,
+    dashboardPanels: (data.dashboardPanels || []).map((panel) => ({
+      ...panel,
+      widgets: (panel.widgets || []).map((widget) => widget.source === "defenses"
+        ? {
+          ...widget,
+          fields: [...new Set([...(widget.fields || []), ...fields])],
+          ...(widget.collapsedFields?.includes("Perception")
+            ? { collapsedFields: [...new Set([...widget.collapsedFields, "initiative"])] }
+            : {}),
+        }
+        : widget),
+    })),
+    initiativeFieldsAdded: true,
+  };
 }
 
 export function prepareSkills(data) {

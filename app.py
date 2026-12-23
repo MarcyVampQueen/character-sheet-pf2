@@ -71,6 +71,7 @@ def default_character_data():
         "tactics": [],
         "feats": [],
         "spells": [],
+        "impulses": [],
         "items": [],
         "equipment": [],
         "skills": [],
@@ -99,7 +100,7 @@ def default_layout():
         {"i": "feats", "x": 0, "y": 10, "w": 6, "h": 4},
         {"i": "equipment", "x": 6, "y": 10, "w": 6, "h": 4},
         {"i": "skills", "x": 0, "y": 14, "w": 12, "h": 8},
-        {"i": "notes", "x": 0, "y": 22, "w": 12, "h": 10, "minH": 10},
+        {"i": "notes", "x": 0, "y": 22, "w": 12, "h": 10},
     ]
 
 
@@ -304,6 +305,8 @@ def create_catalog_entry():
         "sourceUrl": payload.get("sourceUrl"),
         "createdAt": timestamp(),
     }
+    if "ability" in payload:
+        entry["ability"] = payload["ability"]
     entries.insert(0, entry)
     atomic_json_write(CATALOG_FILE, entries)
     return jsonify(entry), 201
@@ -330,7 +333,7 @@ def read_catalog():
 def validate_catalog_payload(payload):
     if not isinstance(payload, dict) or not isinstance(payload.get("name"), str) or not payload["name"].strip():
         return "A name is required."
-    if not isinstance(payload.get("category", "item"), str) or payload.get("category", "item") not in {"item", "spell", "feat", "action", "tactic", "condition"}:
+    if not isinstance(payload.get("category", "item"), str) or payload.get("category", "item") not in {"item", "spell", "impulse", "feat", "action", "tactic", "condition"}:
         return "Choose a valid category."
     fields = payload.get("fields", {})
     if not isinstance(fields, dict) or any(
@@ -341,6 +344,24 @@ def validate_catalog_payload(payload):
     source_url = payload.get("sourceUrl")
     if source_url is not None and not isinstance(source_url, str):
         return "The source URL must be text."
+    ability = payload.get("ability")
+    if ability is not None:
+        if not isinstance(ability, dict) or ability.get("mode") not in {"spell", "cantrip", "focus", "impulse"}:
+            return "Choose a valid ability scaling basis."
+        if not isinstance(ability.get("components"), list) or not all(
+            isinstance(component, dict)
+            and all(isinstance(component.get(key), str) for key in ("id", "label", "kind", "base", "interval", "increment"))
+            and component["kind"] in {"value", "resistance"}
+            and isinstance(component.get("changes"), list)
+            and all(isinstance(change, dict) and all(isinstance(change.get(key), str) for key in ("id", "at", "value"))
+                    for change in component["changes"])
+            for component in ability["components"]
+        ):
+            return "Ability scaling entries are invalid."
+        if not isinstance(ability.get("base"), (str, int)) or not all(
+            isinstance(ability.get(key, ""), str) for key in ("actionCost", "duration")
+        ):
+            return "Ability scaling settings are invalid."
     return None
 
 
@@ -374,6 +395,8 @@ def manage_catalog_entry(entry_id):
         "fields": payload.get("fields", {}),
         "sourceUrl": payload.get("sourceUrl"),
     }
+    if "ability" in payload:
+        updated["ability"] = payload["ability"]
     entries[index] = updated
     atomic_json_write(CATALOG_FILE, entries)
     return jsonify(updated)

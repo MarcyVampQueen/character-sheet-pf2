@@ -54,6 +54,34 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.json["category"], "tactic")
 
+    def test_impulses_are_independent_catalog_entries(self):
+        response = self.client.post("/api/catalog", json={"name": "Test impulse", "category": "impulse", "fields": {}})
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json["category"], "impulse")
+        entry_id = response.json["id"]
+        response = self.client.put(f"/api/catalog/{entry_id}", json={"name": "Test impulse", "category": "impulse", "fields": {}})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.get("/api/catalog").json[0]["category"], "impulse")
+
+    def test_ability_scaling_round_trips_and_invalid_data_is_rejected(self):
+        ability = {
+            "mode": "impulse", "base": 1, "actionCost": "1 action", "duration": "1 minute",
+            "components": [{"id": "fire", "label": "fire", "kind": "resistance", "base": "2",
+                            "interval": "2", "increment": "1", "changes": []}],
+        }
+        created = self.client.post("/api/catalog", json={"name": "Balm", "category": "feat", "ability": ability})
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(created.json["ability"], ability)
+        entry_id = created.json["id"]
+        updated = self.client.put(f"/api/catalog/{entry_id}", json={
+            "name": "Balm", "category": "feat", "fields": {}, "ability": ability,
+        })
+        self.assertEqual(updated.json["ability"], ability)
+        self.assertEqual(self.client.put(f"/api/catalog/{entry_id}", json={
+            "name": "Balm", "category": "feat", "ability": {"mode": "impulse", "components": [None]},
+        }).status_code, 400)
+        self.assertEqual(self.client.get("/api/catalog").json[0]["ability"], ability)
+
     def test_invalid_edits_and_duplicate_ids_do_not_modify_catalog(self):
         entries = [{"id": "same", "name": "One"}, {"id": "same", "name": "Two"}]
         self.catalog.write_text(json.dumps(entries))

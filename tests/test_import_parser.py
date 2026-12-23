@@ -79,6 +79,12 @@ class AonImportParserTests(unittest.TestCase):
         self.assertIn({"label": "Action Cost", "value": "Two Actions"}, result["fields"])
         self.assertIn({"label": "Description", "value": "You call for a careful retreat."}, result["fields"])
 
+    def test_impulse_import_preserves_its_own_category(self):
+        html = '<html><head><title>Test Impulse - Archives</title></head><body><div id="main"><h1 class="title">Test Impulse</h1><p>Details.</p></div></body></html>'
+        result = parse_aon_entry(html, "impulse", "https://2e.aonprd.com/Feats.aspx?ID=1")
+        self.assertEqual(result["category"], "impulse")
+        self.assertEqual(result["title"], "Test Impulse")
+
 
 if __name__ == "__main__":
     unittest.main()

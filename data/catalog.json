@@ -1,5 +1,249 @@
 [
   {
+    "id": "ocean-s-balm-b72a93d601094d53a1afc8305d217568",
+    "category": "impulse",
+    "name": "Ocean's Balm",
+    "fields": {
+      "Action Cost": "Single Action",
+      "Description": "A blessing of the living sea salves wounds and douses flames. Touch a willing living creature. It regains 1d8 Hit Points and gains resistance 2 to fire for 1 minute. If it has persistent fire damage, it can attempt a flat check to remove it with especially appropriate help. The target is temporarily immune to healing from Ocean's Balm for 10 minutes.",
+      "Healing": "A healing effect restores a creature’s body, typically by restoring Hit Points, but sometimes by removing diseases or other debilitating effects.",
+      "Impulse": "The primary magical actions kineticists use are called impulses. You can use an impulse only if your kinetic aura is active and channeling that element, and only if you have a hand free to shape the elemental flow. The impulse trait means the action has the concentrate trait unless another ability changes this. If an impulse allows you to choose an element, you can choose any element you're channeling, and the impulse gains that element's trait.",
+      "Level (+2)": "The healing increases by 1d8, and the resistance increases by 1. Traits Healing: A healing effect restores a creature’s body, typically by restoring Hit Points, but sometimes by removing diseases or other debilitating effects. Impulse: The primary magical actions kineticists use are called impulses. You can use an impulse only if your kinetic aura is active and channeling that element, and only if you have a hand free to shape the elemental flow. The impulse trait means the action has the concentrate trait unless another ability changes this. If an impulse allows you to choose an element, you can choose any element you're channeling, and the impulse gains that element's trait. Manipulate: You must physically manipulate an item or make gestures to use an action with this trait. Creatures without a suitable appendage can’t perform actions with this trait. Manipulate actions often trigger reactions. Primal: This magic comes from the primal tradition, connecting to the natural world and instinct. Anything with this trait is magical. A creature with this trait is primarily constituted of or has a strong connection to primal magic. Vitality: Effects with this trait heal living creatures with energy from the Forge of Creation, deal vitality energy damage to undead, or manipulate vitality energy. These planes are awash with life energy. Colors are brighter, fires are hotter, noises are louder, and sensations are more intense. At the end of each round, an undead creature takes at least minor vitality environmental damage. In the strongest areas of a vitality plane, they could take moderate or even major vitality damage instead. While this might seem safe for living creatures, vitality planes present a different danger. Living creatures regain an amount of HP each round equal to the environmental damage undead take in the same area. If this would bring the living creature above their maximum HP, any excess becomes temporary HP. Unlike normal, these temporary HP combine with each other, and they last until the creature leaves the plane. If a creature’s temporary HP from a vitality plane ever exceeds its maximum HP, it explodes in a burst of overloaded vitality energy, spreading across the area to birth new souls. Water: Effects with the water trait either manipulate or conjure water. Those that manipulate water have no effect in an area without water. Creatures with this trait consist primarily of water or have a connection to magical water. Planes with this trait are mostly liquid. Visitors who can’t breathe water or reach an air pocket likely drown. The rules for aquatic combat aquatic combat usually apply, including the inability to cast fire spells or use actions with the fire trait. Creatures with a weakness to water take damage equal to double their weakness at the end of each round.",
+      "Manipulate": "You must physically manipulate an item or make gestures to use an action with this trait. Creatures without a suitable appendage can’t perform actions with this trait. Manipulate actions often trigger reactions.",
+      "Primal": "This magic comes from the primal tradition, connecting to the natural world and instinct. Anything with this trait is magical. A creature with this trait is primarily constituted of or has a strong connection to primal magic.",
+      "Traits": "Healing, Impulse, Kineticist, Manipulate, Primal, Vitality, Water",
+      "Vitality": "Effects with this trait heal living creatures with energy from the Forge of Creation, deal vitality energy damage to undead, or manipulate vitality energy. These planes are awash with life energy. Colors are brighter, fires are hotter, noises are louder, and sensations are more intense. At the end of each round, an undead creature takes at least minor vitality environmental damage. In the strongest areas of a vitality plane, they could take moderate or even major vitality damage instead. While this might seem safe for living creatures, vitality planes present a different danger. Living creatures regain an amount of HP each round equal to the environmental damage undead take in the same area. If this would bring the living creature above their maximum HP, any excess becomes temporary HP. Unlike normal, these temporary HP combine with each other, and they last until the creature leaves the plane. If a creature’s temporary HP from a vitality plane ever exceeds its maximum HP, it explodes in a burst of overloaded vitality energy, spreading across the area to birth new souls.",
+      "Water": "Effects with the water trait either manipulate or conjure water. Those that manipulate water have no effect in an area without water. Creatures with this trait consist primarily of water or have a connection to magical water. Planes with this trait are mostly liquid. Visitors who can’t breathe water or reach an air pocket likely drown. The rules for aquatic combat aquatic combat usually apply, including the inability to cast fire spells or use actions with the fire trait. Creatures with a weakness to water take damage equal to double their weakness at the end of each round."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4267",
+    "createdAt": "2026-12-23T22:20:06.544795+00:00",
+    "ability": {
+      "actionCost": "Single Action",
+      "base": 1,
+      "components": [
+        {
+          "base": "1d8",
+          "changes": [],
+          "id": "scaling-1798064447298-42fxmsmnwcd",
+          "increment": "1d8",
+          "interval": "2",
+          "kind": "value",
+          "label": "Healing"
+        },
+        {
+          "base": "2",
+          "changes": [],
+          "id": "scaling-1798064468626-2rhkoclop6n",
+          "increment": "1",
+          "interval": "2",
+          "kind": "resistance",
+          "label": "Fire"
+        }
+      ],
+      "duration": "",
+      "mode": "impulse"
+    }
+  },
+  {
+    "id": "flying-flame-ae87ef514afe4a66a353a573f115f8be",
+    "category": "impulse",
+    "name": "Flying Flame",
+    "fields": {
+      "Action Cost": "2 Actions",
+      "Description": "A Tiny shape of flame appears, taking a form of your choice—such as a bird, an arrow, or a simple sphere. It Flies from you up to 30 feet in a path you choose. Each creature it passes through takes 1d6 fire damage with a basic Reflex save against your class DC. A creature attempts only one save, even if the flame passes through it multiple times.",
+      "Fire": "Effects with the fire trait deal fire damage or either conjure or manipulate fire. Those that manipulate fire have no effect in an area without fire. Creatures with this trait consist primarily of fire or have a connection to magical fire. Planes with this trait are composed of flames that continually burn with no fuel source. Fire planes are extremely hostile to non-fire creatures. Unprotected wood, paper, cloth, and other flammable materials catch fire almost immediately, and creatures wearing unprotected flammable clothing catch fire, typically taking 1d6 persistent fire damage. Extraplanar creatures take moderate environmental fire damage at the end of each round (sometimes minor environmental damage in safer areas, or major or massive damage in even more fiery areas). Ice creatures are extremely uncomfortable on a fire plane, assuming they don’t outright melt in the heat.",
+      "Impulse": "The primary magical actions kineticists use are called impulses. You can use an impulse only if your kinetic aura is active and channeling that element, and only if you have a hand free to shape the elemental flow. The impulse trait means the action has the concentrate trait unless another ability changes this. If an impulse allows you to choose an element, you can choose any element you're channeling, and the impulse gains that element's trait.",
+      "Level (+2)": "The damage increases by 1d6. Traits Fire: Effects with the fire trait deal fire damage or either conjure or manipulate fire. Those that manipulate fire have no effect in an area without fire. Creatures with this trait consist primarily of fire or have a connection to magical fire. Planes with this trait are composed of flames that continually burn with no fuel source. Fire planes are extremely hostile to non-fire creatures. Unprotected wood, paper, cloth, and other flammable materials catch fire almost immediately, and creatures wearing unprotected flammable clothing catch fire, typically taking 1d6 persistent fire damage. Extraplanar creatures take moderate environmental fire damage at the end of each round (sometimes minor environmental damage in safer areas, or major or massive damage in even more fiery areas). Ice creatures are extremely uncomfortable on a fire plane, assuming they don’t outright melt in the heat. Impulse: The primary magical actions kineticists use are called impulses. You can use an impulse only if your kinetic aura is active and channeling that element, and only if you have a hand free to shape the elemental flow. The impulse trait means the action has the concentrate trait unless another ability changes this. If an impulse allows you to choose an element, you can choose any element you're channeling, and the impulse gains that element's trait. Primal: This magic comes from the primal tradition, connecting to the natural world and instinct. Anything with this trait is magical. A creature with this trait is primarily constituted of or has a strong connection to primal magic.",
+      "Primal": "This magic comes from the primal tradition, connecting to the natural world and instinct. Anything with this trait is magical. A creature with this trait is primarily constituted of or has a strong connection to primal magic.",
+      "Traits": "Fire, Impulse, Kineticist, Primal"
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4238",
+    "createdAt": "2026-12-23T22:16:24.662417+00:00",
+    "ability": {
+      "mode": "impulse",
+      "base": 1,
+      "actionCost": "2 Actions",
+      "duration": "",
+      "components": [
+        {
+          "id": "scaling-1798064283971-yzqms146qm",
+          "label": "Damage",
+          "kind": "value",
+          "base": "1d6",
+          "interval": "2",
+          "increment": "1d6",
+          "changes": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "studded-leather-armor-f5a4a34483c2463f8ca3cc0368bc6fdb",
+    "category": "item",
+    "name": "Studded Leather Armor",
+    "fields": {
+      "Price": "3 gp",
+      "AC Bonus": "+2",
+      "Dex Cap": "+3",
+      "Check Penalty": "-1",
+      "Speed Penalty": "0",
+      "Strength": "+1",
+      "Bulk": "1",
+      "Category": "Light",
+      "Group": "Leather",
+      "Leather": "The thick second skin of the armor disperses blunt force to reduce bludgeoning damage. You gain resistance to bludgeoning damage equal to 1 + the value of the armor’s potency rune for medium armor, or 2 + the value of the armor’s potency rune for heavy armor. Specific Magic Armor Autoload Leathers, Devil's Bargain, Fungal Armor, Grisly Brigandine, Hodag Leather, Jerkin of Liberation, Locust Leather, Percher's Jacket, Spangled Rider's Suit, Umbral Armor, Wasp Guard, Winged Terror",
+      "Description": "This leather armor is reinforced with metal studs and sometimes small metal plates, providing most of the flexibility of leather armor with more robust protection."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Armor.aspx?ID=42",
+    "createdAt": "2026-12-23T21:32:04.417200+00:00"
+  },
+  {
+    "id": "breath-control-52b53f75eb624c0b82eed69813569fcb",
+    "category": "feat",
+    "name": "Breath Control",
+    "fields": {
+      "Traits": "General",
+      "General": "A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat.",
+      "Description": "You can breathe even in hazardous or sparse air. You can hold your breath for 25 times as long as usual before suffocating. You gain a +1 circumstance bonus to saving throws against inhaled threats, such as inhaled poisons, and if you roll a success on such a saving throw, you get a critical success instead."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5129&Redirected=1",
+    "createdAt": "2026-12-23T21:24:04.417284+00:00"
+  },
+  {
+    "id": "fire-warden-ab64b01038854b4bbe025a4dcbb92788",
+    "category": "feat",
+    "name": "Fire Warden",
+    "fields": {
+      "Boosts": "Strength or Constitution and 1 Free",
+      "Description": "Whether you fought against fires in the wilderness or in crowded city streets, you've had your fair share of dealing with uncontrolled flames. Battling thick smoke and toxic fumes, you've broken down obstacles to save trapped people from a fiery grave, and you've studied the nature and source of fire itself to try and better learn how to fight it."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Backgrounds.aspx?ID=380",
+    "createdAt": "2026-12-23T21:23:15.852504+00:00"
+  },
+  {
+    "id": "elemental-eyes-ef43925b4a62453ca2de93c3222a8b0c",
+    "category": "feat",
+    "name": "Elemental Eyes",
+    "fields": {
+      "Traits": "Ardande, Ifrit, Oread, Suli, Sylph, Talos, Undine",
+      "Prerequisites": "low-light vision",
+      "Special": "You can select this feat only at 1st level, and you can't retrain into or out of this feat. Traits Ardande: Ardandes are planar scions descended from kizidhar and other beings of elemental wood. Ifrit: Ifrits are planar scions descended from efreet . Oread: Oreads are planar scions descended from jabalis . Suli: Sulis are planar scions descended from jann . Sylph: Sylphs are planar scions descended from djinn . Talos: Taloses are planar scions descended from zuhras . Undine: Undines are planar scions descended from marids .",
+      "Description": "You can see in the darkness as easily as an elemental. You gain darkvision."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=2545",
+    "createdAt": "2026-12-23T21:09:01.005547+00:00"
+  },
+  {
+    "id": "conduct-energy-87160f8374b74bfe9ddb3d9e9f20be44",
+    "category": "feat",
+    "name": "Conduct Energy",
+    "fields": {
+      "Action Cost": "Free Action",
+      "Requirements": "Your last action or spell this turn had the acid, cold, electricity, fire, or sonic trait.",
+      "Description": "You channel energy into your weapon. The weapon deals 1 additional damage per weapon damage die until the start of your next turn. This damage type matches the trait of the triggering action or spell. If your triggering action or spell had multiple eligible traits, you select one of those traits. Paizo Clarification What actions qualify for the requirements of the resonant weapon trait's Conduct Energy action? You can only use Conduct Energy with actions that have one of the required energy traits. Using an action other than a spell that causes damage with the listed trait does not necessarily qualify unless the action also has the trait. For example, if you used the ifrit's Scorching Disarm action, you could channel fire energy into your weapon via Conduct Energy, as Scorching Disarm itself has the fire trait. However, if you made a Strike with a flaming weapon, the Strike action does not have the fire trait, so you couldn't use Conduct Energy."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Actions.aspx?ID=704",
+    "createdAt": "2026-12-23T21:00:59.463479+00:00"
+  },
+  {
+    "id": "wish-blade-bd617d61e10e4c62b7c4b14cbcc37014",
+    "category": "item",
+    "name": "Wish Blade",
+    "fields": {
+      "Traits": "Disarm, Geniekin, Resonant, Two-Hand 1d10",
+      "Price": "5 gp",
+      "Damage": "1d6 S",
+      "Bulk": "1",
+      "Hands": "1",
+      "Type": "Melee",
+      "Category": "Martial",
+      "Group": "Sword",
+      "Uncommon": "Something of uncommon rarity requires special training or comes from a particular culture or part of the world. Some character choices give access to uncommon options, and the GM can choose to allow access for anyone. Less is known about uncommon creatures than common creatures. They typically can't be summoned. The DC of Recall Knowledge checks related to these creature is increased by 2.",
+      "Disarm": "You can use this weapon to Disarm with the Athletics skill even if you don’t have a free hand. This uses the weapon’s reach (if different from your own) and adds the weapon’s item bonus to attack rolls (if any) as an item bonus to the Athletics check. If you critically fail a check to Disarm using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure. On a critical success, you still need a free hand if you want to take the item.",
+      "Geniekin": "An umbrella term for planar scions descended from beings from the Elemental Planes. Geniekin craft and use these weapons.",
+      "Resonant": "This weapon can channel energy damage. You gain the Conduct Energy free action while wielding a resonant weapon.",
+      "Two-Hand 1d10": "This weapon can be wielded with two hands to change its weapon damage die to the indicated value. This change applies to all the weapon’s damage dice. Paizo Clarification If you have an ability that increases the die size of your weapon and your weapon has the two-hand trait, the ability also increases the two-handed die size. For example, if you were a cleric of Nethys with the Deadly Simplicity feat, your staff (which has a d4 damage die and two-hand d8) would have a d6 damage die if you wielded it in one hand or d10 in two hands.",
+      "Sword": ": The target is made off-balance by your attack, becoming off-guard until the start of your next turn.",
+      "Description": "Specialized grooves lined with unique, alchemically treated metals capable of retaining energy score the length of this sword. The first wish blades originated from genie smiths, and the knowledge of these weapons has been passed on to generations of geniekin, earning them the name wish blades."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Weapons.aspx?ID=150",
+    "createdAt": "2026-12-23T20:58:46.447228+00:00"
+  },
+  {
+    "id": "unconventional-weaponry-eb52afa6fda64a53b05f646ef0afc6bc",
+    "category": "feat",
+    "name": "Unconventional Weaponry",
+    "fields": {
+      "Traits": "Human",
+      "Human": "A creature with this trait is a member of the human ancestry. Humans are a diverse array of people known for their adaptability. An ability with this trait can be used or selected only by humans.",
+      "Description": "You’ve familiarized yourself with a particular weapon, potentially from another ancestry or culture. Choose an uncommon simple or martial weapon with a trait corresponding to an ancestry (such as dwarf, goblin, or orc) or that is common in another culture. You gain access to that weapon, and for the purpose of proficiency, you treat it as a simple weapon. If you are trained in all martial weapons, you can instead choose an uncommon advanced weapon that has an ancestry’s trait or is common in another culture. You gain access to that weapon and have familiarity with that weapon. For the purpose of proficiency, you treat it as a martial weapon."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4480",
+    "createdAt": "2026-12-23T20:57:34.935451+00:00"
+  },
+  {
+    "id": "bastard-sword-b68d6f3faa714f00ae74d917902dd837",
+    "category": "item",
+    "name": "Bastard Sword",
+    "fields": {
+      "Traits": "Two-Hand 1d12",
+      "Price": "4 gp",
+      "Damage": "1d8 S",
+      "Bulk": "1",
+      "Hands": "1",
+      "Type": "Melee",
+      "Category": "Martial",
+      "Group": "Sword",
+      "Two-Hand 1d12": "This weapon can be wielded with two hands to change its weapon damage die to the indicated value. This change applies to all the weapon’s damage dice. Paizo Clarification If you have an ability that increases the die size of your weapon and your weapon has the two-hand trait, the ability also increases the two-handed die size. For example, if you were a cleric of Nethys with the Deadly Simplicity feat, your staff (which has a d4 damage die and two-hand d8) would have a d6 damage die if you wielded it in one hand or d10 in two hands.",
+      "Sword": ": The target is made off-balance by your attack, becoming off-guard until the start of your next turn. Specific Magic Weapons Briar, Crimson Brand, Gearblade, Serithtial, Talonstrike Blade, Timeflaying Blade",
+      "Description": "This broad-bladed sword, sometimes called the hand-and-a-half sword, has a longer grip so it can be held in one hand or used with two hands to provide extra slashing power."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Weapons.aspx?ID=370",
+    "createdAt": "2026-12-23T20:43:17.327152+00:00"
+  },
+  {
+    "id": "trident-e2d678102f0a427ba1dbd13e76373cff",
+    "category": "item",
+    "name": "Trident",
+    "fields": {
+      "Traits": "Thrown 20 ft.",
+      "Price": "1 gp;",
+      "Damage": "1d8 P",
+      "Bulk": "1",
+      "Hands": "1",
+      "Type": "Melee",
+      "Category": "Martial",
+      "Group": "Spear",
+      "Thrown 20 ft.": "You can throw this weapon as a ranged attack; it is a ranged weapon when thrown. You add your Strength modifier to damage as you would for a melee weapon. When this trait appears on a melee weapon, it also includes the range increment. Ranged weapons with this trait use the range increment in the weapon's Range entry. Paizo Clarification Whether you're wielding something can get complicated when you're using a thrown weapon with the returning rune or another ability that returns a thrown weapon to your hand. Typically, you're no longer counted as wielding a weapon when you throw it. The GM might allow you to still count as wielding the item for some purposes, like staying in a stance that requires you to be wielding a weapon, but this is very much based on the GM's judgment. When it comes to items built to share runes, the thrower's bandolier is expressly built to duplicate runes on thrown weapons. Doubling rings are meant for melee weapons and blazons of shared power are for a melee weapon and a one-handed firearm, crossbow, or the like. Again, your GM might make an exception based on the treasure available in your game.",
+      "Spear": "The weapon pierces the target, weakening its attacks. The target is clumsy 1 until the start of your next turn. Specific Magic Weapons Devil's Trident, Fighter's Fork, Rat-Catcher Trident, Tiger Fork, Trident of the Azarketis",
+      "Description": "This three-pronged, spear-like weapon typically has a 4-foot shaft. Like a spear, it can be wielded with one hand or thrown."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Weapons.aspx?ID=401",
+    "createdAt": "2026-12-23T03:27:37.131938+00:00"
+  },
+  {
+    "id": "genie-weapon-familiarity-5e7961cd280e427fae66ab105afe3898",
+    "category": "feat",
+    "name": "Genie Weapon Familiarity",
+    "fields": {
+      "Traits": "Ardande, Ifrit, Oread, Suli, Sylph, Talos, Undine",
+      "Ardande": "Ardandes are planar scions descended from kizidhar and other beings of elemental wood.",
+      "Description": "You've trained with weapons used by your genie ancestors. You are trained with falchions, ranseurs, scimitars, and tridents. In addition, you gain access to all uncommon geniekin weapons. For the purpose of determining your proficiency, martial geniekin weapons are simple weapons and advanced geniekin weapons are martial weapons."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=2547",
+    "createdAt": "2026-12-23T03:26:16.091351+00:00"
+  },
+  {
+    "id": "low-light-vision-5e4c5baa71ef47d893b3c130985f2ade",
+    "category": "feat",
+    "name": "Low-Light Vision",
+    "fields": {
+      "Description": "A creature with low-light vision can see in dim light as though it were bright light, so it ignores the concealed condition due to dim light."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Rules.aspx?ID=2411&Redirected=1",
+    "createdAt": "2026-12-23T02:29:42.503747+00:00"
+  },
+  {
     "id": "artisan-s-toolkit-be37d382900a4989aa1c18ecd23cc447",
     "category": "item",
     "name": "Artisan's Toolkit",

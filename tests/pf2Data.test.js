@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { abilityComponentFields, abilityResistance, calculateAbility } from "../src/abilityScaling.js";
 import {
   armorClass,
   actionCost,
   attackBonus,
   attackBonuses,
   attackDamage,
+  attackDamageResult,
   baseMaximumHP,
   catalogDescription,
   catalogDetailFields,
@@ -23,8 +25,10 @@ import {
   normalizeCharacter,
   orderedCardEntries,
   prepareActionFields,
+  prepareAbilityFields,
   prepareAttackMapFields,
   prepareDeityField,
+  prepareEquipmentIds,
   prepareInitiativeFields,
   prepareResistanceFields,
   prepareSkills,
@@ -41,6 +45,59 @@ const character = {
   proficiency: { Weapon: "trained" },
   equipment: [],
 };
+
+test("impulses scale independently at character-level intervals and resistance stays linked", () => {
+  const definition = { mode: "impulse", base: 1, duration: "1 minute", components: [
+    { id: "healing", label: "Healing", kind: "value", base: "1d8", interval: "2", increment: "1d8", changes: [] },
+    { id: "fire", label: "fire", kind: "resistance", base: "2", interval: "2", increment: "1", changes: [] },
+  ] };
+  const impulse = { id: "balm", name: "Balm", catalogId: "feat" };
+  const effect = { id: "effect", name: "Balm: fire", active: true, abilitySource: { collection: "impulses", abilityId: "balm", componentId: "fire" } };
+  const data = { level: 5, impulses: [impulse], effects: [effect], abilityCatalog: [{ id: "feat", ability: definition }] };
+  assert.deepEqual(calculateAbility(data, impulse).components.map((item) => item.value), ["3d8", "4"]);
+  assert.equal(abilityResistance(data, effect).value, "4");
+  assert.equal(equippedResistances({ ...data, level: 7 })[0].value, "5");
+  assert.deepEqual(equippedResistances({ ...data, effects: [{ ...effect, active: false }] }), []);
+  assert.match(abilityResistance({ ...data, impulses: [] }, effect).error, /unavailable/);
+  const override = { ...impulse, scalingOverride: { ...definition, components: [{ ...definition.components[1], base: "10" }] } };
+  assert.equal(calculateAbility(data, override).components[0].value, "12");
+  assert.match(abilityResistance({ ...data, abilityCatalog: [{ id: "feat" }] }, effect).error, /Configure/);
+  const column = { scalingOverride: { mode: "impulse", base: 1, components: [
+    { id: "initial", label: "Initial", kind: "value", base: "1d6", interval: "3", increment: "1d6", changes: [] },
+    { id: "terrain", label: "Terrain", kind: "value", base: "1", interval: "3", increment: "2", changes: [] },
+  ] } };
+  assert.deepEqual(calculateAbility({ level: 7 }, column).components.map((item) => item.value), ["3d6", "5"]);
+});
+
+test("ability fields migrate once and scaled entries can be selected independently", () => {
+  const data = { dashboardPanels: [{ widgets: [
+    { source: "spells", fields: ["name"] }, { source: "impulses", fields: ["name"] }, { source: "health", fields: ["current"] },
+  ] }] };
+  const prepared = prepareAbilityFields(data);
+  assert.deepEqual(prepared.dashboardPanels[0].widgets[0].fields,
+    ["name", "abilityActionCost", "abilityDuration", "abilityLevel", "abilityValues"]);
+  assert.deepEqual(prepared.dashboardPanels[0].widgets[1].fields, prepared.dashboardPanels[0].widgets[0].fields);
+  assert.deepEqual(prepared.dashboardPanels[0].widgets[2].fields, ["current"]);
+  const customized = { ...prepared, dashboardPanels: [{ widgets: [{ source: "spells", fields: ["name"] }] }] };
+  assert.equal(prepareAbilityFields(customized), customized);
+  const components = abilityComponentFields({ impulses: [{
+    id: "balm", name: "Balm", scalingOverride: { components: [{ id: "heal", label: "Healing" }, { id: "fire", label: "Fire" }] },
+  }] }, "impulses");
+  assert.deepEqual(components.map((entry) => entry.id), ["abilityValue:balm:heal", "abilityValue:balm:fire"]);
+  assert.deepEqual(components.map((entry) => entry.valueLabel), ["Healing", "Fire"]);
+});
+
+test("spell ranks and fixed changes combine with repeating increases without guessing", () => {
+  const component = { id: "damage", label: "Damage", kind: "value", base: "1d6", interval: "1", increment: "1d6",
+    changes: [{ id: "fixed", at: "4", value: "5d6" }] };
+  const spell = { castRank: 5, scalingOverride: { mode: "spell", base: 1, components: [component] } };
+  assert.equal(calculateAbility({ level: 1 }, spell).components[0].value, "6d6");
+  assert.match(calculateAbility({}, { ...spell, castRank: 0 }).error, /rank/);
+  assert.equal(calculateAbility({ level: 7 }, { ...spell, scalingOverride: { ...spell.scalingOverride, mode: "cantrip" } }).level, 4);
+  assert.equal(calculateAbility({ level: 8 }, { ...spell, scalingOverride: { ...spell.scalingOverride, mode: "focus" } }).level, 4);
+  const bad = { ...spell, scalingOverride: { ...spell.scalingOverride, components: [{ ...component, increment: "1d8" }] } };
+  assert.match(calculateAbility({}, bad).components[0].error, /Incompatible/);
+});
 
 test("deity appears in new and existing identity panels without overwriting customization", () => {
   const identity = getGroup("identity");
@@ -174,6 +231,49 @@ test("attacks inherit linked weapon damage without changing manual overrides", (
   const changed = { ...data, equipment: [{ ...data.equipment[0], damage: "2d4 S" }] };
   assert.equal(attackDamage(changed, { weaponId: "whip", damage: "" }), "2d4 S");
   assert.equal(weaponDamage(changed, { weaponId: "whip" }), "2d4 S");
+});
+
+test("active weapon damage die effects change only the selected weapon's base die", () => {
+  const data = {
+    equipment: [
+      { id: "sword", category: "Weapon", importedFields: { Damage: "2d6+1d4 fire S" } },
+      { id: "axe", category: "Weapon", damage: "1d8 S" },
+    ],
+    effects: [{ active: true, modifiers: [{ target: "weapon-damage:sword", value: 8 }] }],
+  };
+  assert.equal(attackDamage(data, { weaponId: "sword" }), "2d8+1d4 fire S");
+  assert.equal(attackDamage(data, { weaponId: "sword", damage: "3d6 P" }), "3d8 P");
+  assert.equal(attackDamage(data, { weaponId: "axe" }), "1d8 S");
+  assert.equal(attackDamage(data, { damage: "1d6" }), "1d6");
+  assert.equal(attackDamage({ ...data, effects: [{ ...data.effects[0], active: false }] }, { weaponId: "sword" }), "2d6+1d4 fire S");
+  assert.equal(data.equipment[0].importedFields.Damage, "2d6+1d4 fire S");
+  assert.match(attackDamageResult(data, { weaponId: "sword", damage: "special" }).warning, /Cannot change/);
+});
+
+test("conflicting active weapon die effects warn and leave damage unchanged", () => {
+  const data = {
+    equipment: [{ id: "sword", category: "Weapon", damage: "1d6" }],
+    effects: [
+      { active: true, modifiers: [{ target: "weapon-damage:sword", value: 8 }] },
+      { active: true, modifiers: [{ target: "weapon-damage:sword", value: 10 }] },
+    ],
+  };
+  assert.deepEqual(attackDamageResult(data, { weaponId: "sword" }), {
+    damage: "1d6", warning: "Conflicting active damage dice; damage is unchanged.",
+  });
+  data.effects[1].modifiers[0].value = 8;
+  assert.equal(attackDamage(data, { weaponId: "sword" }), "1d8");
+  data.effects[1].modifiers[0].value = "";
+  assert.equal(attackDamage(data, { weaponId: "sword" }), "1d8");
+});
+
+test("legacy equipment receives stable identifiers without breaking linked attacks", () => {
+  const data = { equipment: [{ name: "Sword", category: "Weapon" }], attacks: [{ weaponId: "equipment-0" }] };
+  const prepared = prepareEquipmentIds(data);
+  assert.ok(prepared.equipment[0].id);
+  assert.equal(prepared.attacks[0].weaponId, prepared.equipment[0].id);
+  assert.equal(prepareEquipmentIds(prepared), prepared);
+  assert.equal(data.attacks[0].weaponId, "equipment-0");
 });
 
 test("linked feats supply action costs without overwriting custom values", () => {
@@ -525,7 +625,35 @@ test("default panels include a full-width notes panel at the bottom", () => {
     normalized.layout.find((item) => item.i === "notes").h,
     20,
   );
-  assert.equal(normalized.layout.find((item) => item.i === "notes").minH, 20);
+  assert.equal(normalized.layout.find((item) => item.i === "notes").minH, undefined);
+});
+
+test("notes panels discard old minimum heights and preserve smaller saved sizes", () => {
+  const data = {
+    layoutGridVersion: 2,
+    dashboardPanels: [
+      { id: "custom-notes", widgets: [{ source: "notes" }] },
+      { id: "other", widgets: [] },
+    ],
+  };
+  const character = {
+    data,
+    layout: [
+      { i: "custom-notes", x: 0, y: 0, w: 12, h: 4, minH: 20 },
+      { i: "other", x: 12, y: 0, w: 12, h: 4, minH: 2 },
+    ],
+  };
+  const normalized = normalizeCharacter(character);
+  assert.deepEqual(normalized.layout[0], { i: "custom-notes", x: 0, y: 0, w: 12, h: 4 });
+  assert.equal(normalized.layout[1].minH, 2);
+  assert.deepEqual(normalizeCharacter(normalized).layout, normalized.layout);
+  assert.equal(character.layout[0].minH, 20);
+  const legacy = normalizeCharacter({
+    data: { dashboardPanels: data.dashboardPanels },
+    layout: [{ i: "custom-notes", x: 0, y: 0, w: 6, h: 10, minH: 10 }],
+  });
+  assert.equal(legacy.layout[0].h, 20);
+  assert.equal(legacy.layout[0].minH, undefined);
 });
 
 test("tactics provide card-ready name, action cost, and description fields", () => {

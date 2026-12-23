@@ -1,0 +1,786 @@
+{
+  "id": "unknown-2",
+  "name": "Unknown",
+  "data": {
+    "name": "Unknown",
+    "level": 1,
+    "ancestry": "Human",
+    "heritage": "Suli",
+    "background": "Fire Warden",
+    "archetype": "",
+    "deity": "",
+    "class": "Kineticist (Fire & Water)",
+    "speed": 25,
+    "languages": [
+      "Common",
+      "+1"
+    ],
+    "abilities": {
+      "STR": 16,
+      "DEX": 12,
+      "CON": 18,
+      "INT": 10,
+      "WIS": 12,
+      "CHA": 10
+    },
+    "proficiency": {
+      "Fortitude": "expert",
+      "Reflex": "expert",
+      "Will": "trained",
+      "Perception": "trained",
+      "AC": "trained",
+      "Attack": "trained",
+      "ClassDC": "trained",
+      "Spell": "trained",
+      "Weapon": "trained"
+    },
+    "health": {
+      "current": 10,
+      "temporary": 0,
+      "maximum": 20,
+      "ancestryHp": 8,
+      "classHpPerLevel": 8
+    },
+    "initiative": {
+      "source": "perception",
+      "baseOverride": "",
+      "modifiers": []
+    },
+    "conditions": [],
+    "attacks": [],
+    "actions": [],
+    "tactics": [],
+    "feats": [
+      {
+        "catalogId": "low-light-vision-5e4c5baa71ef47d893b3c130985f2ade",
+        "category": "Ancestry",
+        "description": "A creature with low-light vision can see in dim light as though it were bright light, so it ignores the concealed condition due to dim light.",
+        "id": "feat-1797992988238-x9z1a77qlvf",
+        "importedFields": {
+          "Description": "A creature with low-light vision can see in dim light as though it were bright light, so it ignores the concealed condition due to dim light."
+        },
+        "level": 1,
+        "name": "Darkvision",
+        "sourceUrl": "https://2e.aonprd.com/Rules.aspx?ID=2411&Redirected=1"
+      },
+      {
+        "catalogId": "unconventional-weaponry-eb52afa6fda64a53b05f646ef0afc6bc",
+        "category": "Ancestry",
+        "description": "You’ve familiarized yourself with a particular weapon, potentially from another ancestry or culture. Choose an uncommon simple or martial weapon with a trait corresponding to an ancestry (such as dwarf, goblin, or orc) or that is common in another culture. You gain access to that weapon, and for the purpose of proficiency, you treat it as a simple weapon. If you are trained in all martial weapons, you can instead choose an uncommon advanced weapon that has an ancestry’s trait or is common in another culture. You gain access to that weapon and have familiarity with that weapon. For the purpose of proficiency, you treat it as a martial weapon.",
+        "id": "feat-1798059531338-ytj8xd1bcja",
+        "importedFields": {
+          "Description": "You’ve familiarized yourself with a particular weapon, potentially from another ancestry or culture. Choose an uncommon simple or martial weapon with a trait corresponding to an ancestry (such as dwarf, goblin, or orc) or that is common in another culture. You gain access to that weapon, and for the purpose of proficiency, you treat it as a simple weapon. If you are trained in all martial weapons, you can instead choose an uncommon advanced weapon that has an ancestry’s trait or is common in another culture. You gain access to that weapon and have familiarity with that weapon. For the purpose of proficiency, you treat it as a martial weapon.",
+          "Human": "A creature with this trait is a member of the human ancestry. Humans are a diverse array of people known for their adaptability. An ability with this trait can be used or selected only by humans.",
+          "Traits": "Human"
+        },
+        "level": 1,
+        "name": "Unconventional Weaponry",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4480"
+      },
+      {
+        "catalogId": "conduct-energy-87160f8374b74bfe9ddb3d9e9f20be44",
+        "category": "Ancestry",
+        "description": "You channel energy into your weapon. The weapon deals 1 additional damage per weapon damage die until the start of your next turn. This damage type matches the trait of the triggering action or spell. If your triggering action or spell had multiple eligible traits, you select one of those traits. Paizo Clarification What actions qualify for the requirements of the resonant weapon trait's Conduct Energy action? You can only use Conduct Energy with actions that have one of the required energy traits. Using an action other than a spell that causes damage with the listed trait does not necessarily qualify unless the action also has the trait. For example, if you used the ifrit's Scorching Disarm action, you could channel fire energy into your weapon via Conduct Energy, as Scorching Disarm itself has the fire trait. However, if you made a Strike with a flaming weapon, the Strike action does not have the fire trait, so you couldn't use Conduct Energy.",
+        "id": "feat-1798059682655-td6fuq7iqek",
+        "importedFields": {
+          "Action Cost": "Free Action",
+          "Description": "You channel energy into your weapon. The weapon deals 1 additional damage per weapon damage die until the start of your next turn. This damage type matches the trait of the triggering action or spell. If your triggering action or spell had multiple eligible traits, you select one of those traits. Paizo Clarification What actions qualify for the requirements of the resonant weapon trait's Conduct Energy action? You can only use Conduct Energy with actions that have one of the required energy traits. Using an action other than a spell that causes damage with the listed trait does not necessarily qualify unless the action also has the trait. For example, if you used the ifrit's Scorching Disarm action, you could channel fire energy into your weapon via Conduct Energy, as Scorching Disarm itself has the fire trait. However, if you made a Strike with a flaming weapon, the Strike action does not have the fire trait, so you couldn't use Conduct Energy.",
+          "Requirements": "Your last action or spell this turn had the acid, cold, electricity, fire, or sonic trait."
+        },
+        "level": 1,
+        "name": "Conduct Energy",
+        "sourceUrl": "https://2e.aonprd.com/Actions.aspx?ID=704"
+      },
+      {
+        "catalogId": "elemental-eyes-ef43925b4a62453ca2de93c3222a8b0c",
+        "category": "Ancestry",
+        "description": "You can see in the darkness as easily as an elemental. You gain darkvision.",
+        "id": "feat-1798060146469-nk6trw26nvk",
+        "importedFields": {
+          "Description": "You can see in the darkness as easily as an elemental. You gain darkvision.",
+          "Prerequisites": "low-light vision",
+          "Special": "You can select this feat only at 1st level, and you can't retrain into or out of this feat. Traits Ardande: Ardandes are planar scions descended from kizidhar and other beings of elemental wood. Ifrit: Ifrits are planar scions descended from efreet . Oread: Oreads are planar scions descended from jabalis . Suli: Sulis are planar scions descended from jann . Sylph: Sylphs are planar scions descended from djinn . Talos: Taloses are planar scions descended from zuhras . Undine: Undines are planar scions descended from marids .",
+          "Traits": "Ardande, Ifrit, Oread, Suli, Sylph, Talos, Undine"
+        },
+        "level": 1,
+        "name": "Elemental Eyes",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=2545"
+      },
+      {
+        "catalogId": "fire-warden-ab64b01038854b4bbe025a4dcbb92788",
+        "category": "Background",
+        "description": "Whether you fought against fires in the wilderness or in crowded city streets, you've had your fair share of dealing with uncontrolled flames. Battling thick smoke and toxic fumes, you've broken down obstacles to save trapped people from a fiery grave, and you've studied the nature and source of fire itself to try and better learn how to fight it.",
+        "id": "feat-1798061049740-mwqqswn7lc",
+        "importedFields": {
+          "Boosts": "Strength or Constitution and 1 Free",
+          "Description": "Whether you fought against fires in the wilderness or in crowded city streets, you've had your fair share of dealing with uncontrolled flames. Battling thick smoke and toxic fumes, you've broken down obstacles to save trapped people from a fiery grave, and you've studied the nature and source of fire itself to try and better learn how to fight it."
+        },
+        "level": 1,
+        "name": "Fire Warden",
+        "sourceUrl": "https://2e.aonprd.com/Backgrounds.aspx?ID=380"
+      },
+      {
+        "catalogId": "breath-control-52b53f75eb624c0b82eed69813569fcb",
+        "category": "Background",
+        "description": "You can breathe even in hazardous or sparse air. You can hold your breath for 25 times as long as usual before suffocating. You gain a +1 circumstance bonus to saving throws against inhaled threats, such as inhaled poisons, and if you roll a success on such a saving throw, you get a critical success instead.",
+        "id": "feat-1798061051952-qr3hb14813",
+        "importedFields": {
+          "Description": "You can breathe even in hazardous or sparse air. You can hold your breath for 25 times as long as usual before suffocating. You gain a +1 circumstance bonus to saving throws against inhaled threats, such as inhaled poisons, and if you roll a success on such a saving throw, you get a critical success instead.",
+          "General": "A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat.",
+          "Traits": "General"
+        },
+        "level": 1,
+        "name": "Breath Control",
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5129&Redirected=1"
+      }
+    ],
+    "spells": [],
+    "impulses": [
+      {
+        "catalogId": "flying-flame-ae87ef514afe4a66a353a573f115f8be",
+        "description": "A Tiny shape of flame appears, taking a form of your choice—such as a bird, an arrow, or a simple sphere. It Flies from you up to 30 feet in a path you choose. Each creature it passes through takes 1d6 fire damage with a basic Reflex save against your class DC. A creature attempts only one save, even if the flame passes through it multiple times.",
+        "id": "impulse-1798064344250-hnt6ymw4qur",
+        "importedFields": {
+          "Action Cost": "2 Actions",
+          "Description": "A Tiny shape of flame appears, taking a form of your choice—such as a bird, an arrow, or a simple sphere. It Flies from you up to 30 feet in a path you choose. Each creature it passes through takes 1d6 fire damage with a basic Reflex save against your class DC. A creature attempts only one save, even if the flame passes through it multiple times.",
+          "Fire": "Effects with the fire trait deal fire damage or either conjure or manipulate fire. Those that manipulate fire have no effect in an area without fire. Creatures with this trait consist primarily of fire or have a connection to magical fire. Planes with this trait are composed of flames that continually burn with no fuel source. Fire planes are extremely hostile to non-fire creatures. Unprotected wood, paper, cloth, and other flammable materials catch fire almost immediately, and creatures wearing unprotected flammable clothing catch fire, typically taking 1d6 persistent fire damage. Extraplanar creatures take moderate environmental fire damage at the end of each round (sometimes minor environmental damage in safer areas, or major or massive damage in even more fiery areas). Ice creatures are extremely uncomfortable on a fire plane, assuming they don’t outright melt in the heat.",
+          "Impulse": "The primary magical actions kineticists use are called impulses. You can use an impulse only if your kinetic aura is active and channeling that element, and only if you have a hand free to shape the elemental flow. The impulse trait means the action has the concentrate trait unless another ability changes this. If an impulse allows you to choose an element, you can choose any element you're channeling, and the impulse gains that element's trait.",
+          "Level (+2)": "The damage increases by 1d6. Traits Fire: Effects with the fire trait deal fire damage or either conjure or manipulate fire. Those that manipulate fire have no effect in an area without fire. Creatures with this trait consist primarily of fire or have a connection to magical fire. Planes with this trait are composed of flames that continually burn with no fuel source. Fire planes are extremely hostile to non-fire creatures. Unprotected wood, paper, cloth, and other flammable materials catch fire almost immediately, and creatures wearing unprotected flammable clothing catch fire, typically taking 1d6 persistent fire damage. Extraplanar creatures take moderate environmental fire damage at the end of each round (sometimes minor environmental damage in safer areas, or major or massive damage in even more fiery areas). Ice creatures are extremely uncomfortable on a fire plane, assuming they don’t outright melt in the heat. Impulse: The primary magical actions kineticists use are called impulses. You can use an impulse only if your kinetic aura is active and channeling that element, and only if you have a hand free to shape the elemental flow. The impulse trait means the action has the concentrate trait unless another ability changes this. If an impulse allows you to choose an element, you can choose any element you're channeling, and the impulse gains that element's trait. Primal: This magic comes from the primal tradition, connecting to the natural world and instinct. Anything with this trait is magical. A creature with this trait is primarily constituted of or has a strong connection to primal magic.",
+          "Primal": "This magic comes from the primal tradition, connecting to the natural world and instinct. Anything with this trait is magical. A creature with this trait is primarily constituted of or has a strong connection to primal magic.",
+          "Traits": "Fire, Impulse, Kineticist, Primal"
+        },
+        "name": "Flying Flame",
+        "scalingOverride": null,
+        "scalingSnapshot": {
+          "actionCost": "2 Actions",
+          "base": 1,
+          "components": [
+            {
+              "base": "1d6",
+              "changes": [],
+              "id": "scaling-1798064283971-yzqms146qm",
+              "increment": "1d6",
+              "interval": "2",
+              "kind": "value",
+              "label": "Damage"
+            }
+          ],
+          "duration": "",
+          "mode": "impulse"
+        },
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4238"
+      },
+      {
+        "catalogId": "ocean-s-balm-b72a93d601094d53a1afc8305d217568",
+        "description": "A blessing of the living sea salves wounds and douses flames. Touch a willing living creature. It regains 1d8 Hit Points and gains resistance 2 to fire for 1 minute. If it has persistent fire damage, it can attempt a flat check to remove it with especially appropriate help. The target is temporarily immune to healing from Ocean's Balm for 10 minutes.",
+        "id": "impulse-1798064419186-v0dsvz2s3i",
+        "importedFields": {
+          "Action Cost": "Single Action",
+          "Description": "A blessing of the living sea salves wounds and douses flames. Touch a willing living creature. It regains 1d8 Hit Points and gains resistance 2 to fire for 1 minute. If it has persistent fire damage, it can attempt a flat check to remove it with especially appropriate help. The target is temporarily immune to healing from Ocean's Balm for 10 minutes.",
+          "Healing": "A healing effect restores a creature’s body, typically by restoring Hit Points, but sometimes by removing diseases or other debilitating effects.",
+          "Impulse": "The primary magical actions kineticists use are called impulses. You can use an impulse only if your kinetic aura is active and channeling that element, and only if you have a hand free to shape the elemental flow. The impulse trait means the action has the concentrate trait unless another ability changes this. If an impulse allows you to choose an element, you can choose any element you're channeling, and the impulse gains that element's trait.",
+          "Level (+2)": "The healing increases by 1d8, and the resistance increases by 1. Traits Healing: A healing effect restores a creature’s body, typically by restoring Hit Points, but sometimes by removing diseases or other debilitating effects. Impulse: The primary magical actions kineticists use are called impulses. You can use an impulse only if your kinetic aura is active and channeling that element, and only if you have a hand free to shape the elemental flow. The impulse trait means the action has the concentrate trait unless another ability changes this. If an impulse allows you to choose an element, you can choose any element you're channeling, and the impulse gains that element's trait. Manipulate: You must physically manipulate an item or make gestures to use an action with this trait. Creatures without a suitable appendage can’t perform actions with this trait. Manipulate actions often trigger reactions. Primal: This magic comes from the primal tradition, connecting to the natural world and instinct. Anything with this trait is magical. A creature with this trait is primarily constituted of or has a strong connection to primal magic. Vitality: Effects with this trait heal living creatures with energy from the Forge of Creation, deal vitality energy damage to undead, or manipulate vitality energy. These planes are awash with life energy. Colors are brighter, fires are hotter, noises are louder, and sensations are more intense. At the end of each round, an undead creature takes at least minor vitality environmental damage. In the strongest areas of a vitality plane, they could take moderate or even major vitality damage instead. While this might seem safe for living creatures, vitality planes present a different danger. Living creatures regain an amount of HP each round equal to the environmental damage undead take in the same area. If this would bring the living creature above their maximum HP, any excess becomes temporary HP. Unlike normal, these temporary HP combine with each other, and they last until the creature leaves the plane. If a creature’s temporary HP from a vitality plane ever exceeds its maximum HP, it explodes in a burst of overloaded vitality energy, spreading across the area to birth new souls. Water: Effects with the water trait either manipulate or conjure water. Those that manipulate water have no effect in an area without water. Creatures with this trait consist primarily of water or have a connection to magical water. Planes with this trait are mostly liquid. Visitors who can’t breathe water or reach an air pocket likely drown. The rules for aquatic combat aquatic combat usually apply, including the inability to cast fire spells or use actions with the fire trait. Creatures with a weakness to water take damage equal to double their weakness at the end of each round.",
+          "Manipulate": "You must physically manipulate an item or make gestures to use an action with this trait. Creatures without a suitable appendage can’t perform actions with this trait. Manipulate actions often trigger reactions.",
+          "Primal": "This magic comes from the primal tradition, connecting to the natural world and instinct. Anything with this trait is magical. A creature with this trait is primarily constituted of or has a strong connection to primal magic.",
+          "Traits": "Healing, Impulse, Kineticist, Manipulate, Primal, Vitality, Water",
+          "Vitality": "Effects with this trait heal living creatures with energy from the Forge of Creation, deal vitality energy damage to undead, or manipulate vitality energy. These planes are awash with life energy. Colors are brighter, fires are hotter, noises are louder, and sensations are more intense. At the end of each round, an undead creature takes at least minor vitality environmental damage. In the strongest areas of a vitality plane, they could take moderate or even major vitality damage instead. While this might seem safe for living creatures, vitality planes present a different danger. Living creatures regain an amount of HP each round equal to the environmental damage undead take in the same area. If this would bring the living creature above their maximum HP, any excess becomes temporary HP. Unlike normal, these temporary HP combine with each other, and they last until the creature leaves the plane. If a creature’s temporary HP from a vitality plane ever exceeds its maximum HP, it explodes in a burst of overloaded vitality energy, spreading across the area to birth new souls.",
+          "Water": "Effects with the water trait either manipulate or conjure water. Those that manipulate water have no effect in an area without water. Creatures with this trait consist primarily of water or have a connection to magical water. Planes with this trait are mostly liquid. Visitors who can’t breathe water or reach an air pocket likely drown. The rules for aquatic combat aquatic combat usually apply, including the inability to cast fire spells or use actions with the fire trait. Creatures with a weakness to water take damage equal to double their weakness at the end of each round."
+        },
+        "name": "Ocean's Balm",
+        "scalingSnapshot": null,
+        "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4267"
+      }
+    ],
+    "items": [],
+    "equipment": [
+      {
+        "acBonus": 0,
+        "acBonusType": "item",
+        "attackBonus": 0,
+        "attackBonusType": "item",
+        "catalogId": "wish-blade-bd617d61e10e4c62b7c4b14cbcc37014",
+        "category": "Weapon",
+        "damage": "1d6 S",
+        "dexCap": "",
+        "equipped": false,
+        "id": "equipment-1798059540798-fhin6gt4kj6",
+        "importedFields": {
+          "Bulk": "1",
+          "Category": "Martial",
+          "Damage": "1d6 S",
+          "Description": "Specialized grooves lined with unique, alchemically treated metals capable of retaining energy score the length of this sword. The first wish blades originated from genie smiths, and the knowledge of these weapons has been passed on to generations of geniekin, earning them the name wish blades.",
+          "Disarm": "You can use this weapon to Disarm with the Athletics skill even if you don’t have a free hand. This uses the weapon’s reach (if different from your own) and adds the weapon’s item bonus to attack rolls (if any) as an item bonus to the Athletics check. If you critically fail a check to Disarm using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure. On a critical success, you still need a free hand if you want to take the item.",
+          "Geniekin": "An umbrella term for planar scions descended from beings from the Elemental Planes. Geniekin craft and use these weapons.",
+          "Group": "Sword",
+          "Hands": "1",
+          "Price": "5 gp",
+          "Resonant": "This weapon can channel energy damage. You gain the Conduct Energy free action while wielding a resonant weapon.",
+          "Sword": ": The target is made off-balance by your attack, becoming off-guard until the start of your next turn.",
+          "Traits": "Disarm, Geniekin, Resonant, Two-Hand 1d10",
+          "Two-Hand 1d10": "This weapon can be wielded with two hands to change its weapon damage die to the indicated value. This change applies to all the weapon’s damage dice. Paizo Clarification If you have an ability that increases the die size of your weapon and your weapon has the two-hand trait, the ability also increases the two-handed die size. For example, if you were a cleric of Nethys with the Deadly Simplicity feat, your staff (which has a d4 damage die and two-hand d8) would have a d6 damage die if you wielded it in one hand or d10 in two hands.",
+          "Type": "Melee",
+          "Uncommon": "Something of uncommon rarity requires special training or comes from a particular culture or part of the world. Some character choices give access to uncommon options, and the GM can choose to allow access for anyone. Less is known about uncommon creatures than common creatures. They typically can't be summoned. The DC of Recall Knowledge checks related to these creature is increased by 2."
+        },
+        "name": "Wish Blade",
+        "notes": "Specialized grooves lined with unique, alchemically treated metals capable of retaining energy score the length of this sword. The first wish blades originated from genie smiths, and the knowledge of these weapons has been passed on to generations of geniekin, earning them the name wish blades.",
+        "sourceUrl": "https://2e.aonprd.com/Weapons.aspx?ID=150"
+      },
+      {
+        "acBonus": 2,
+        "acBonusType": "item",
+        "attackBonus": 0,
+        "attackBonusType": "item",
+        "catalogId": "studded-leather-armor-f5a4a34483c2463f8ca3cc0368bc6fdb",
+        "category": "Armor",
+        "damage": "",
+        "dexCap": "3",
+        "equipped": false,
+        "id": "equipment-1798061529115-3pkbav7y5sz",
+        "importedFields": {
+          "AC Bonus": "+2",
+          "Bulk": "1",
+          "Category": "Light",
+          "Check Penalty": "-1",
+          "Description": "This leather armor is reinforced with metal studs and sometimes small metal plates, providing most of the flexibility of leather armor with more robust protection.",
+          "Dex Cap": "+3",
+          "Group": "Leather",
+          "Leather": "The thick second skin of the armor disperses blunt force to reduce bludgeoning damage. You gain resistance to bludgeoning damage equal to 1 + the value of the armor’s potency rune for medium armor, or 2 + the value of the armor’s potency rune for heavy armor. Specific Magic Armor Autoload Leathers, Devil's Bargain, Fungal Armor, Grisly Brigandine, Hodag Leather, Jerkin of Liberation, Locust Leather, Percher's Jacket, Spangled Rider's Suit, Umbral Armor, Wasp Guard, Winged Terror",
+          "Price": "3 gp",
+          "Speed Penalty": "0",
+          "Strength": "+1"
+        },
+        "name": "Studded Leather Armor",
+        "notes": "This leather armor is reinforced with metal studs and sometimes small metal plates, providing most of the flexibility of leather armor with more robust protection.",
+        "sourceUrl": "https://2e.aonprd.com/Armor.aspx?ID=42"
+      }
+    ],
+    "skills": [
+      {
+        "ability": "DEX",
+        "id": "skill-1797991702708-bte3fvqsdxf",
+        "name": "Acrobatics",
+        "proficiency": "trained"
+      },
+      {
+        "ability": "INT",
+        "id": "skill-1797991702708-5pzop4wjsyx",
+        "name": "Arcana",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "STR",
+        "id": "skill-1797991702708-1at9ve7a26v",
+        "name": "Athletics",
+        "proficiency": "trained"
+      },
+      {
+        "ability": "INT",
+        "id": "skill-1797991702708-w10hld8b41a",
+        "name": "Crafting",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "CHA",
+        "id": "skill-1797991702708-532ozk4c7c7",
+        "name": "Deception",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "CHA",
+        "id": "skill-1797991702708-8tfv2yi9m4b",
+        "name": "Diplomacy",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "CHA",
+        "id": "skill-1797991702708-7bfpdmfxr4h",
+        "name": "Intimidation",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "WIS",
+        "id": "skill-1797991702708-jz1xdqiyc9",
+        "name": "Medicine",
+        "proficiency": "trained"
+      },
+      {
+        "ability": "WIS",
+        "id": "skill-1797991702708-g0flyl50767",
+        "name": "Nature",
+        "proficiency": "trained"
+      },
+      {
+        "ability": "INT",
+        "id": "skill-1797991702708-aki8tb49w1r",
+        "name": "Occultism",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "CHA",
+        "id": "skill-1797991702708-xb2g7hmng9r",
+        "name": "Performance",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "WIS",
+        "id": "skill-1797991702708-pmlsnbiulqm",
+        "name": "Religion",
+        "proficiency": "trained"
+      },
+      {
+        "ability": "INT",
+        "id": "skill-1797991702708-dlb6uigs6vi",
+        "name": "Society",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "DEX",
+        "id": "skill-1797991702708-ervns08qbif",
+        "name": "Stealth",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "WIS",
+        "id": "skill-1797991702708-z9hr34cyysm",
+        "name": "Survival",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "DEX",
+        "id": "skill-1797991702708-5nz3chg0z6",
+        "name": "Thievery",
+        "proficiency": "untrained"
+      },
+      {
+        "ability": "INT",
+        "id": "skill-1798061078736-q3ps5zn2a6",
+        "name": "Lore: Plane of Fire",
+        "proficiency": "trained"
+      }
+    ],
+    "classResources": [],
+    "effects": [
+      {
+        "active": false,
+        "catalogId": "wish-blade-bd617d61e10e4c62b7c4b14cbcc37014",
+        "description": "",
+        "duration": "",
+        "id": "effect-1798058764902-mcsn1sj0mkt",
+        "importedFields": {
+          "Bulk": "1",
+          "Category": "Martial",
+          "Damage": "1d6 S",
+          "Description": "Specialized grooves lined with unique, alchemically treated metals capable of retaining energy score the length of this sword. The first wish blades originated from genie smiths, and the knowledge of these weapons has been passed on to generations of geniekin, earning them the name wish blades.",
+          "Disarm": "You can use this weapon to Disarm with the Athletics skill even if you don’t have a free hand. This uses the weapon’s reach (if different from your own) and adds the weapon’s item bonus to attack rolls (if any) as an item bonus to the Athletics check. If you critically fail a check to Disarm using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure. On a critical success, you still need a free hand if you want to take the item.",
+          "Geniekin": "An umbrella term for planar scions descended from beings from the Elemental Planes. Geniekin craft and use these weapons.",
+          "Group": "Sword",
+          "Hands": "1",
+          "Price": "5 gp",
+          "Resonant": "This weapon can channel energy damage. You gain the Conduct Energy free action while wielding a resonant weapon.",
+          "Sword": ": The target is made off-balance by your attack, becoming off-guard until the start of your next turn.",
+          "Traits": "Disarm, Geniekin, Resonant, Two-Hand 1d10",
+          "Two-Hand 1d10": "This weapon can be wielded with two hands to change its weapon damage die to the indicated value. This change applies to all the weapon’s damage dice. Paizo Clarification If you have an ability that increases the die size of your weapon and your weapon has the two-hand trait, the ability also increases the two-handed die size. For example, if you were a cleric of Nethys with the Deadly Simplicity feat, your staff (which has a d4 damage die and two-hand d8) would have a d6 damage die if you wielded it in one hand or d10 in two hands.",
+          "Type": "Melee",
+          "Uncommon": "Something of uncommon rarity requires special training or comes from a particular culture or part of the world. Some character choices give access to uncommon options, and the GM can choose to allow access for anyone. Less is known about uncommon creatures than common creatures. They typically can't be summoned. The DC of Recall Knowledge checks related to these creature is increased by 2."
+        },
+        "modifiers": [
+          {
+            "id": "effect-modifier-1798059761505-0hczhfjmada",
+            "target": "weapon-damage:equipment-1798059540798-fhin6gt4kj6",
+            "type": "status",
+            "value": 10
+          }
+        ],
+        "name": "Two Handed"
+      },
+      {
+        "active": false,
+        "catalogId": "conduct-energy-87160f8374b74bfe9ddb3d9e9f20be44",
+        "description": "",
+        "duration": "",
+        "id": "effect-1798059798651-f0dyxle0hp5",
+        "importedFields": {
+          "Action Cost": "Free Action",
+          "Description": "You channel energy into your weapon. The weapon deals 1 additional damage per weapon damage die until the start of your next turn. This damage type matches the trait of the triggering action or spell. If your triggering action or spell had multiple eligible traits, you select one of those traits. Paizo Clarification What actions qualify for the requirements of the resonant weapon trait's Conduct Energy action? You can only use Conduct Energy with actions that have one of the required energy traits. Using an action other than a spell that causes damage with the listed trait does not necessarily qualify unless the action also has the trait. For example, if you used the ifrit's Scorching Disarm action, you could channel fire energy into your weapon via Conduct Energy, as Scorching Disarm itself has the fire trait. However, if you made a Strike with a flaming weapon, the Strike action does not have the fire trait, so you couldn't use Conduct Energy.",
+          "Requirements": "Your last action or spell this turn had the acid, cold, electricity, fire, or sonic trait."
+        },
+        "modifiers": [
+          {
+            "id": "effect-modifier-1798059830139-ez0byxhhtm",
+            "target": "attack:attack-1798059733166-zp9ty77ic8t",
+            "type": "status",
+            "value": 1
+          }
+        ],
+        "name": "Channel"
+      }
+    ],
+    "notes": "<details>\n<summary>Character Details</summary>\n\nSection content\n<details>\n<summary>Level Up Notes</summary>\nLevel 1: Boost from Ancestry: Con, Str (and again for background)\nLevel 1: Skills: Medicine, Religion, Acrobatics\nLevel 1: Class Boosts: Con, Str, Dex, Wis\n</details>\n<details>\n<summary>Starting Equipment</summary>\n270gp ->\n| Item | Cost | Gold Left\n| --- | --- | --- |\n| Wish Blade | 5 |  265 |\n| Armor | 2 |  263 |\n\n\n</details>\n\n</details>\n",
+    "abilityFieldsAdded": true,
+    "actionFieldsAdded": true,
+    "attackMapFieldsAdded": true,
+    "dashboardPanels": [
+      {
+        "id": "basic",
+        "title": "Basic",
+        "widgets": [
+          {
+            "display": "grid",
+            "fields": [
+              "class",
+              "ancestry",
+              "heritage",
+              "background",
+              "archetype",
+              "deity",
+              "level",
+              "speed",
+              "languages"
+            ],
+            "id": "widget-1797991702708-30ygq7kt0ku",
+            "source": "identity"
+          },
+          {
+            "display": "grid",
+            "fields": [
+              "STR",
+              "STR-modifier",
+              "DEX",
+              "DEX-modifier",
+              "CON",
+              "CON-modifier",
+              "INT",
+              "INT-modifier",
+              "WIS",
+              "WIS-modifier",
+              "CHA",
+              "CHA-modifier"
+            ],
+            "id": "widget-1797991702708-q4kjkkqeia",
+            "source": "abilities"
+          }
+        ]
+      },
+      {
+        "id": "health",
+        "title": "Health",
+        "widgets": [
+          {
+            "display": "grid",
+            "fields": [
+              "current",
+              "maximum",
+              "temporary",
+              "ancestryHp",
+              "classHpPerLevel",
+              "resistances"
+            ],
+            "id": "widget-1797991702708-tzklyh6sfnk",
+            "source": "health"
+          }
+        ]
+      },
+      {
+        "id": "defenses",
+        "title": "Defenses",
+        "widgets": [
+          {
+            "display": "rows",
+            "fields": [
+              "AC",
+              "AC-proficiency",
+              "Fortitude",
+              "Reflex",
+              "Will",
+              "Perception",
+              "initiative",
+              "initiativeSource",
+              "initiativeBaseOverride",
+              "initiativeModifiers"
+            ],
+            "id": "widget-1797991702708-jtwhzg56iq",
+            "source": "defenses"
+          }
+        ]
+      },
+      {
+        "id": "conditions",
+        "title": "Conditions",
+        "widgets": [
+          {
+            "display": "compact",
+            "fields": [
+              "name"
+            ],
+            "id": "widget-1797991702708-8r6dpilrnhr",
+            "source": "conditions"
+          }
+        ]
+      },
+      {
+        "id": "attacks",
+        "title": "Attacks",
+        "widgets": [
+          {
+            "collapsedFields": [
+              "name"
+            ],
+            "display": "cards",
+            "fields": [
+              "name",
+              "type",
+              "weaponId",
+              "ability",
+              "finesse",
+              "agile",
+              "proficiency",
+              "bonus",
+              "bonus2",
+              "bonus3",
+              "otherBonus",
+              "damage"
+            ],
+            "id": "widget-1797991702708-w6qr2ntabkh",
+            "source": "attacks"
+          }
+        ]
+      },
+      {
+        "id": "actions",
+        "title": "Actions",
+        "widgets": [
+          {
+            "display": "rows",
+            "fields": [
+              "name",
+              "featId",
+              "actionCost",
+              "description"
+            ],
+            "id": "widget-1797991702708-ouw3mvig3da",
+            "source": "actions"
+          },
+          {
+            "collapsedFields": [
+              "name"
+            ],
+            "display": "cards",
+            "fields": [
+              "name",
+              "description",
+              "abilityActionCost",
+              "abilityDuration",
+              "abilityLevel",
+              "abilityValues"
+            ],
+            "id": "widget-1798063220220-b45xrez6zdu",
+            "source": "impulses"
+          }
+        ]
+      },
+      {
+        "id": "feats",
+        "title": "Feats",
+        "widgets": [
+          {
+            "display": "table",
+            "fields": [
+              "name",
+              "category",
+              "level"
+            ],
+            "id": "widget-1797991702708-9m16n4p5jlv",
+            "source": "feats"
+          }
+        ]
+      },
+      {
+        "id": "equipment",
+        "title": "Equipment",
+        "widgets": [
+          {
+            "display": "table",
+            "fields": [
+              "name",
+              "category",
+              "equipped",
+              "damage",
+              "attackBonus",
+              "acBonus",
+              "skillBonuses",
+              "resistances"
+            ],
+            "id": "widget-1797991702708-bicomgp5sq",
+            "source": "equipment"
+          }
+        ]
+      },
+      {
+        "id": "skills",
+        "title": "Skills",
+        "widgets": [
+          {
+            "display": "table",
+            "fields": [
+              "name",
+              "ability",
+              "proficiency",
+              "otherBonus",
+              "bonus"
+            ],
+            "id": "widget-1797991702708-8s6g58lctw7",
+            "source": "skills"
+          }
+        ]
+      },
+      {
+        "id": "notes",
+        "title": "Notes",
+        "widgets": [
+          {
+            "display": "rows",
+            "fields": [
+              "notes"
+            ],
+            "id": "widget-1797991702708-ovbou7f36sk",
+            "source": "notes"
+          }
+        ]
+      },
+      {
+        "id": "panel-1798058632220-ntg0wgapc5s",
+        "title": "Effects",
+        "widgets": [
+          {
+            "collapsedFields": [
+              "name",
+              "active"
+            ],
+            "display": "cards",
+            "fields": [
+              "name",
+              "active",
+              "catalogId",
+              "description",
+              "duration",
+              "modifiers"
+            ],
+            "id": "widget-1798058638289-ini1bhrqn6",
+            "source": "effects"
+          }
+        ]
+      }
+    ],
+    "deityFieldAdded": true,
+    "id": "",
+    "initiativeFieldsAdded": true,
+    "layoutGridVersion": 2,
+    "notesPanelAdded": true,
+    "resistanceFieldsAdded": true,
+    "skillsInitialized": true,
+    "themeColor": "#103256"
+  },
+  "layout": [
+    {
+      "i": "basic",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 10,
+      "moved": false,
+      "static": false
+    },
+    {
+      "i": "health",
+      "x": 8,
+      "y": 0,
+      "w": 8,
+      "h": 6,
+      "moved": false,
+      "static": false
+    },
+    {
+      "i": "defenses",
+      "x": 16,
+      "y": 0,
+      "w": 8,
+      "h": 10,
+      "moved": false,
+      "static": false
+    },
+    {
+      "i": "conditions",
+      "x": 8,
+      "y": 6,
+      "w": 8,
+      "h": 4,
+      "moved": false,
+      "static": false
+    },
+    {
+      "i": "attacks",
+      "x": 0,
+      "y": 10,
+      "w": 12,
+      "h": 10,
+      "moved": false,
+      "static": false
+    },
+    {
+      "i": "actions",
+      "x": 12,
+      "y": 10,
+      "w": 12,
+      "h": 10,
+      "moved": false,
+      "static": false
+    },
+    {
+      "i": "feats",
+      "x": 0,
+      "y": 20,
+      "w": 12,
+      "h": 8,
+      "moved": false,
+      "static": false
+    },
+    {
+      "i": "equipment",
+      "x": 12,
+      "y": 20,
+      "w": 12,
+      "h": 8,
+      "moved": false,
+      "static": false
+    },
+    {
+      "i": "skills",
+      "x": 0,
+      "y": 28,
+      "w": 14,
+      "h": 16,
+      "moved": false,
+      "static": false
+    },
+    {
+      "i": "notes",
+      "x": 0,
+      "y": 44,
+      "w": 24,
+      "h": 20,
+      "moved": false,
+      "static": false
+    },
+    {
+      "i": "panel-1798058632220-ntg0wgapc5s",
+      "x": 14,
+      "y": 28,
+      "w": 6,
+      "h": 8,
+      "moved": false,
+      "static": false
+    }
+  ],
+  "createdAt": "2026-12-23T02:08:22.706428+00:00",
+  "updatedAt": "2026-12-23T22:23:48.243889+00:00"
+}

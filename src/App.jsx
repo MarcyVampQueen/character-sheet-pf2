@@ -10,17 +10,21 @@ import { CSS } from "@dnd-kit/utilities";
 import GridLayout from "react-grid-layout";
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
+import { AbilityEditor, AbilityPanel, newAbility } from "./AbilityScaling.jsx";
+import { abilityComponentFields, abilityDefinition, abilityResistance, calculateAbility } from "./abilityScaling.js";
 import {
   ABILITIES,
   DATA_GROUPS,
   DISPLAY_STYLES,
   BONUS_TYPES,
+  DAMAGE_DICE,
   EQUIPMENT_CATEGORIES,
   FEAT_CATEGORIES,
   GRID_COLUMNS,
   GRID_ROW_HEIGHT,
   PROFICIENCY_RANKS,
   abilityModifier,
+  attackDamageResult,
   baseMaximumHP,
   catalogDescription,
   catalogDetailFields,
@@ -34,8 +38,10 @@ import {
   normalizeCharacter,
   orderedCardEntries,
   prepareActionFields,
+  prepareAbilityFields,
   prepareAttackMapFields,
   prepareDeityField,
+  prepareEquipmentIds,
   prepareInitiativeFields,
   prepareResistanceFields,
   prepareSkills,
@@ -43,6 +49,7 @@ import {
   reorderCards,
   signed,
   weaponDamage,
+  weaponDamageDie,
   withConditions,
 } from "./pf2Data";
 
@@ -237,7 +244,7 @@ function ConditionInput({ value, onCommit }) {
   );
 }
 
-function InheritedTextInput({ label, value, inheritedValue, source, onChange }) {
+function InheritedTextInput({ label, value, inheritedValue, displayValue, warning, source, onChange }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
 
@@ -245,7 +252,7 @@ function InheritedTextInput({ label, value, inheritedValue, source, onChange }) 
     <div>
       <input
         aria-label={label}
-        value={editing ? draft : value || inheritedValue}
+        value={editing ? draft : displayValue ?? (value || inheritedValue)}
         onFocus={() => {
           setDraft(value || inheritedValue);
           setEditing(true);
@@ -257,6 +264,7 @@ function InheritedTextInput({ label, value, inheritedValue, source, onChange }) 
         onBlur={() => setEditing(false)}
       />
       {inheritedValue && <small className="damage-source">{value ? `Custom value; clear to use ${source}` : `From linked ${source}`}</small>}
+      {warning && <small className="error" role="alert">{warning}</small>}
     </div>
   );
 }
@@ -381,29 +389,54 @@ function EffectModifierEditor({ value, data, onChange }) {
     ...(data.attacks || []).filter((attack) => attack.id).map((attack) => ({
       value: `attack:${attack.id}`, label: `Attack: ${attack.name || "Unnamed attack"}`,
     })),
+    ...(data.equipment || []).filter((item) => item.category === "Weapon" && item.id).map((item) => ({
+      value: `weapon-damage:${item.id}`, label: `Weapon damage die: ${item.name || "Unnamed weapon"}`,
+    })),
     { value: "skills", label: "All skills" },
     ...(data.skills || []).filter((skill) => skill.id).map((skill) => ({
       value: `skill:${skill.id}`, label: `Skill: ${skill.name || "Unnamed skill"}`,
     })),
   ];
   const update = (index, patch) => onChange(modifiers.map((modifier, i) => i === index ? { ...modifier, ...patch } : modifier));
+  const hasDieConflict = modifiers.some((modifier) => (modifier.target || "").startsWith("weapon-damage:")
+    && weaponDamageDie(data, modifier.target.slice("weapon-damage:".length)).warning);
   return (
     <details className="skill-bonuses">
-      <summary>Effect modifiers ({modifiers.length})</summary>
+      <summary>
+        Effect modifiers ({modifiers.length})
+        {hasDieConflict && <span className="error" role="alert"> — Conflicting active damage dice; damage is unchanged.</span>}
+      </summary>
       {modifiers.map((modifier, index) => (
         <div className="skill-bonus-row" key={modifier.id}>
           <select aria-label={`Effect modifier ${index + 1} target`} value={modifier.target || ""}
-            onChange={(event) => update(index, { target: event.target.value })}>
+            onChange={(event) => {
+              const target = event.target.value;
+              const changingKind = target.startsWith("weapon-damage:") !== (modifier.target || "").startsWith("weapon-damage:");
+              update(index, { target, ...(changingKind ? { value: "", type: "status" } : {}) });
+            }}>
             {modifier.target && !options.some((option) => option.value === modifier.target)
               && <option value={modifier.target}>Target unavailable</option>}
             {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
-          <input type="number" aria-label={`Effect modifier ${index + 1} value`} value={modifier.value ?? ""}
-            onChange={(event) => update(index, { value: event.target.value === "" ? "" : Number(event.target.value) })} />
-          <select aria-label={`Effect modifier ${index + 1} type`} value={modifier.type || "status"}
-            onChange={(event) => update(index, { type: event.target.value })}>
-            {BONUS_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
-          </select>
+          {(modifier.target || "").startsWith("weapon-damage:") ? (
+            <>
+              <select aria-label={`Effect modifier ${index + 1} damage die`} value={modifier.value ?? ""}
+                onChange={(event) => update(index, { value: event.target.value === "" ? "" : Number(event.target.value) })}>
+                <option value="">Choose die</option>
+                {DAMAGE_DICE.map((die) => <option key={die} value={die}>d{die}</option>)}
+              </select>
+              <span>Damage die</span>
+            </>
+          ) : (
+            <>
+              <input type="number" aria-label={`Effect modifier ${index + 1} value`} value={modifier.value ?? ""}
+                onChange={(event) => update(index, { value: event.target.value === "" ? "" : Number(event.target.value) })} />
+              <select aria-label={`Effect modifier ${index + 1} type`} value={modifier.type || "status"}
+                onChange={(event) => update(index, { type: event.target.value })}>
+                {BONUS_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+              </select>
+            </>
+          )}
           <button type="button" className="remove-entry" aria-label={`Remove effect modifier ${index + 1}`}
             onClick={() => onChange(modifiers.filter((_, i) => i !== index))}>×</button>
         </div>
@@ -531,6 +564,7 @@ function initialCharacterData() {
     tactics: [],
     feats: [],
     spells: [],
+    impulses: [],
     items: [],
     equipment: [],
     skills: [],
@@ -552,15 +586,15 @@ function hydrateCharacter(character) {
     initiative: { ...defaults.initiative, ...rawData.initiative },
   };
   data.name = data.name || character.name || "Unknown";
-  for (const key of ["conditions", "attacks", "actions", "tactics", "feats", "spells", "items", "equipment", "skills", "classResources", "effects"]) {
+  for (const key of ["conditions", "attacks", "actions", "tactics", "feats", "spells", "impulses", "items", "equipment", "skills", "classResources", "effects"]) {
     if (!Array.isArray(data[key])) data[key] = [];
   }
   data.tactics = data.tactics.map((tactic) => ({
     ...tactic,
     selectedToday: Boolean(tactic.selectedToday),
   }));
-  for (const key of ["attacks", "skills"]) {
-    data[key] = data[key].map((item) => item.id ? item : { ...item, id: createId(key === "attacks" ? "attack" : "skill") });
+  for (const key of ["attacks", "skills", "spells", "impulses"]) {
+    data[key] = data[key].map((item) => item.id ? item : { ...item, id: createId(key.slice(0, -1)) });
   }
   data.dashboardPanels = data.dashboardPanels || createDefaultPanels(data.panelConfig);
   data.dashboardPanels = data.dashboardPanels.map((panel) => ({
@@ -581,7 +615,7 @@ function hydrateCharacter(character) {
     if (notesPanel) data.dashboardPanels = [...data.dashboardPanels, notesPanel];
   }
   data.notesPanelAdded = true;
-  return normalizeCharacter({ ...character, name: data.name, data: prepareSkills(prepareDeityField(prepareResistanceFields(prepareInitiativeFields(prepareAttackMapFields(prepareActionFields(data)))))) });
+  return normalizeCharacter({ ...character, name: data.name, data: prepareAbilityFields(prepareEquipmentIds(prepareSkills(prepareDeityField(prepareResistanceFields(prepareInitiativeFields(prepareAttackMapFields(prepareActionFields(data)))))))) });
 }
 
 function displayValue(descriptor, value) {
@@ -722,6 +756,7 @@ function CatalogManager({ entries, onEntriesChange, onLoadError }) {
           category: draft.category,
           sourceUrl: draft.sourceUrl || null,
           fields: Object.fromEntries(draft.fields.map((field, index) => [labels[index], field.value])),
+          ability: draft.ability ?? null,
         }),
       });
       if (!response.ok) throw new Error(await catalogResponseError(response, "update"));
@@ -795,7 +830,7 @@ function CatalogManager({ entries, onEntriesChange, onLoadError }) {
             </Field>
             <Field label="Category">
               <select value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })}>
-                {["item", "spell", "feat", "action", "tactic", "condition"].map((category) => <option key={category} value={category}>{category}</option>)}
+                {["item", "spell", "impulse", "feat", "action", "tactic", "condition"].map((category) => <option key={category} value={category}>{category}</option>)}
               </select>
             </Field>
           </div>
@@ -811,6 +846,22 @@ function CatalogManager({ entries, onEntriesChange, onLoadError }) {
               </div>
             ))}
           </div>
+          {["spell", "impulse", "feat"].includes(draft.category) && (
+            <section>
+              <h4>Spell or impulse scaling</h4>
+              {draft.ability ? (
+                <>
+                  <AbilityEditor value={draft.ability} onChange={(ability) => setDraft({ ...draft, ability })} />
+                  <button type="button" className="secondary" onClick={() => setDraft({ ...draft, ability: null })}>Remove scaling</button>
+                </>
+              ) : (
+                <button type="button" className="secondary" onClick={() => setDraft({
+                  ...draft,
+                  ability: newAbility(draft.category === "spell" ? "spell" : "impulse", Object.fromEntries(draft.fields.map((field) => [field.label, field.value]))),
+                })}>Configure scaling</button>
+              )}
+            </section>
+          )}
           {editError && <p className="error" role="alert">{editError}</p>}
           <div className="catalog-actions">
             <button type="button" className="secondary" onClick={() => setDraft({ ...draft, fields: [...draft.fields, { label: "", value: "" }] })}>+ Add field</button>
@@ -901,7 +952,7 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [character]);
 
-  const data = character?.data;
+  const data = character ? { ...character.data, abilityCatalog: catalogEntries } : null;
   const panels = data?.dashboardPanels || [];
   const layout = character?.layout || [];
   const level = Number(data?.level || 1);
@@ -955,12 +1006,50 @@ export default function App() {
       catalogId: entry.id,
       sourceUrl: entry.sourceUrl,
       importedFields,
+      scalingSnapshot: entry.ability || null,
     };
     setCharacter((current) => {
       if (!current) return current;
       const next = structuredClone(current);
       next.data.spells = [...(next.data.spells || []), spell];
       return next;
+    });
+  }
+
+  function addImpulse(entry) {
+    const importedFields = entry.fields || {};
+    const impulse = {
+      id: createId("impulse"), name: entry.name, description: importedFields.Description || entry.description || "",
+      catalogId: entry.id, sourceUrl: entry.sourceUrl, importedFields, scalingSnapshot: entry.ability || null,
+    };
+    setCharacter((current) => current && ({
+      ...current, data: { ...current.data, impulses: [...(current.data.impulses || []), impulse] },
+    }));
+  }
+
+  function updateAbility(collection, index, patch) {
+    setCharacter((current) => {
+      if (!current) return current;
+      const entries = current.data[collection].map((item, i) => i === index ? { ...item, ...patch } : item);
+      return { ...current, data: { ...current.data, [collection]: entries } };
+    });
+  }
+
+  function applyAbilityResistance(collection, ability, component, definition) {
+    setCharacter((current) => {
+      if (!current) return current;
+      const source = { collection, abilityId: ability.id, componentId: component.id };
+      const existing = (current.data.effects || []).find((effect) =>
+        effect.abilitySource?.collection === collection && effect.abilitySource?.abilityId === ability.id
+        && effect.abilitySource?.componentId === component.id);
+      const effect = {
+        ...existing, id: existing?.id || createId("effect"), name: `${ability.name || "Ability"}: ${component.label}`,
+        active: true, duration: definition.duration || "", abilitySource: source,
+      };
+      const effects = existing
+        ? current.data.effects.map((item) => item.id === existing.id ? effect : item)
+        : [...(current.data.effects || []), effect];
+      return { ...current, data: { ...current.data, effects } };
     });
   }
 
@@ -1088,6 +1177,7 @@ export default function App() {
       feats: { id: createId("feat"), name: "", category: "Class", level, description: "" },
       equipment: { id: createId("equipment"), name: "", category: "Other", equipped: true, damage: "", attackBonus: 0, attackBonusType: "item", acBonus: 0, acBonusType: "item", dexCap: "", notes: "" },
       spells: { id: createId("spell"), name: "", description: "" },
+      impulses: { id: createId("impulse"), name: "", description: "" },
       items: { id: createId("item"), name: "", description: "" },
       skills: { id: createId("skill"), name: "", ability: "INT", proficiency: "untrained" },
       classResources: { id: createId("resource"), name: "", current: 0, maximum: 0, notes: "" },
@@ -1135,7 +1225,8 @@ export default function App() {
       ...current,
       widgets: current.widgets.map((widget, widgetIndex) => {
         if (widgetIndex !== index) return widget;
-        const selectedCollapsedFields = widget.collapsedFields?.filter((fieldId) => fields.includes(fieldId));
+        const selectedCollapsedFields = widget.collapsedFields?.filter((fieldId) =>
+          fields.includes(fieldId) || (fieldId.startsWith("abilityValue:") && fields.includes("abilityValues")));
         return {
           ...widget,
           fields,
@@ -1149,7 +1240,7 @@ export default function App() {
 
   function changeDraftWidgetSource(index, source) {
     const nextWidget = defaultWidget(source);
-    updateDraftWidget(index, { ...nextWidget, id: panelDraft.widgets[index].id, cardOrder: undefined });
+    updateDraftWidget(index, { ...nextWidget, id: panelDraft.widgets[index].id, cardOrder: undefined, hiddenAbilityFields: undefined });
   }
 
   function addWidgetToDraft() {
@@ -1221,6 +1312,33 @@ export default function App() {
 
   function renderFieldEditor(group, descriptor, item, index) {
     const value = readFieldValue(group, descriptor, data, item);
+    if (["spells", "impulses"].includes(group.collection) && descriptor.id.startsWith("ability")) {
+      const definition = abilityDefinition(data, item);
+      if (descriptor.id === "abilityActionCost") return <span className="widget-value">{definition?.actionCost || item.importedFields?.["Action Cost"] || "—"}</span>;
+      if (descriptor.id === "abilityDuration") return <span className="widget-value">{definition?.duration || item.importedFields?.Duration || "—"}</span>;
+      const result = calculateAbility(data, item);
+      if (descriptor.id === "abilityLevel") {
+        if (!definition && group.collection === "impulses") return <span className="widget-value">{data.level || "—"}</span>;
+        return definition?.mode === "spell" ? (
+          <input aria-label={`Casting rank for ${item.name || "spell"}`} type="number" min="1" max="10"
+            value={item.castRank ?? ""} onChange={(event) => updateAbility(group.collection, index, { castRank: event.target.value })} />
+        ) : <span className="widget-value">{result.level ?? "—"}</span>;
+      }
+      if (descriptor.abilityId) {
+        if (descriptor.abilityId !== item.id) return null;
+        const component = result.components?.find((entry) => entry.id === descriptor.componentId);
+        return (
+          <div className="ability-result">
+            <span>{component?.error || component?.value || result.error || "—"}</span>
+            {component?.kind === "resistance" && !component.error && component.value !== ""
+              && Number.isInteger(Number(component.value)) && Number(component.value) >= 0 && (
+              <button type="button" className="text-button"
+                onClick={() => applyAbilityResistance(group.collection, item, component, definition)}>Apply to character</button>
+            )}
+          </div>
+        );
+      }
+    }
     if (descriptor.editor === "effect-catalog") {
       const entries = catalogEntries.filter((entry) => ["feat", "item", "spell"].includes(entry.category));
       return (
@@ -1262,11 +1380,14 @@ export default function App() {
       return <ResistanceDisplay value={value} />;
     }
     if (group.collection === "attacks" && descriptor.id === "damage") {
+      const result = attackDamageResult(data, item);
       return (
         <InheritedTextInput
           label="Damage"
           value={item.damage || ""}
           inheritedValue={weaponDamage(data, item)}
+          displayValue={result.damage}
+          warning={result.warning}
           source="weapon"
           onChange={(nextValue) => updateField(group, descriptor, item, index, nextValue)}
         />
@@ -1346,15 +1467,29 @@ export default function App() {
   function renderWidgetField(group, descriptor, item, index, layoutStyle) {
     return (
       <div className={`widget-field widget-field-${layoutStyle}`} key={`${descriptor.id}-${index ?? "scalar"}`}>
-        <span className="widget-field-label">{descriptor.label}</span>
+        <span className="widget-field-label">{descriptor.valueLabel || descriptor.label}</span>
         {renderFieldEditor(group, descriptor, item, index)}
       </div>
     );
   }
 
+  function renderAbilityPanel(collection, item, index) {
+    return <AbilityPanel data={data} ability={item} collection={collection}
+      onChange={(patch) => updateAbility(collection, index, patch)} />;
+  }
+
+  function selectedWidgetFields(group, widget) {
+    return group.fields.flatMap((descriptor) => {
+      if (!widget.fields.includes(descriptor.id)) return [];
+      if (descriptor.id !== "abilityValues") return [descriptor];
+      return abilityComponentFields(data, group.collection)
+        .filter((entry) => !(widget.hiddenAbilityFields || []).includes(entry.id));
+    });
+  }
+
   function renderWidget(widget, panelId) {
     const group = getGroup(widget.source);
-    const selectedFields = group.fields.filter((descriptor) => widget.fields.includes(descriptor.id));
+    const selectedFields = selectedWidgetFields(group, widget);
     const isMarkdownWidget = selectedFields.some((descriptor) => descriptor.editor === "markdown");
     const configuredCollapsedFields = widget.collapsedFields?.filter((fieldId) =>
       selectedFields.some((descriptor) => descriptor.id === fieldId));
@@ -1392,6 +1527,9 @@ export default function App() {
                           <td colSpan={selectedFields.length + 1}>{catalogDetails(item, catalogEntries, catalogReady)}</td>
                         </tr>
                       )}
+                      {["spells", "impulses"].includes(group.collection) && (
+                        <tr><td colSpan={selectedFields.length + 1}>{renderAbilityPanel(group.collection, item, index)}</td></tr>
+                      )}
                       {group.collection === "actions" && widget.fields.includes("featId") && item.featId && (
                         <tr className="catalog-entry-details-row">
                           <td colSpan={selectedFields.length + 1}>{actionFeatDetails(data, item, catalogEntries, catalogReady)}</td>
@@ -1411,19 +1549,28 @@ export default function App() {
             }}>
             <div className={`collection-list list-${widget.display}`}>
               {listEntries.map(({ item, index, key }) => {
-                const fields = selectedFields.map((descriptor) =>
+                const itemFields = selectedFields.filter((descriptor) => !descriptor.abilityId || descriptor.abilityId === item?.id);
+                const fields = itemFields.map((descriptor) =>
                   renderWidgetField(group, descriptor, item, index, widget.display));
-                const collapsedFields = selectedFields
-                  .filter((descriptor) => collapsedFieldIds.includes(descriptor.id))
-                  .map((descriptor) => fields[selectedFields.indexOf(descriptor)]);
-                const expandedFields = selectedFields
-                  .filter((descriptor) => !collapsedFieldIds.includes(descriptor.id))
-                  .map((descriptor) => fields[selectedFields.indexOf(descriptor)]);
+                const itemCollapsedIds = itemFields.some((descriptor) => collapsedFieldIds.includes(descriptor.id))
+                  ? collapsedFieldIds : itemFields.slice(0, 1).map((descriptor) => descriptor.id);
+                const collapsedFields = itemFields
+                  .filter((descriptor) => itemCollapsedIds.includes(descriptor.id))
+                  .map((descriptor) => fields[itemFields.indexOf(descriptor)]);
+                const expandedFields = itemFields
+                  .filter((descriptor) => !itemCollapsedIds.includes(descriptor.id))
+                  .map((descriptor) => fields[itemFields.indexOf(descriptor)]);
                 const className = `collection-item${(group.collection === "conditions" && item?.importedFields)
                   || (group.collection === "actions" && widget.fields.includes("featId") && item?.featId)
                   ? " catalog-condition" : ""}`;
                 const expandedContent = (
                   <>
+                    {["spells", "impulses"].includes(group.collection) && renderAbilityPanel(group.collection, item, index)}
+                    {group.collection === "effects" && item.abilitySource && (
+                      <p className={abilityResistance(data, item)?.error ? "error" : "helper"}>
+                        {abilityResistance(data, item)?.error || "Resistance is linked to its source ability and updates with its level or rank."}
+                      </p>
+                    )}
                     {group.collection === "spells" && item.importedFields && (
                       <div className="imported-spell-fields">
                         {Object.entries(item.importedFields)
@@ -1448,7 +1595,7 @@ export default function App() {
                       importedFields: Object.fromEntries(Object.entries(item.importedFields || {})
                         .filter(([label]) => label.trim().toLowerCase() === "description")),
                     }, catalogEntries, catalogReady)}
-                    {["conditions", "feats", "equipment", "items", "actions", "tactics", "effects"].includes(group.collection)
+                    {["conditions", "feats", "equipment", "items", "actions", "tactics", "effects", "impulses"].includes(group.collection)
                       && catalogDetails(item, catalogEntries, catalogReady)}
                     {group.collection === "actions" && widget.fields.includes("featId")
                       && actionFeatDetails(data, item, catalogEntries, catalogReady)}
@@ -1506,6 +1653,23 @@ export default function App() {
                 <option value="">Choose from catalog…</option>
                 {catalogEntries
                   .filter((entry) => entry.category === "spell")
+                  .map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+              </select>
+            </label>
+          )}
+          {group.collection === "impulses" && (
+            <label className="catalog-picker">
+              <span>Add saved impulse</span>
+              <select aria-label="Add saved impulse" defaultValue=""
+                disabled={!catalogEntries.some((entry) => entry.category === "impulse")}
+                onChange={(event) => {
+                  const entry = catalogEntries.find((item) => item.id === event.target.value && item.category === "impulse");
+                  if (entry) addImpulse(entry);
+                  event.target.value = "";
+                }}>
+                <option value="">{catalogEntries.some((entry) => entry.category === "impulse")
+                  ? "Choose from catalog…" : "Import an impulse to the catalog first"}</option>
+                {catalogEntries.filter((entry) => entry.category === "impulse")
                   .map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
               </select>
             </label>
@@ -1714,6 +1878,7 @@ export default function App() {
                 <select value={importCategory} onChange={(event) => setImportCategory(event.target.value)}>
                   <option value="item">Item</option>
                   <option value="spell">Spell</option>
+                  <option value="impulse">Impulse</option>
                   <option value="feat">Feat</option>
                   <option value="action">Action</option>
                   <option value="tactic">Tactic</option>
@@ -1990,10 +2155,11 @@ export default function App() {
               <div className="widget-config-list">
                 {panelDraft.widgets.map((widget, index) => {
                   const group = getGroup(widget.source);
-                  const collapsedFields = widget.collapsedFields?.filter((fieldId) => widget.fields.includes(fieldId));
+                  const availableFields = selectedWidgetFields(group, widget);
+                  const collapsedFields = widget.collapsedFields?.filter((fieldId) => availableFields.some((field) => field.id === fieldId));
                   const effectiveCollapsedFields = collapsedFields?.length
                     ? collapsedFields
-                    : widget.fields.slice(0, 1);
+                    : availableFields.slice(0, 1).map((field) => field.id);
                   return (
                     <section className="widget-config" key={widget.id}>
                       <header>
@@ -2022,6 +2188,20 @@ export default function App() {
                             {descriptor.label}
                           </label>
                         ))}
+                        {widget.fields.includes("abilityValues") && abilityComponentFields(data, group.collection).map((descriptor) => (
+                          <label key={descriptor.id}>
+                            <input type="checkbox" checked={!(widget.hiddenAbilityFields || []).includes(descriptor.id)}
+                              onChange={(event) => {
+                                const hidden = widget.hiddenAbilityFields || [];
+                                updateDraftWidget(index, {
+                                  hiddenAbilityFields: event.target.checked
+                                    ? hidden.filter((fieldId) => fieldId !== descriptor.id)
+                                    : [...hidden, descriptor.id],
+                                });
+                              }} />
+                            {descriptor.label}
+                          </label>
+                        ))}
                       </fieldset>
                       <Field label="Display style">
                         <select value={widget.display} onChange={(event) => updateDraftWidget(index, { display: event.target.value })}>
@@ -2031,7 +2211,7 @@ export default function App() {
                       {widget.display === "cards" && (
                         <fieldset className="field-picker collapsed-field-picker">
                           <legend>Fields shown when collapsed</legend>
-                          {group.fields.filter((descriptor) => widget.fields.includes(descriptor.id)).map((descriptor) => (
+                          {availableFields.map((descriptor) => (
                             <label key={descriptor.id}>
                               <input
                                 type="checkbox"

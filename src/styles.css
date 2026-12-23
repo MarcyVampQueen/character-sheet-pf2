@@ -135,6 +135,15 @@ button { cursor: pointer; }
 .resistance-row { display: grid; grid-template-columns: minmax(100px, 1fr) 65px 26px; gap: 4px; margin-top: 6px; align-items: center; }
 .resistance-row input { min-width: 0; width: 100%; padding: 5px; border: 1px solid #ded4c8; border-radius: 5px; }
 .resistance-list { overflow-wrap: anywhere; }
+.ability-panel { margin-top: 8px; padding: 8px; border: 1px solid #e6ded5; border-radius: 6px; }
+.ability-panel p { margin: 0 0 6px; }
+.ability-panel input { max-width: 90px; }
+.ability-result { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ability-editor { display: grid; gap: 8px; margin: 8px 0; }
+.ability-editor label, .ability-change label { display: grid; gap: 4px; color: #756760; font-size: 12px; }
+.ability-editor input, .ability-editor select { width: 100%; min-width: 0; padding: 5px; border: 1px solid #ded4c8; border-radius: 5px; }
+.ability-editor fieldset { min-width: 0; border: 1px solid #e6ded5; border-radius: 6px; }
+.ability-change { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-top: 8px; }
 .widget-field input:not([type="checkbox"]), .widget-field select, .widget-field textarea {
   width: 100%;
   min-width: 0;

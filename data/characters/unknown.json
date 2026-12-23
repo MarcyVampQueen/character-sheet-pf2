@@ -673,45 +673,45 @@
         "sourceUrl": "https://2e.aonprd.com/Armor.aspx?ID=44"
       },
       {
-        "id": "equipment-1797914048600-qku908hsu2r",
-        "name": "Adventurer's Pack",
-        "category": "Other",
-        "equipped": true,
-        "damage": "",
-        "attackBonus": 0,
-        "attackBonusType": "item",
         "acBonus": 0,
         "acBonusType": "item",
-        "dexCap": "",
-        "notes": "This item is the starter kit for an adventurer, containing the essential items for exploration and survival. The Bulk value is for the entire pack together, but see the descriptions of individual items as necessary. The pack contains the following items: a backpack, a bedroll, 10 pieces of chalk, flint and steel, 50 feet of rope, 2 weeks' rations, soap, 5 torches, and a waterskin.",
+        "attackBonus": 0,
+        "attackBonusType": "item",
         "catalogId": "adventurer-s-pack-addf9ec875d947909f1452ce9372440f",
-        "sourceUrl": "https://2e.aonprd.com/Equipment.aspx?ID=2700",
+        "category": "Other",
+        "damage": "",
+        "dexCap": "",
+        "equipped": true,
+        "id": "equipment-1797914048600-qku908hsu2r",
         "importedFields": {
           "Bulk": "1",
           "Description": "This item is the starter kit for an adventurer, containing the essential items for exploration and survival. The Bulk value is for the entire pack together, but see the descriptions of individual items as necessary. The pack contains the following items: a backpack, a bedroll, 10 pieces of chalk, flint and steel, 50 feet of rope, 2 weeks' rations, soap, 5 torches, and a waterskin.",
           "Price": "1 gp, 5 sp"
-        }
+        },
+        "name": "Adventurer's Pack",
+        "notes": "This item is the starter kit for an adventurer, containing the essential items for exploration and survival. The Bulk value is for the entire pack together, but see the descriptions of individual items as necessary. The pack contains the following items: a backpack, a bedroll, 10 pieces of chalk, flint and steel, 50 feet of rope, 2 weeks' rations, soap, 5 torches, and a waterskin.",
+        "sourceUrl": "https://2e.aonprd.com/Equipment.aspx?ID=2700"
       },
       {
-        "id": "equipment-1797914201808-0hjrrn5meds",
-        "name": "Artisan's Toolkit",
-        "category": "Other",
-        "equipped": true,
-        "damage": "",
-        "attackBonus": 0,
-        "attackBonusType": "item",
         "acBonus": 0,
         "acBonusType": "item",
-        "dexCap": "",
-        "notes": "You need this toolkit to create items from raw materials with the Craft skill. Different sets are needed for different work, as determined by the GM; for example, a blacksmith's toolkit differs from a woodworker's toolkit. If you wear your artisan's toolkit, you can draw and replace it as part of the action that uses it. You can use a toolkit with 1 hand if you’re wearing it or 2 if you’re holding it. See here for details.",
+        "attackBonus": 0,
+        "attackBonusType": "item",
         "catalogId": "artisan-s-toolkit-be37d382900a4989aa1c18ecd23cc447",
-        "sourceUrl": "https://2e.aonprd.com/Equipment.aspx?ID=2703",
+        "category": "Other",
+        "damage": "",
+        "dexCap": "",
+        "equipped": true,
+        "id": "equipment-1797914201808-0hjrrn5meds",
         "importedFields": {
           "Bulk": "2",
           "Description": "You need this toolkit to create items from raw materials with the Craft skill. Different sets are needed for different work, as determined by the GM; for example, a blacksmith's toolkit differs from a woodworker's toolkit. If you wear your artisan's toolkit, you can draw and replace it as part of the action that uses it. You can use a toolkit with 1 hand if you’re wearing it or 2 if you’re holding it. See here for details.",
           "Hands": "1 or 2;",
           "Price": "4 gp"
-        }
+        },
+        "name": "Artisan's Toolkit",
+        "notes": "You need this toolkit to create items from raw materials with the Craft skill. Different sets are needed for different work, as determined by the GM; for example, a blacksmith's toolkit differs from a woodworker's toolkit. If you wear your artisan's toolkit, you can draw and replace it as part of the action that uses it. You can use a toolkit with 1 hand if you’re wearing it or 2 if you’re holding it. See here for details.",
+        "sourceUrl": "https://2e.aonprd.com/Equipment.aspx?ID=2703"
       }
     ],
     "skills": [
@@ -1116,30 +1116,31 @@
         ]
       }
     ],
+    "deityFieldAdded": true,
     "id": "",
     "initiativeFieldsAdded": true,
     "notesPanelAdded": true,
     "resistanceFieldsAdded": true,
     "skillsInitialized": true,
     "themeColor": "#004e22",
-    "deityFieldAdded": true
+    "layoutGridVersion": 2
   },
   "layout": [
     {
       "i": "health",
-      "x": 3,
+      "x": 6,
       "y": 0,
-      "w": 4,
-      "h": 1,
+      "w": 8,
+      "h": 2,
       "moved": false,
       "static": false
     },
     {
       "i": "defenses",
-      "x": 7,
+      "x": 14,
       "y": 0,
-      "w": 5,
-      "h": 1,
+      "w": 10,
+      "h": 2,
       "moved": false,
       "static": false
     },
@@ -1147,76 +1148,76 @@
       "i": "conditions",
       "x": 0,
       "y": 0,
-      "w": 3,
-      "h": 2,
+      "w": 6,
+      "h": 4,
       "moved": false,
       "static": false
     },
     {
       "i": "attacks",
-      "x": 3,
-      "y": 1,
-      "w": 9,
-      "h": 2,
+      "x": 6,
+      "y": 2,
+      "w": 18,
+      "h": 4,
       "moved": false,
       "static": false
     },
     {
       "i": "actions",
-      "x": 3,
-      "y": 3,
-      "w": 9,
-      "h": 4,
+      "x": 6,
+      "y": 6,
+      "w": 18,
+      "h": 8,
       "moved": false,
       "static": false
     },
     {
       "i": "feats",
-      "x": 6,
-      "y": 7,
-      "w": 6,
-      "h": 4,
+      "x": 12,
+      "y": 14,
+      "w": 12,
+      "h": 8,
       "moved": false,
       "static": false
     },
     {
       "i": "equipment",
-      "x": 6,
-      "y": 11,
-      "w": 6,
-      "h": 4,
+      "x": 12,
+      "y": 22,
+      "w": 12,
+      "h": 8,
       "moved": false,
       "static": false
     },
     {
       "i": "notes",
       "x": 0,
-      "y": 15,
-      "w": 12,
-      "h": 10,
-      "minH": 10,
+      "y": 30,
+      "w": 24,
+      "h": 20,
+      "minH": 20,
       "moved": false,
       "static": false
     },
     {
       "i": "skills",
       "x": 0,
-      "y": 2,
-      "w": 3,
-      "h": 5,
+      "y": 4,
+      "w": 6,
+      "h": 10,
       "moved": false,
       "static": false
     },
     {
       "i": "panel-1797808414195-llsazk8vvza",
       "x": 0,
-      "y": 7,
-      "w": 6,
-      "h": 4,
+      "y": 14,
+      "w": 12,
+      "h": 8,
       "moved": false,
       "static": false
     }
   ],
   "createdAt": "2026-12-08T02:51:21.945458+00:00",
-  "updatedAt": "2026-12-22T04:45:38.807431+00:00"
+  "updatedAt": "2026-12-23T02:08:19.156727+00:00"
 }

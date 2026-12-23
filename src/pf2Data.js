@@ -1,3 +1,5 @@
+import { abilityResistance } from "./abilityScaling.js";
+
 export const PROFICIENCY_RANKS = ["untrained", "trained", "expert", "master", "legendary"];
 export const BONUS_TYPES = ["item", "status", "circumstance"];
 export const ABILITIES = ["STR", "DEX", "CON", "INT", "WIS", "CHA"];
@@ -12,6 +14,7 @@ export const DISPLAY_STYLES = [
 ];
 export const GRID_COLUMNS = 24;
 export const GRID_ROW_HEIGHT = 70;
+export const DAMAGE_DICE = [4, 6, 8, 10, 12];
 
 const rankBonus = { untrained: 0, trained: 2, expert: 4, master: 6, legendary: 8 };
 const abilityForDefense = { Fortitude: "CON", Reflex: "DEX", Will: "WIS", Perception: "WIS" };
@@ -104,12 +107,18 @@ export function maximumHP(data) {
 }
 
 export function equippedResistances(data) {
-  return (data.equipment || [])
+  const equipment = (data.equipment || [])
     .filter((item) => item.equipped)
     .flatMap((item) => (item.resistances || []).map((resistance) => ({
       ...resistance,
       source: item.name || "Unnamed equipment",
     })));
+  const effects = (data.effects || []).filter((effect) => effect.active && effect.abilitySource)
+    .map((effect) => ({ effect, resistance: abilityResistance(data, effect) }))
+    .map(({ effect, resistance }) => resistance.error
+      ? { id: effect.id, type: "Unavailable resistance", value: "", source: `${effect.name}: ${resistance.error}` }
+      : resistance);
+  return [...equipment, ...effects];
 }
 
 export function withConditions(data, conditions) {
@@ -194,8 +203,45 @@ export function weaponDamage(data, attack) {
   return weapon?.damage ?? weapon?.importedFields?.Damage ?? "";
 }
 
+export function weaponDamageDie(data, weaponId) {
+  const dice = [...new Set(effectModifiers(data, [`weapon-damage:${weaponId}`])
+    .map((modifier) => Number(modifier.value))
+    .filter((die) => DAMAGE_DICE.includes(die)))];
+  if (dice.length > 1) return { warning: "Conflicting active damage dice; damage is unchanged." };
+  return { die: dice[0] };
+}
+
+export function attackDamageResult(data, attack) {
+  const damage = attack.damage || weaponDamage(data, attack);
+  if (!linkedWeapon(data, attack)) return { damage };
+  const { die, warning } = weaponDamageDie(data, attack.weaponId);
+  if (warning || !die) return { damage, warning };
+  if (typeof damage !== "string" || !/^\s*\d*[dD]\d+\b/.test(damage)) {
+    return { damage, warning: "Cannot change the damage die: enter damage starting with dice, such as 1d6." };
+  }
+  return { damage: damage.replace(/^(\s*\d*[dD])\d+\b/, `$1${die}`) };
+}
+
 export function attackDamage(data, attack) {
-  return attack.damage || weaponDamage(data, attack);
+  return attackDamageResult(data, attack).damage;
+}
+
+export function prepareEquipmentIds(data) {
+  const replacements = new Map();
+  const equipment = (data.equipment || []).map((item, index) => {
+    if (item.id) return item;
+    const id = createId("equipment");
+    replacements.set(`equipment-${index}`, id);
+    return { ...item, id };
+  });
+  if (!replacements.size) return data;
+  return {
+    ...data,
+    equipment,
+    attacks: (data.attacks || []).map((attack) => replacements.has(attack.weaponId)
+      ? { ...attack, weaponId: replacements.get(attack.weaponId) }
+      : attack),
+  };
 }
 
 function attackType(attack, weapon) {
@@ -605,8 +651,25 @@ export const DATA_GROUPS = [
     kind: "collection",
     collection: "spells",
     defaultStyle: "cards",
-    defaultFields: ["name", "description"],
-    fields: [field("name", "Spell", { editor: "text" }), field("description", "Details", { editor: "textarea" })],
+    defaultFields: ["name", "description", "abilityActionCost", "abilityDuration", "abilityLevel", "abilityValues"],
+    fields: [
+      field("name", "Spell", { editor: "text" }), field("description", "Details", { editor: "textarea" }),
+      field("abilityActionCost", "Action cost"), field("abilityDuration", "Duration"),
+      field("abilityLevel", "Rank or level"), field("abilityValues", "Calculated values"),
+    ],
+  },
+  {
+    id: "impulses",
+    label: "Impulses",
+    kind: "collection",
+    collection: "impulses",
+    defaultStyle: "cards",
+    defaultFields: ["name", "description", "abilityActionCost", "abilityDuration", "abilityLevel", "abilityValues"],
+    fields: [
+      field("name", "Impulse", { editor: "text" }), field("description", "Details", { editor: "textarea" }),
+      field("abilityActionCost", "Action cost"), field("abilityDuration", "Duration"),
+      field("abilityLevel", "Rank or level"), field("abilityValues", "Calculated values"),
+    ],
   },
   {
     id: "items",
@@ -669,7 +732,7 @@ export const DEFAULT_LAYOUT = [
   { i: "feats", x: 0, y: 20, w: 12, h: 8 },
   { i: "equipment", x: 12, y: 20, w: 12, h: 8 },
   { i: "skills", x: 0, y: 28, w: 24, h: 16 },
-  { i: "notes", x: 0, y: 44, w: 24, h: 20, minH: 20 },
+  { i: "notes", x: 0, y: 44, w: 24, h: 20 },
 ];
 
 function widget(source, display, fields) {
@@ -849,6 +912,21 @@ export function prepareDeityField(data) {
   };
 }
 
+export function prepareAbilityFields(data) {
+  if (data.abilityFieldsAdded) return data;
+  const fields = ["abilityActionCost", "abilityDuration", "abilityLevel", "abilityValues"];
+  return {
+    ...data,
+    dashboardPanels: (data.dashboardPanels || []).map((panel) => ({
+      ...panel,
+      widgets: (panel.widgets || []).map((widget) => ["spells", "impulses"].includes(widget.source)
+        ? { ...widget, fields: [...new Set([...(widget.fields || []), ...fields])] }
+        : widget),
+    })),
+    abilityFieldsAdded: true,
+  };
+}
+
 export function prepareSkills(data) {
   if (data.skillsInitialized) return data;
   const skills = [...(data.skills || [])];
@@ -883,9 +961,12 @@ export function normalizeCharacter(character) {
     .map((panel) => panel.id));
   const nextLayout = layout
     .filter((item) => validIds.has(item.i))
-    .map((item) => notesPanelIds.has(item.i)
-      ? { ...item, h: Math.max(item.h, 20), minH: 20 }
-      : item);
+    .map((item) => {
+      if (!notesPanelIds.has(item.i)) return item;
+      const updated = { ...item };
+      delete updated.minH;
+      return updated;
+    });
   let nextY = nextLayout.reduce((maxY, item) => Math.max(maxY, item.y + item.h), 0);
 
   panels.forEach((panel, index) => {
@@ -898,7 +979,6 @@ export function normalizeCharacter(character) {
       y: nextY,
       w: isNotes ? GRID_COLUMNS : 12,
       h: height,
-      ...(isNotes ? { minH: 20 } : {}),
     });
     if (isNotes || index % 2 === 1) nextY += height;
   });

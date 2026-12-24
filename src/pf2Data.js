@@ -103,7 +103,24 @@ function drainedReduction(data) {
 }
 
 export function maximumHP(data) {
-  return Math.max(0, baseMaximumHP(data) - drainedReduction(data));
+  return Math.max(0, baseMaximumHP(data) - drainedReduction(data) + maximumHPEffectBonus(data));
+}
+
+export function maximumHPEffectBonus(data) {
+  const modifiers = effectModifiers(data, ["maximum-hp"]).map((modifier) => ({
+    value: (Number(modifier.value) || 0) * (modifier.scale === "per-level" ? Math.max(1, Number(data.level) || 1) : 1),
+    type: modifier.type || "untyped",
+  }));
+  const untyped = modifiers.filter((modifier) => modifier.type === "untyped")
+    .reduce((sum, modifier) => sum + modifier.value, 0);
+  return untyped + stackingBonus(modifiers.filter((modifier) => modifier.type !== "untyped"), "value", "type");
+}
+
+export function clampEffectMaximumHP(previous, next) {
+  if (maximumHPEffectBonus(previous) === maximumHPEffectBonus(next) || maximumHP(next) >= maximumHP(previous)) return next;
+  const current = next.health?.current;
+  if (current === "" || current == null || !Number.isFinite(Number(current)) || Number(current) <= maximumHP(next)) return next;
+  return { ...next, health: { ...next.health, current: maximumHP(next) } };
 }
 
 export function equippedResistances(data) {
@@ -188,6 +205,11 @@ export function defenseBonus(data, defense) {
   return base + stackingBonus(modifiers, "value", "type");
 }
 
+export function classDC(data) {
+  return 10 + abilityModifier(data.abilities?.CON)
+    + proficiencyBonus(data.level, data.proficiency?.ClassDC || "untrained");
+}
+
 function linkedWeapon(data, attack) {
   return (data.equipment || []).find((item, index) =>
     (item.id || `equipment-${index}`) === attack.weaponId && item.category === "Weapon");
@@ -260,6 +282,34 @@ function weaponHasTrait(weapon, trait) {
   return Boolean(fields[trait]) || traits.some((value) => value.toLowerCase() === trait.toLowerCase());
 }
 
+export function calculatedAttackDamage(data, attack) {
+  if (!attack.damageRule) return "";
+  if (!["weapon", "elemental-blast"].includes(attack.damageRule)) return "Unknown damage calculation";
+  const { damage, warning } = attackDamageResult(data, attack);
+  if (!damage && attack.damageRule !== "elemental-blast") return warning || "Enter base damage";
+
+  const weapon = linkedWeapon(data, attack);
+  const type = attackType(attack, weapon);
+  const strength = abilityModifier(data.abilities?.STR);
+  const thrown = attack.damageRule === "weapon" && weaponHasTrait(weapon, "Thrown");
+  const propulsive = attack.damageRule === "weapon" && weaponHasTrait(weapon, "Propulsive");
+  const strengthBased = type === "melee" || thrown || propulsive;
+  const modifiers = [];
+  if (strengthBased) {
+    const value = type === "ranged" && !thrown && propulsive && strength > 0
+      ? Math.floor(strength / 2) : strength;
+    modifiers.push(`${signed(value)} (Strength${type === "ranged" && !thrown && propulsive ? ", propulsive" : ""})`);
+    const enfeebled = conditionValues(data).enfeebled || 0;
+    if (enfeebled) modifiers.push(`${signed(-enfeebled)} (Enfeebled status)`);
+  }
+  if (attack.damageRule === "elemental-blast" && attack.blastActions === "2") {
+    const constitution = Math.max(0, abilityModifier(data.abilities?.CON));
+    modifiers.push(`${signed(constitution)} (Constitution status)`);
+  }
+  if (!damage && !modifiers.length) modifiers.push("+0 (no attribute modifier)");
+  return [damage, ...modifiers, warning].filter(Boolean).join(" ");
+}
+
 function isFinesseAttack(attack, weapon) {
   if (attack.finesse === "yes") return true;
   if (attack.finesse === "no") return false;
@@ -281,9 +331,9 @@ export function attackBonus(data, attack) {
   }
   const type = attackType(attack, weapon);
   const finesse = isFinesseAttack(attack, weapon);
-  const ability = type === "ranged"
-    ? "DEX"
-    : attack.ability === "DEX" && finesse ? "DEX" : "STR";
+  const ability = ["CON", "INT"].includes(attack.ability)
+    ? attack.ability
+    : type === "ranged" ? "DEX" : attack.ability === "DEX" && finesse ? "DEX" : "STR";
   const penalties = conditionPenalties(data, "attack", ability);
   return abilityModifier(data.abilities?.[ability])
     + proficiencyBonus(data.level, attack.proficiency || data.proficiency?.Weapon || data.proficiency?.Attack || "trained")
@@ -402,7 +452,11 @@ const agileOptions = [
 const attackAbilityOptions = (data, attack) => {
   const weapon = equippedWeapon(data, attack || {});
   const type = attackType(attack || {}, weapon);
-  if (type === "ranged") return [{ value: "", label: "Dexterity (ranged)" }];
+  if (type === "ranged") return [
+    { value: "", label: "Dexterity (ranged)" },
+    { value: "CON", label: "Constitution" },
+    { value: "INT", label: "Intelligence" },
+  ];
   const options = [
     { value: "", label: "Strength (default)" },
     { value: "STR", label: "Strength" },
@@ -410,6 +464,7 @@ const attackAbilityOptions = (data, attack) => {
   if (isFinesseAttack(attack || {}, weapon)) {
     options.push({ value: "DEX", label: "Dexterity (finesse)" });
   }
+  options.push({ value: "CON", label: "Constitution" }, { value: "INT", label: "Intelligence" });
   return options;
 };
 const abilityOptions = ABILITIES.map((ability) => ({ value: ability, label: ability }));
@@ -451,10 +506,11 @@ export const DATA_GROUPS = [
     label: "Character identity",
     kind: "scalar",
     defaultStyle: "grid",
-    defaultFields: ["class", "ancestry", "heritage", "background", "archetype", "deity", "level", "speed"],
+    defaultFields: ["class", "classDC", "ancestry", "heritage", "background", "archetype", "deity", "level", "speed"],
     fields: [
       field("name", "Character name", { path: "name", editor: "text" }),
       field("class", "Class", { path: "class", editor: "text" }),
+      field("classDC", "Class DC", { read: classDC }),
       field("ancestry", "Ancestry", { path: "ancestry", editor: "text" }),
       field("heritage", "Heritage", { path: "heritage", editor: "text" }),
       field("background", "Background", { path: "background", editor: "text" }),
@@ -546,7 +602,7 @@ export const DATA_GROUPS = [
     kind: "collection",
     collection: "attacks",
     defaultStyle: "cards",
-    defaultFields: ["name", "type", "weaponId", "ability", "finesse", "agile", "proficiency", "bonus", "bonus2", "bonus3", "otherBonus", "damage"],
+    defaultFields: ["name", "type", "weaponId", "ability", "finesse", "agile", "proficiency", "bonus", "bonus2", "bonus3", "otherBonus", "damage", "damageRule", "blastActions", "calculatedDamage"],
     fields: [
       field("name", "Attack", { editor: "text" }),
       field("type", "Attack type", { editor: "select", options: attackTypeOptions }),
@@ -560,6 +616,16 @@ export const DATA_GROUPS = [
       field("bonus3", "Third and later attack modifier", { read: (data, item) => attackBonuses(data, item)[2], format: signed }),
       field("otherBonus", "Other bonuses / penalties", { editor: "number" }),
       field("damage", "Damage", { editor: "text", read: attackDamage }),
+      field("damageRule", "Damage calculation", { editor: "select", options: [
+        { value: "", label: "Manual damage only" },
+        { value: "weapon", label: "Weapon or unarmed attack" },
+        { value: "elemental-blast", label: "Elemental Blast" },
+      ] }),
+      field("blastActions", "Elemental Blast actions", { editor: "select", options: [
+        { value: "", label: "1 action" },
+        { value: "2", label: "2 actions" },
+      ] }),
+      field("calculatedDamage", "Calculated damage", { read: calculatedAttackDamage }),
     ],
   },
   {
@@ -863,6 +929,17 @@ export function prepareAttackMapFields(data) {
   return { ...data, dashboardPanels, attackMapFieldsAdded: true };
 }
 
+export function prepareAttackDamageFields(data) {
+  if (data.attackDamageFieldsAdded) return data;
+  const dashboardPanels = (data.dashboardPanels || []).map((panel) => ({
+    ...panel,
+    widgets: (panel.widgets || []).map((widget) => widget.source === "attacks" && widget.fields?.includes("damage")
+      ? { ...widget, fields: [...new Set([...widget.fields, "damageRule", "blastActions", "calculatedDamage"])] }
+      : widget),
+  }));
+  return { ...data, dashboardPanels, attackDamageFieldsAdded: true };
+}
+
 export function prepareInitiativeFields(data) {
   if (data.initiativeFieldsAdded) return data;
   const fields = ["initiative", "initiativeSource", "initiativeBaseOverride", "initiativeModifiers"];
@@ -909,6 +986,20 @@ export function prepareDeityField(data) {
         : widget),
     })),
     deityFieldAdded: true,
+  };
+}
+
+export function prepareClassDCField(data) {
+  if (data.classDCFieldAdded) return data;
+  return {
+    ...data,
+    dashboardPanels: (data.dashboardPanels || []).map((panel) => ({
+      ...panel,
+      widgets: (panel.widgets || []).map((widget) => widget.source === "identity"
+        ? { ...widget, fields: [...new Set([...(widget.fields || []), "classDC"])] }
+        : widget),
+    })),
+    classDCFieldAdded: true,
   };
 }
 

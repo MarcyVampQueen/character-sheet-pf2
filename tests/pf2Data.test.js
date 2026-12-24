@@ -9,8 +9,11 @@ import {
   attackDamage,
   attackDamageResult,
   baseMaximumHP,
+  calculatedAttackDamage,
+  classDC,
   catalogDescription,
   catalogDetailFields,
+  clampEffectMaximumHP,
   createDefaultPanels,
   DATA_GROUPS,
   defaultWidget,
@@ -27,6 +30,8 @@ import {
   prepareActionFields,
   prepareAbilityFields,
   prepareAttackMapFields,
+  prepareAttackDamageFields,
+  prepareClassDCField,
   prepareDeityField,
   prepareEquipmentIds,
   prepareInitiativeFields,
@@ -113,6 +118,34 @@ test("deity appears in new and existing identity panels without overwriting cust
   assert.equal(prepareDeityField(customized), customized);
 });
 
+test("class DC uses Constitution and Class DC proficiency and appears once in identity panels", () => {
+  const identity = getGroup("identity");
+  const field = identity.fields.find((entry) => entry.id === "classDC");
+  const data = {
+    level: 5,
+    abilities: { CON: 14 },
+    proficiency: { ClassDC: "expert" },
+  };
+  assert.equal(classDC(data), 21);
+  assert.equal(classDC({ ...data, proficiency: { ClassDC: "untrained" } }), 12);
+  assert.equal(readFieldValue(identity, field, data), 21);
+  assert.ok(defaultWidget("identity").fields.includes("classDC"));
+
+  const customized = {
+    dashboardPanels: [{
+      widgets: [
+        { source: "identity", fields: ["name"] },
+        { source: "health", fields: ["current"] },
+      ],
+    }],
+  };
+  const prepared = prepareClassDCField(customized);
+  assert.deepEqual(prepared.dashboardPanels[0].widgets[0].fields, ["name", "classDC"]);
+  assert.deepEqual(prepared.dashboardPanels[0].widgets[1].fields, ["current"]);
+  assert.deepEqual(customized.dashboardPanels[0].widgets[0].fields, ["name"]);
+  assert.equal(prepareClassDCField(prepared), prepared);
+});
+
 test("health lists each resistance from equipped equipment and tracks equipment changes", () => {
   const armor = { name: "Armor", equipped: true, resistances: [
     { id: "physical", type: "bludgeoning", value: 3 },
@@ -164,6 +197,30 @@ test("finesse weapons use Strength by default and allow Dexterity", () => {
   const data = { ...character, equipment: [weapon] };
   assert.equal(attackBonus(data, { weaponId: weapon.id, otherBonus: 0 }), 3);
   assert.equal(attackBonus(data, { weaponId: weapon.id, ability: "DEX", otherBonus: 0 }), 4);
+});
+
+test("attacks can use Intelligence regardless of type or finesse", () => {
+  const data = { ...character, abilities: { STR: 10, DEX: 12, INT: 18 } };
+  const abilityField = getGroup("attacks").fields.find((field) => field.id === "ability");
+  for (const type of ["melee", "ranged"]) {
+    const attack = { type, ability: "INT", finesse: "no", otherBonus: 0 };
+    assert.ok(abilityField.options(data, attack).some((option) => option.value === "INT"));
+    assert.equal(attackBonus(data, attack), 7);
+    assert.deepEqual(attackBonuses({ ...data, conditions: ["Stupefied 2"] }, { ...attack, agile: "yes" }), [5, 1, -3]);
+  }
+  assert.equal(attackBonus(data, { type: "melee", ability: "DEX", finesse: "no", otherBonus: 0 }), 3);
+  assert.equal(attackBonus(data, { type: "ranged", otherBonus: 0 }), 4);
+});
+
+test("attacks can use Constitution regardless of type or finesse", () => {
+  const data = { ...character, abilities: { STR: 10, DEX: 12, CON: 18, INT: 10 } };
+  const abilityField = getGroup("attacks").fields.find((field) => field.id === "ability");
+  for (const type of ["melee", "ranged"]) {
+    const attack = { type, ability: "CON", finesse: "no", otherBonus: 0 };
+    assert.ok(abilityField.options(data, attack).some((option) => option.value === "CON"));
+    assert.equal(attackBonus(data, attack), 7);
+    assert.deepEqual(attackBonuses({ ...data, conditions: ["Drained 2", "Stupefied 3"] }, { ...attack, agile: "yes" }), [5, 1, -3]);
+  }
 });
 
 test("attack modifiers include weapon bonuses and signed other modifiers", () => {
@@ -231,6 +288,70 @@ test("attacks inherit linked weapon damage without changing manual overrides", (
   const changed = { ...data, equipment: [{ ...data.equipment[0], damage: "2d4 S" }] };
   assert.equal(attackDamage(changed, { weaponId: "whip", damage: "" }), "2d4 S");
   assert.equal(weaponDamage(changed, { weaponId: "whip" }), "2d4 S");
+});
+
+test("calculated weapon damage follows attack type and weapon traits", () => {
+  const data = {
+    ...character,
+    abilities: { STR: 16 },
+    equipment: [
+      { id: "thrown", category: "Weapon", importedFields: { Traits: "Thrown 20 feet", Damage: "1d6 P" } },
+      { id: "bow", category: "Weapon", importedFields: { Traits: "Propulsive", Damage: "1d8 P" } },
+      { id: "crossbow", category: "Weapon", importedFields: { Damage: "1d8 P" } },
+    ],
+  };
+  assert.equal(calculatedAttackDamage(data, { damage: "1d6", damageRule: "weapon", type: "melee" }), "1d6 +3 (Strength)");
+  assert.equal(calculatedAttackDamage(data, { weaponId: "thrown", damageRule: "weapon", type: "ranged" }), "1d6 P +3 (Strength)");
+  assert.equal(calculatedAttackDamage(data, { weaponId: "bow", damageRule: "weapon", type: "ranged" }), "1d8 P +1 (Strength, propulsive)");
+  assert.equal(calculatedAttackDamage({ ...data, abilities: { STR: 8 } }, { weaponId: "bow", damageRule: "weapon", type: "ranged" }), "1d8 P -1 (Strength, propulsive)");
+  assert.equal(calculatedAttackDamage(data, { weaponId: "crossbow", damageRule: "weapon", type: "ranged" }), "1d8 P");
+  assert.equal(calculatedAttackDamage({ ...data, conditions: ["Enfeebled 1"] }, { weaponId: "thrown", damageRule: "weapon", type: "ranged" }), "1d6 P +3 (Strength) -1 (Enfeebled status)");
+  assert.equal(calculatedAttackDamage({ ...data, conditions: ["Enfeebled 1"] }, { weaponId: "crossbow", damageRule: "weapon", type: "ranged" }), "1d8 P");
+  assert.equal(calculatedAttackDamage(data, { damage: "1d6" }), "");
+  assert.equal(calculatedAttackDamage(data, { damageRule: "weapon" }), "Enter base damage");
+  const boosted = { ...data, effects: [{ active: true, modifiers: [{ target: "weapon-damage:thrown", value: 8 }] }] };
+  assert.equal(calculatedAttackDamage(boosted, { weaponId: "thrown", damageRule: "weapon", type: "ranged" }), "1d8 P +3 (Strength)");
+  boosted.effects.push({ active: true, modifiers: [{ target: "weapon-damage:thrown", value: 10 }] });
+  assert.match(calculatedAttackDamage(boosted, { weaponId: "thrown", damageRule: "weapon", type: "ranged" }), /Conflicting active damage dice/);
+});
+
+test("Elemental Blast damage uses attack type and selected action count", () => {
+  const data = { ...character, abilities: { STR: 14, CON: 18 }, conditions: ["Enfeebled 1", "Frightened 2"] };
+  const blast = { damage: "1d8 fire", damageRule: "elemental-blast" };
+  assert.equal(calculatedAttackDamage(data, { ...blast, type: "melee" }), "1d8 fire +2 (Strength) -1 (Enfeebled status)");
+  assert.equal(calculatedAttackDamage(data, { ...blast, type: "melee", blastActions: "2" }), "1d8 fire +2 (Strength) -1 (Enfeebled status) +4 (Constitution status)");
+  assert.equal(calculatedAttackDamage(data, { ...blast, type: "ranged" }), "1d8 fire");
+  assert.equal(calculatedAttackDamage(data, { ...blast, type: "ranged", blastActions: "2" }), "1d8 fire +4 (Constitution status)");
+  assert.equal(calculatedAttackDamage({ ...data, abilities: { STR: 14, CON: 8 } }, { ...blast, type: "ranged", blastActions: "2" }), "1d8 fire +0 (Constitution status)");
+});
+
+test("Elemental Blast displays modifiers without base damage", () => {
+  const data = { ...character, abilities: { STR: 14, CON: 18 } };
+  const blast = { damageRule: "elemental-blast", damage: "" };
+  assert.equal(calculatedAttackDamage(data, { ...blast, type: "melee" }), "+2 (Strength)");
+  assert.equal(calculatedAttackDamage(data, { ...blast, type: "melee", blastActions: "2" }), "+2 (Strength) +4 (Constitution status)");
+  assert.equal(calculatedAttackDamage(data, { ...blast, type: "ranged" }), "+0 (no attribute modifier)");
+  assert.equal(calculatedAttackDamage(data, { ...blast, type: "ranged", blastActions: "2" }), "+4 (Constitution status)");
+  assert.equal(calculatedAttackDamage({ ...data, abilities: { STR: 8, CON: 16 }, conditions: ["Enfeebled 1"] }, { ...blast, type: "melee", blastActions: "2" }), "-1 (Strength) -1 (Enfeebled status) +3 (Constitution status)");
+});
+
+test("existing attack panels gain damage calculation fields once without changing attacks", () => {
+  const data = {
+    attacks: [{ damage: "1d6+3" }],
+    dashboardPanels: [{ widgets: [
+      { source: "attacks", fields: ["name", "damage"] },
+      { source: "attacks", fields: ["name"] },
+      { source: "equipment", fields: ["damage"] },
+    ] }],
+  };
+  const prepared = prepareAttackDamageFields(data);
+  assert.deepEqual(prepared.dashboardPanels[0].widgets.map((widget) => widget.fields), [
+    ["name", "damage", "damageRule", "blastActions", "calculatedDamage"], ["name"], ["damage"],
+  ]);
+  assert.deepEqual(prepared.attacks, data.attacks);
+  assert.equal(calculatedAttackDamage(prepared, prepared.attacks[0]), "");
+  const customized = { ...prepared, dashboardPanels: [{ widgets: [{ source: "attacks", fields: ["damage"] }] }] };
+  assert.equal(prepareAttackDamageFields(customized), customized);
 });
 
 test("active weapon damage die effects change only the selected weapon's base die", () => {
@@ -555,6 +676,41 @@ test("drained reduces maximum and current HP on increases, without restoring cur
   assert.equal(maximumHP(recovered), 30);
   assert.equal(recovered.health.current, 19);
   assert.equal(data.health.current, 25);
+});
+
+test("maximum HP effects support flat and per-level untyped and typed adjustments", () => {
+  const data = {
+    ...character, level: 5, health: { maximum: 30, current: 25, temporary: 4 },
+    conditions: ["Drained 1"],
+    effects: [
+      { active: true, modifiers: [{ target: "maximum-hp", value: 1, scale: "per-level", type: "untyped" }] },
+      { active: true, modifiers: [{ target: "maximum-hp", value: 2, type: "untyped" }] },
+      { active: true, modifiers: [
+        { target: "maximum-hp", value: 3, type: "status" }, { target: "maximum-hp", value: 2, type: "status" },
+        { target: "maximum-hp", value: -1, type: "status" }, { target: "maximum-hp", value: 1, type: "item" },
+      ] },
+      { active: false, modifiers: [{ target: "maximum-hp", value: 100 }] },
+    ],
+  };
+  assert.equal(baseMaximumHP(data), 30);
+  assert.equal(maximumHP(data), 35);
+  assert.equal(maximumHP({ ...data, level: 6 }), 35);
+  assert.equal(maximumHP({ ...data, effects: [] }), 25);
+  assert.equal(maximumHP({ ...data, effects: [{ active: true, modifiers: [{ target: "maximum-hp", value: -100 }] }] }), 0);
+});
+
+test("maximum HP effect reductions cap current HP without healing or changing temporary HP", () => {
+  const base = { ...character, level: 5, health: { maximum: 30, current: 30, temporary: 4 }, effects: [] };
+  const active = { ...base, effects: [{ active: true, modifiers: [{ target: "maximum-hp", value: 1, scale: "per-level" }] }] };
+  assert.equal(clampEffectMaximumHP(base, active), active);
+  const full = { ...active, health: { ...active.health, current: 35 } };
+  const deactivated = { ...full, effects: [{ ...full.effects[0], active: false }] };
+  assert.deepEqual(clampEffectMaximumHP(full, deactivated).health, { maximum: 30, current: 30, temporary: 4 });
+  const injured = { ...full, health: { ...full.health, current: 20 } };
+  const injuredDeactivated = { ...injured, effects: [] };
+  assert.equal(clampEffectMaximumHP(injured, injuredDeactivated), injuredDeactivated);
+  const levelDown = { ...full, level: 4 };
+  assert.equal(clampEffectMaximumHP(full, levelDown).health.current, 34);
 });
 
 test("unconscious and petrified effects use spreadsheet rules and missing values do not guess a penalty", () => {

@@ -1,5 +1,288 @@
 [
   {
+    "id": "extract-element-e8e4df2d2b664f24af7975c65464fb71",
+    "category": "impulse",
+    "name": "Extract Element",
+    "fields": {
+      "Action Cost": "1 Action",
+      "Critical Failure": "As failure, but the creature takes double damage.",
+      "Critical Success": "The creature is unaffected.",
+      "Description": "You extract elemental matter from a creature's body to weaken it and take its power for your own. Target a creature within 30 feet that has a trait matching one of your kinetic elements or is made of one of your kinetic elements. The target takes 2d4 damage (with no damage type) and becomes susceptible to your impulses, depending on its Fortitude save against your class DC.",
+      "Failure": "As success, but the creature takes full damage.",
+      "Level (+2)": "The damage increases by 1d4.",
+      "Success": "The creature takes half damage, and you add some of its elemental matter to your kinetic aura. Your impulses bypass any immunity the creature has to their elemental trait or traits, and the target takes a –1 circumstance penalty to its saves and AC against your impulses. If the target normally has a resistance that would apply to damage from one of your impulses, ignore that resistance; if it normally would be immune to that damage type, it instead has resistance equal to its level to damage from the impulse. You can't target a creature with Extract Element if elemental matter you extracted from it is already in your kinetic aura. These effects last for 5 minutes or until your kinetic aura ends, whichever comes first.",
+      "Traits": "Impulse, Kineticist, Primal"
+    },
+    "sourceUrl": "https://2e.aonprd.com/Actions.aspx?ID=2127",
+    "createdAt": "2026-12-24T06:53:52.462297+00:00",
+    "ability": {
+      "mode": "impulse",
+      "base": 1,
+      "actionCost": "1 Action",
+      "duration": "",
+      "components": [
+        {
+          "id": "scaling-1798095268862-uuxui98hv2",
+          "label": "Damage",
+          "kind": "value",
+          "base": "2d4",
+          "interval": "2",
+          "increment": "1d4",
+          "changes": []
+        },
+        {
+          "id": "scaling-1798095301340-37raqy073ow",
+          "label": "Fort Save",
+          "kind": "value",
+          "base": "",
+          "interval": "",
+          "increment": "",
+          "changes": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "burning-jet-ddd4738a08ba4816a3a1cfc77f8ecfd6",
+    "category": "impulse",
+    "name": "Burning Jet",
+    "fields": {
+      "Action Cost": "2 Actions",
+      "Description": "A condensed burst of flame shoots behind you, propelling you forward with its sheer force. Stride up to 40 feet in a straight line. Movement from this impulse ignores difficult terrain and doesn't trigger reactions.",
+      "Fire": "Effects with the fire trait deal fire damage or either conjure or manipulate fire. Those that manipulate fire have no effect in an area without fire. Creatures with this trait consist primarily of fire or have a connection to magical fire. Planes with this trait are composed of flames that continually burn with no fuel source. Fire planes are extremely hostile to non-fire creatures. Unprotected wood, paper, cloth, and other flammable materials catch fire almost immediately, and creatures wearing unprotected flammable clothing catch fire, typically taking 1d6 persistent fire damage. Extraplanar creatures take moderate environmental fire damage at the end of each round (sometimes minor environmental damage in safer areas, or major or massive damage in even more fiery areas). Ice creatures are extremely uncomfortable on a fire plane, assuming they don’t outright melt in the heat.",
+      "Impulse": "The primary magical actions kineticists use are called impulses. You can use an impulse only if your kinetic aura is active and channeling that element, and only if you have a hand free to shape the elemental flow. The impulse trait means the action has the concentrate trait unless another ability changes this. If an impulse allows you to choose an element, you can choose any element you're channeling, and the impulse gains that element's trait.",
+      "Level (10th)": "As 6th level, but you hover briefly after leaping into the air. If you Leap, you don't fall until the end of your next turn. If you use Burning Jet again on a subsequent turn, you remain airborne. Traits Fire: Effects with the fire trait deal fire damage or either conjure or manipulate fire. Those that manipulate fire have no effect in an area without fire. Creatures with this trait consist primarily of fire or have a connection to magical fire. Planes with this trait are composed of flames that continually burn with no fuel source. Fire planes are extremely hostile to non-fire creatures. Unprotected wood, paper, cloth, and other flammable materials catch fire almost immediately, and creatures wearing unprotected flammable clothing catch fire, typically taking 1d6 persistent fire damage. Extraplanar creatures take moderate environmental fire damage at the end of each round (sometimes minor environmental damage in safer areas, or major or massive damage in even more fiery areas). Ice creatures are extremely uncomfortable on a fire plane, assuming they don’t outright melt in the heat. Impulse: The primary magical actions kineticists use are called impulses. You can use an impulse only if your kinetic aura is active and channeling that element, and only if you have a hand free to shape the elemental flow. The impulse trait means the action has the concentrate trait unless another ability changes this. If an impulse allows you to choose an element, you can choose any element you're channeling, and the impulse gains that element's trait. Primal: This magic comes from the primal tradition, connecting to the natural world and instinct. Anything with this trait is magical. A creature with this trait is primarily constituted of or has a strong connection to primal magic.",
+      "Level (6th)": "The maximum distance of the Stride is 60 feet. You can choose to Leap up to 40 feet in any direction instead of Striding. If you're in the air at the end of this Leap, you fall normally.",
+      "Primal": "This magic comes from the primal tradition, connecting to the natural world and instinct. Anything with this trait is magical. A creature with this trait is primarily constituted of or has a strong connection to primal magic.",
+      "Traits": "Fire, Impulse, Kineticist, Primal"
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4236",
+    "createdAt": "2026-12-24T06:49:06.908198+00:00",
+    "ability": {
+      "mode": "impulse",
+      "base": 1,
+      "actionCost": "2 Actions",
+      "duration": "",
+      "components": [
+        {
+          "id": "scaling-1798094969819-ufo2ql3d52s",
+          "label": "Stride no reaction/terrain",
+          "kind": "value",
+          "base": "40",
+          "interval": "",
+          "increment": "",
+          "changes": [
+            {
+              "id": "change-1798095013355-7afsl0y9zwc",
+              "at": "6",
+              "value": "60"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "natural-ambition-1dc698cbe5b4408cb1f7e798d9e211b2",
+    "category": "feat",
+    "name": "Natural Ambition",
+    "fields": {
+      "Traits": "Human",
+      "Human": "A creature with this trait is a member of the human ancestry. Humans are a diverse array of people known for their adaptability. An ability with this trait can be used or selected only by humans.",
+      "Description": "You were raised to be ambitious and always reach for the stars, leading you to progress quickly in your chosen field. You gain a 1st-level class feat for your class. You must meet the prerequisites, but you can select the feat later in the character creation process in order to determine which prerequisites you meet."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4478",
+    "createdAt": "2026-12-24T06:48:03.134582+00:00"
+  },
+  {
+    "id": "toughness-75c18998ff7b441ab0af84228f28035c",
+    "category": "feat",
+    "name": "Toughness",
+    "fields": {
+      "Traits": "General",
+      "General": "A type of feat that any character can select, regardless of ancestry and class, as long as they meet the prerequisites. You can select a feat with this trait when your class grants a general feat.",
+      "Description": "Your body can withstand more punishment than most before succumbing. Increase your maximum Hit Points by your level. You reduce the DC of recovery checks by 1."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5227",
+    "createdAt": "2026-12-24T06:43:44.470460+00:00"
+  },
+  {
+    "id": "fighter-dedication-5153aec5b5ee4b13b70f73b0628ceb32",
+    "category": "feat",
+    "name": "Fighter Dedication",
+    "fields": {
+      "Traits": "Archetype, Dedication, Multiclass",
+      "Archetype": "Fighter",
+      "Class": "Fighter",
+      "Prerequisites": "Strength +2; Dexterity +2",
+      "Dedication": "Each archetype’s dedication feat represents your character’s dedicated effort learning a new set of abilities, making it impossible to split your focus and pursue another archetype at the same time. Once you take a dedication feat, you can’t select a different dedication feat until you complete your dedication by taking two other feats from your current archetype. You can’t retrain a dedication feat as long as you have any other feats from that archetype.",
+      "Multiclass": "Archetypes with the multiclass trait represent diversifying your training into another class’s specialties. You can’t select a multiclass archetype’s dedication feat if you are a member of the class of the same name.",
+      "Description": "You become trained in martial weapons. You become trained in your choice of Acrobatics or Athletics; if you are already trained in both of these skills, you instead become trained in a skill of your choice. You become trained in fighter class DC."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=5081",
+    "createdAt": "2026-12-24T06:38:19.657345+00:00"
+  },
+  {
+    "id": "deflecting-wave-fc658402d0244467a0cf3c0d975ca8b0",
+    "category": "impulse",
+    "name": "Deflecting Wave",
+    "fields": {
+      "Action Cost": "Reaction",
+      "Description": "A cascade of water blunts or disperses the incoming attack. You gain resistance to damage from the triggering effect equal to your level if it's bludgeoning or slashing, or double your level if it's acid or fire damage. If the effect deals more than one applicable type of damage, apply the highest resistance, but apply it only once.",
+      "Impulse": "The primary magical actions kineticists use are called impulses. You can use an impulse only if your kinetic aura is active and channeling that element, and only if you have a hand free to shape the elemental flow. The impulse trait means the action has the concentrate trait unless another ability changes this. If an impulse allows you to choose an element, you can choose any element you're channeling, and the impulse gains that element's trait.",
+      "Primal": "This magic comes from the primal tradition, connecting to the natural world and instinct. Anything with this trait is magical. A creature with this trait is primarily constituted of or has a strong connection to primal magic.",
+      "Requirements": "You're aware of the hostile effect, and you aren't off-guard against it.",
+      "Traits": "Impulse, Kineticist, Primal, Water",
+      "Trigger": "You would take acid, bludgeoning, fire, or slashing damage from an enemy's attack, spell, or other hostile effect.",
+      "Water": "Effects with the water trait either manipulate or conjure water. Those that manipulate water have no effect in an area without water. Creatures with this trait consist primarily of water or have a connection to magical water. Planes with this trait are mostly liquid. Visitors who can’t breathe water or reach an air pocket likely drown. The rules for aquatic combat aquatic combat usually apply, including the inability to cast fire spells or use actions with the fire trait. Creatures with a weakness to water take damage equal to double their weakness at the end of each round."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4266",
+    "createdAt": "2026-12-24T06:26:05.814033+00:00",
+    "ability": {
+      "actionCost": "Reaction",
+      "base": 1,
+      "components": [
+        {
+          "base": "1",
+          "changes": [],
+          "id": "scaling-1798093612067-x5dpva1f8gm",
+          "increment": "1",
+          "interval": "1",
+          "kind": "value",
+          "label": "DR B or S"
+        },
+        {
+          "base": "2",
+          "changes": [],
+          "id": "scaling-1798093765992-zs3zvorohgi",
+          "increment": "2",
+          "interval": "1",
+          "kind": "value",
+          "label": "DR Acid or Fire"
+        }
+      ],
+      "duration": "",
+      "mode": "impulse"
+    }
+  },
+  {
+    "id": "weapon-infusion-74d1b87b5ccf4f34b079fd7a1c963916",
+    "category": "feat",
+    "name": "Weapon Infusion",
+    "fields": {
+      "Traits": "Infusion, Kineticist",
+      "Action Cost": "Free",
+      "Melee": "Add one of the following traits of your choice: agile, backswing, forceful, reach, sweep .",
+      "Ranged": "Choose one of three options: range increment 100 feet and the volley 30 feet trait, range increment 50 feet and the propulsive trait, or range increment 20 feet and the thrown trait. Traits Infusion: Actions with the infusion trait tweak your kineticist impulses. You must use an infusion action directly before the impulse action you want to alter. If you use any action (including free actions and reactions) other than an impulse action directly after, you waste the benefits of the infusion action. Any additional effects added by an infusion action are part of the impulse's effect, not of the infusion action itself.",
+      "Infusion": "Actions with the infusion trait tweak your kineticist impulses. You must use an infusion action directly before the impulse action you want to alter. If you use any action (including free actions and reactions) other than an impulse action directly after, you waste the benefits of the infusion action. Any additional effects added by an infusion action are part of the impulse's effect, not of the infusion action itself.",
+      "Description": "With a signature flair, you shape blasts of elemental power into the form of a weapon, such as a sword made of whirling wind or a bow that shoots flames. If your next action is an Elemental Blast, choose a weapon shape for it to take. You can choose to change the blast's damage type to bludgeoning, piercing, or slashing—whichever suits the weapon shape—and you can choose other alterations depending on whether you make a melee or ranged blast. "
+    },
+    "sourceUrl": "https://2e.aonprd.com/Feats.aspx?ID=4186",
+    "createdAt": "2026-12-24T06:18:16.703962+00:00"
+  },
+  {
+    "id": "base-kinesis-edf6ff1a643e42f582f24c1e5f70c27a",
+    "category": "impulse",
+    "name": "Base Kinesis",
+    "fields": {
+      "Action Cost": "2 Actions",
+      "Description": "It's trivial for you to create some of your element or alter a portion of it that already exists. Choose one of your kinetic elements to affect. This impulse has a range of 30 feet, and the Bulk of the target must be negligible or light. The GM decides what Bulk the element is. You can't affect an element that's magical, secured in place (like a stone mortared in a wall), or attended by a creature unwilling to let you. Choose one of the following options, though the GM might allow you to make similar small alterations. Base Kinesis can't deal damage or cause conditions unless otherwise noted. Generate You bring an ordinary, non-magical piece of the chosen element from its elemental plane. The element can be used for any of its normal uses. For example, air can be breathed by an air-breathing creature, and fire casts light and can ignite flammable substances. Move Move an existing piece of the element up to 20 feet in any direction. If you bring it into your space, you can catch it in an open hand. You can Sustain the impulse to keep moving the element. Suppress You destroy an existing piece of element, such as snuffing out a flame or evaporating water from a cup. This affects only natural forms of the element, not durable, crafted goods like a stone statue, metal lock, or wooden door.",
+      "Generate": "You bring an ordinary, non-magical piece of the chosen element from its elemental plane. The element can be used for any of its normal uses. For example, air can be breathed by an air-breathing creature, and fire casts light and can ignite flammable substances.",
+      "Level (+4)": "The range increases by 15 feet, and the maximum Bulk increases by 1 (allowing Bulk 1 at 5th level).",
+      "Move": "Move an existing piece of the element up to 20 feet in any direction. If you bring it into your space, you can catch it in an open hand. You can Sustain the impulse to keep moving the element.",
+      "Suppress": "You destroy an existing piece of element, such as snuffing out a flame or evaporating water from a cup. This affects only natural forms of the element, not durable, crafted goods like a stone statue, metal lock, or wooden door.",
+      "Traits": "Impulse, Kineticist, Primal"
+    },
+    "sourceUrl": "https://2e.aonprd.com/Actions.aspx?ID=2126",
+    "createdAt": "2026-12-24T05:50:24.251671+00:00",
+    "ability": {
+      "mode": "impulse",
+      "base": 1,
+      "actionCost": "2 Actions",
+      "duration": "",
+      "components": [
+        {
+          "id": "scaling-1798091544119-cw4a91tjbgn",
+          "label": "Generate, Move, Suppress",
+          "kind": "value",
+          "base": "30",
+          "interval": "4",
+          "increment": "15",
+          "changes": []
+        },
+        {
+          "id": "scaling-1798091600095-siwdqptvfa",
+          "label": "Bulk",
+          "kind": "value",
+          "base": "0",
+          "interval": "4",
+          "increment": "1",
+          "changes": []
+        }
+      ]
+    }
+  },
+  {
+    "id": "elemental-blast-263eba4d374e446aac6dd1eb53fcf83c",
+    "category": "impulse",
+    "name": "Elemental Blast",
+    "fields": {
+      "Action Cost": "1 or 2 Actions",
+      "Air": "1d6 electricity or slashing, 60 feet",
+      "Critical Success": "The target takes double damage.",
+      "Description": "With a wave of your hand, you collect elemental matter from your aura and swing or hurl it. Choose one of your kinetic elements and a damage type listed for that element, then make a melee or ranged impulse attack against the AC of one creature. Add your Strength modifier to the damage roll for a melee Elemental Blast. If you make a 2-action Elemental Blast, you gain a status bonus to the damage roll equal to your Constitution modifier. The element determines the damage die, damage type, and range (for a ranged blast). A damage type other than a physical damage type adds its trait to the blast. Air 1d6 electricity or slashing, 60 feet Earth 1d8 bludgeoning or piercing, 30 feet Fire 1d6 fire, 60 feet Metal 1d8 piercing or slashing, 30 feet Water 1d8 bludgeoning or cold, 30 feet Wood 1d8 bludgeoning or vitality, 30 feet",
+      "Earth": "1d8 bludgeoning or piercing, 30 feet",
+      "Fire": "1d6 fire, 60 feet",
+      "Level (+4)": "The damage increases by one die.",
+      "Metal": "1d8 piercing or slashing, 30 feet",
+      "Success": "The target takes full damage.",
+      "Traits": "Attack, Impulse, Kineticist, Primal",
+      "Water": "1d8 bludgeoning or cold, 30 feet",
+      "Wood": "1d8 bludgeoning or vitality, 30 feet"
+    },
+    "sourceUrl": "https://2e.aonprd.com/Actions.aspx?ID=2125",
+    "createdAt": "2026-12-24T05:41:05.929308+00:00",
+    "ability": {
+      "actionCost": "1 or 2 Actions",
+      "base": 1,
+      "components": [
+        {
+          "base": "1d6",
+          "changes": [],
+          "id": "scaling-1798091084993-tb44snmjjzo",
+          "increment": "1d6",
+          "interval": "4",
+          "kind": "value",
+          "label": "Fire 60'"
+        },
+        {
+          "base": "1d8",
+          "changes": [],
+          "id": "scaling-1798091148427-p03pppsjtc",
+          "increment": "1d8",
+          "interval": "4",
+          "kind": "value",
+          "label": "Water (Cold or B) 30'"
+        }
+      ],
+      "duration": "",
+      "mode": "impulse"
+    }
+  },
+  {
+    "id": "channel-elements-fac5101c5ae741ac8aea35049b8ab469",
+    "category": "feat",
+    "name": "Channel Elements",
+    "fields": {
+      "Traits": "Aura, Kineticist, Primal",
+      "Action Cost": "1 Action",
+      "Requirements": "Your kinetic gate isn't active.",
+      "Description": "You tap into your kinetic gate to make elements flow around you. Your kinetic aura activates, and as a part of this action, you can use a 1-action Elemental Blast or a 1-action stance impulse. Your kinetic aura is a 10-foot emanation where pieces of your kinetic element (or all your kinetic elements, if you can channel more than one) flow around you. The kinetic aura can't damage anything or affect the environment around you unless another ability allows it to. Channel Elements has the traits of all your kinetic elements. Your kinetic aura automatically deactivates if you're knocked out, you use an impulse with the overflow trait, or you Dismiss the aura. Though you can't use new impulses while your kinetic aura is deactivated, ones you already used remain, and you can still Sustain any that can be sustained. Stance impulses are linked to your kinetic aura and end when the aura deactivates."
+    },
+    "sourceUrl": "https://2e.aonprd.com/Actions.aspx?ID=2124",
+    "createdAt": "2026-12-24T05:36:34.475181+00:00"
+  },
+  {
     "id": "ocean-s-balm-b72a93d601094d53a1afc8305d217568",
     "category": "impulse",
     "name": "Ocean's Balm",

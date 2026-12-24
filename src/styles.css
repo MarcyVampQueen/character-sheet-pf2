@@ -80,6 +80,7 @@ button { cursor: pointer; }
 .catalog-list-item span { color: #756760; font-size: 12px; }
 .catalog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .catalog-editor { display: grid; gap: 12px; margin-top: 20px; padding: 16px; border: 1px solid #d8cfc5; border-radius: 8px; }
+.catalog-top-button { position: sticky; bottom: 12px; display: block; margin: 12px 0 0 auto; z-index: 1; }
 
 .sheet-app { background: color-mix(in srgb, var(--accent, #a4003f) 7%, #eee8df); }
 .character-layout { padding: 16px; width: 100%; }
@@ -131,6 +132,7 @@ button { cursor: pointer; }
 .skill-bonuses { min-width: 180px; }
 .skill-bonuses summary { cursor: pointer; color: #756760; font-size: 11px; }
 .skill-bonus-row { display: grid; grid-template-columns: minmax(100px, 1fr) 55px 85px 26px; gap: 4px; margin-top: 6px; align-items: center; }
+.hp-effect-row { grid-template-columns: minmax(100px, 1fr) 55px 85px 85px 26px; }
 .skill-bonus-row select, .skill-bonus-row input { min-width: 0; width: 100%; padding: 5px; border: 1px solid #ded4c8; border-radius: 5px; background: white; }
 .resistance-row { display: grid; grid-template-columns: minmax(100px, 1fr) 65px 26px; gap: 4px; margin-top: 6px; align-items: center; }
 .resistance-row input { min-width: 0; width: 100%; padding: 5px; border: 1px solid #ded4c8; border-radius: 5px; }

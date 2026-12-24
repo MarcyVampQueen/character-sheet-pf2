@@ -60,6 +60,7 @@
         "ability": "",
         "agile": "",
         "damage": "2d8 P",
+        "damageRule": "weapon",
         "finesse": "no",
         "id": "attack-1797830376515-j9oo9q6isnr",
         "name": "Bite 'Em",
@@ -72,6 +73,7 @@
         "ability": "",
         "agile": "",
         "damage": "2d4 S",
+        "damageRule": "weapon",
         "finesse": "",
         "id": "attack-1797898833696-uf2ljos54yl",
         "name": "Whip 'Em",
@@ -506,6 +508,7 @@
       }
     ],
     "spells": [],
+    "impulses": [],
     "items": [],
     "equipment": [
       {
@@ -895,7 +898,9 @@
       }
     ],
     "notes": "<details>\n<summary>Character Description</summary>\nA very old grumpy goblin who likes to boss his team around, literally cracking the whip at every opportunity he gets. Somehow he manages to be the face of the group. Perhaps he's inspired by his time as a mercenary with Tûr Whitelegs, where he adopted his name.\nInvest in Intelligence, Charisma, & Dexterity\n\nEdicts: drink, aid the oppressed, seek glory and adventure, invent songs for every occasion, turn trash into your treasures, solve problems with fire\n\nAnathema: waste alcohol, be mean or standoffish when drunk, oppress the vulnerable, trust a dog or horse, learn to read\n<details>\n<summary>Level Up Notes</summary>\nLevel 3: Expert in Medicine\nLevel 5: Expert in Intimidation\nLevel 5: Boosts: Int, Con, Char, Str\n</details>\n<details>\n<summary>Starting Equipment</summary>\n270gp -> 14gp\n\n| Item | Cost | Total Gold |\n| --- | --- | --- |\n| Shield | 2 | 268 |\n| Armor | 2 | 266 |\n| Whip | 0 | 266 |\n| Repair kit | 2 | 264 |\n| +1 Weapon | 25 | 239 |\n| +1 Weapon | 25 | 214 |\n| Strike Weapon | 100 | 114 |\n| Strike Weapon | 100 | 14 |\n| Pack | 1 | 13 |\n| Artisan kit | 4 | 9 |\n</details>\n</details>\n\n<details>\n<summary>Action Notes</summary>\n<details>\n<summary>Repair (1 minute)</summary>\nYou spend 10 minutes attempting to fix a damaged item, placing the item on a stable surface and using the repair toolkit with both hands. Roll a Crafting check. The GM sets the DC, but it's usually about the same DC to Repair a given item as it is to Craft it in the first place. You can't Repair a destroyed item.\n\nCritical Success You restore 10 Hit Points to the item, plus an additional 10 Hit Points per proficiency rank you have in Crafting (a total of 20 HP if you're trained, 30 HP if you're an expert, 40 HP if you're a master, or 50 HP if you're legendary).\nSuccess You restore 5 Hit Points to the item, plus an additional 5 per proficiency rank you have in Crafting (for a total of 10 HP if you are trained, 15 HP if you're an expert, 20 HP if you're a master, or 25 HP if you're legendary).\nCritical Failure You deal 2d6 damage to the item. Apply the item's Hardness to this damage.\n</details>\n<details>\n<summary>Treat Wounds (10 minutes)</summary>\nYou spend 10 minutes treating one injured living creature (targeting yourself, if you so choose). The target is then temporarily immune to Treat Wounds actions for 1 hour, but this interval overlaps with the time you spent treating (so a patient can be treated once per hour, not once per 70 minutes).\n\nThe Medicine check DC is usually 15, though the GM might adjust it based on the circumstances, such as treating a patient outside in a storm, or treating magically cursed wounds. If you're an expert in Medicine, you can instead attempt a DC 20 check to increase the Hit Points regained by 10; if you're a master of Medicine, you can instead attempt a DC 30 check to increase the Hit Points regained by 30; and if you're legendary, you can instead attempt a DC 40 check to increase the Hit Points regained by 50. The damage dealt on a critical failure remains the same.\n\nIf you succeed at your check, you can continue treating the target to grant additional healing. If you treat it for a total of 1 hour, double the Hit Points it regains from Treat Wounds.\n\nThe result of your Medicine check determines how many Hit Points the target regains.\n\n| Proficiency | DC | Success | Crit Success |\n| --- | --- | --- | --- |\n| Trained | 15 | 2d8 | 4d8 |\n| Expert | 20 | 2d8+10 | 4d8+10 |\n| Master | 30 | 2d8+30 | 4d8+30 |\n| Legendary | 40 | 2d8+50 | 4d8+50 |\n</details>\n</details>\n\n---\n<details>\n<summary>Session 1: 01/03/27</summary>\nNotes here\n</details>\n",
+    "abilityFieldsAdded": true,
     "actionFieldsAdded": true,
+    "attackDamageFieldsAdded": true,
     "attackMapFieldsAdded": true,
     "dashboardPanels": [
       {
@@ -959,7 +964,6 @@
             "collapsedFields": [
               "name",
               "bonus",
-              "damage",
               "bonus2",
               "bonus3"
             ],
@@ -967,9 +971,9 @@
             "fields": [
               "name",
               "bonus",
-              "damage",
               "bonus2",
-              "bonus3"
+              "bonus3",
+              "calculatedDamage"
             ],
             "id": "widget-35750ae3-68f2-448a-99ce-b1990c35bba4",
             "source": "attacks"
@@ -1119,11 +1123,12 @@
     "deityFieldAdded": true,
     "id": "",
     "initiativeFieldsAdded": true,
+    "layoutGridVersion": 2,
     "notesPanelAdded": true,
     "resistanceFieldsAdded": true,
     "skillsInitialized": true,
     "themeColor": "#004e22",
-    "layoutGridVersion": 2
+    "classDCFieldAdded": true
   },
   "layout": [
     {
@@ -1195,7 +1200,6 @@
       "y": 30,
       "w": 24,
       "h": 20,
-      "minH": 20,
       "moved": false,
       "static": false
     },
@@ -1219,5 +1223,5 @@
     }
   ],
   "createdAt": "2026-12-08T02:51:21.945458+00:00",
-  "updatedAt": "2026-12-23T02:08:19.156727+00:00"
+  "updatedAt": "2026-12-24T06:09:23.315581+00:00"
 }

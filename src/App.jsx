@@ -28,6 +28,7 @@ import {
   baseMaximumHP,
   catalogDescription,
   catalogDetailFields,
+  clampEffectMaximumHP,
   createId,
   createDefaultPanels,
   defaultWidget,
@@ -40,6 +41,8 @@ import {
   prepareActionFields,
   prepareAbilityFields,
   prepareAttackMapFields,
+  prepareAttackDamageFields,
+  prepareClassDCField,
   prepareDeityField,
   prepareEquipmentIds,
   prepareInitiativeFields,
@@ -381,6 +384,7 @@ function EffectModifierEditor({ value, data, onChange }) {
   const options = [
     { value: "", label: "Choose target" },
     { value: "ac", label: "Armor Class" },
+    { value: "maximum-hp", label: "Maximum HP" },
     { value: "saves", label: "All saves" },
     ...["Fortitude", "Reflex", "Will"].map((name) => ({ value: `save:${name}`, label: `${name} save` })),
     { value: "perception", label: "Perception" },
@@ -407,12 +411,18 @@ function EffectModifierEditor({ value, data, onChange }) {
         {hasDieConflict && <span className="error" role="alert"> — Conflicting active damage dice; damage is unchanged.</span>}
       </summary>
       {modifiers.map((modifier, index) => (
-        <div className="skill-bonus-row" key={modifier.id}>
+        <div className={`skill-bonus-row${modifier.target === "maximum-hp" ? " hp-effect-row" : ""}`} key={modifier.id}>
           <select aria-label={`Effect modifier ${index + 1} target`} value={modifier.target || ""}
             onChange={(event) => {
               const target = event.target.value;
-              const changingKind = target.startsWith("weapon-damage:") !== (modifier.target || "").startsWith("weapon-damage:");
-              update(index, { target, ...(changingKind ? { value: "", type: "status" } : {}) });
+              const previousTarget = modifier.target || "";
+              const changingDie = target.startsWith("weapon-damage:") !== previousTarget.startsWith("weapon-damage:");
+              const changingHP = (target === "maximum-hp") !== (previousTarget === "maximum-hp");
+              update(index, {
+                target,
+                ...(changingDie ? { value: "" } : {}),
+                ...(changingDie || changingHP ? { type: target === "maximum-hp" ? "untyped" : "status", scale: "flat" } : {}),
+              });
             }}>
             {modifier.target && !options.some((option) => option.value === modifier.target)
               && <option value={modifier.target}>Target unavailable</option>}
@@ -431,8 +441,16 @@ function EffectModifierEditor({ value, data, onChange }) {
             <>
               <input type="number" aria-label={`Effect modifier ${index + 1} value`} value={modifier.value ?? ""}
                 onChange={(event) => update(index, { value: event.target.value === "" ? "" : Number(event.target.value) })} />
-              <select aria-label={`Effect modifier ${index + 1} type`} value={modifier.type || "status"}
+              {modifier.target === "maximum-hp" && (
+                <select aria-label={`Effect modifier ${index + 1} scaling`} value={modifier.scale || "flat"}
+                  onChange={(event) => update(index, { scale: event.target.value })}>
+                  <option value="flat">Flat</option>
+                  <option value="per-level">Per level</option>
+                </select>
+              )}
+              <select aria-label={`Effect modifier ${index + 1} type`} value={modifier.type || (modifier.target === "maximum-hp" ? "untyped" : "status")}
                 onChange={(event) => update(index, { type: event.target.value })}>
+                {modifier.target === "maximum-hp" && <option value="untyped">untyped</option>}
                 {BONUS_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
               </select>
             </>
@@ -615,7 +633,7 @@ function hydrateCharacter(character) {
     if (notesPanel) data.dashboardPanels = [...data.dashboardPanels, notesPanel];
   }
   data.notesPanelAdded = true;
-  return normalizeCharacter({ ...character, name: data.name, data: prepareAbilityFields(prepareEquipmentIds(prepareSkills(prepareDeityField(prepareResistanceFields(prepareInitiativeFields(prepareAttackMapFields(prepareActionFields(data)))))))) });
+  return normalizeCharacter({ ...character, name: data.name, data: prepareAbilityFields(prepareEquipmentIds(prepareSkills(prepareClassDCField(prepareDeityField(prepareResistanceFields(prepareInitiativeFields(prepareAttackDamageFields(prepareAttackMapFields(prepareActionFields(data)))))))))) });
 }
 
 function displayValue(descriptor, value) {
@@ -674,7 +692,7 @@ function actionFeatDetails(data, action, entries, catalogReady) {
   );
 }
 
-function CatalogManager({ entries, onEntriesChange, onLoadError }) {
+function CatalogManager({ entries, onEntriesChange, onLoadError, onJumpToTop }) {
   const [draft, setDraft] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState("");
@@ -871,6 +889,7 @@ function CatalogManager({ entries, onEntriesChange, onLoadError }) {
         </form>
       )}
       {saveMessage && <p className="catalog-save-message" role="status">{saveMessage}</p>}
+      <button type="button" className="primary catalog-top-button" onClick={onJumpToTop}>Jump to top</button>
     </section>
   );
 }
@@ -881,7 +900,7 @@ export default function App() {
   const [catalogReady, setCatalogReady] = useState(false);
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [catalogLoadError, setCatalogLoadError] = useState("");
-  const [character, setCharacter] = useState(null);
+  const [character, setCharacterState] = useState(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [editingPanelId, setEditingPanelId] = useState(null);
@@ -893,6 +912,16 @@ export default function App() {
   const [importCategory, setImportCategory] = useState("item");
   const [importError, setImportError] = useState("");
   const catalogRequest = useRef(0);
+  const homeHeadingRef = useRef(null);
+
+  function setCharacter(update) {
+    setCharacterState((current) => {
+      const next = typeof update === "function" ? update(current) : update;
+      if (!current || !next || current.id !== next.id) return next;
+      const nextData = clampEffectMaximumHP(current.data, next.data);
+      return nextData === next.data ? next : { ...next, data: nextData };
+    });
+  }
 
   const refreshCatalog = useCallback(async () => {
     const request = ++catalogRequest.current;
@@ -1145,7 +1174,7 @@ export default function App() {
         };
       } else {
         entries[index] = { ...entries[index], [fieldId]: value };
-        if (source === "attacks" && ["type", "weaponId", "finesse"].includes(fieldId)) {
+        if (source === "attacks" && ["type", "weaponId", "finesse"].includes(fieldId) && !["CON", "INT"].includes(entries[index].ability)) {
           entries[index].ability = "";
         }
       }
@@ -1392,6 +1421,9 @@ export default function App() {
           onChange={(nextValue) => updateField(group, descriptor, item, index, nextValue)}
         />
       );
+    }
+    if (group.collection === "attacks" && descriptor.id === "blastActions" && item.damageRule !== "elemental-blast") {
+      return <span className="widget-value">—</span>;
     }
     if (group.collection === "actions" && descriptor.id === "actionCost") {
       return (
@@ -1936,7 +1968,7 @@ export default function App() {
         <header className="topbar">
           <div>
             <span className="eyebrow">Pathfinder 2e</span>
-            <h1>Character Sheet</h1>
+            <h1 ref={homeHeadingRef} tabIndex={-1}>Character Sheet</h1>
           </div>
           <button className="primary" onClick={createCharacter}>+ New character</button>
         </header>
@@ -1957,7 +1989,11 @@ export default function App() {
           </button>
           <button className="secondary" onClick={() => setImportOpen(true)}>Import entry</button>
           {catalogLoadError && <p className="error" role="alert">{catalogLoadError}</p>}
-          {catalogOpen && <CatalogManager entries={catalogEntries} onEntriesChange={setCatalogEntries} onLoadError={setCatalogLoadError} />}
+          {catalogOpen && <CatalogManager entries={catalogEntries} onEntriesChange={setCatalogEntries} onLoadError={setCatalogLoadError}
+            onJumpToTop={() => {
+              homeHeadingRef.current?.focus({ preventScroll: true });
+              window.scrollTo({ top: 0 });
+            }} />}
         </div>
         {renderImportDialog()}
       </main>
